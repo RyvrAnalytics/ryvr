@@ -18,6 +18,26 @@ pub enum Role {
 }
 
 impl Role {
+    pub const ALL: [Self; 4] = [Self::Owner, Self::Admin, Self::Analyst, Self::Viewer];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Owner => "owner",
+            Self::Admin => "admin",
+            Self::Analyst => "analyst",
+            Self::Viewer => "viewer",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Owner => "Owner",
+            Self::Admin => "Admin",
+            Self::Analyst => "Analyst",
+            Self::Viewer => "Viewer",
+        }
+    }
+
     pub fn can(self, capability: Capability) -> bool {
         use Capability::*;
         match capability {
@@ -48,6 +68,13 @@ pub struct User {
     pub remember_token: Option<RememberToken>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+impl User {
+    /// Addresses are kept in lower case.
+    pub async fn by_email(email: &str) -> laravel::Result<Option<Self>> {
+        Self::first_where(Self::email.eq(email.trim().to_lowercase())).await
+    }
 }
 
 #[factory(User)]

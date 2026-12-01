@@ -67,7 +67,7 @@ async fn guessing_is_limited(app: Application) -> laravel::Result<()> {
     app.post("/login")
         .form([("email", user.email.as_str()), ("password", "a long enough password")])
         .await
-        .assert_too_many_requests();
+        .assert_invalid_messages(&[("email", "Too many sign-in attempts.")]);
 
     Ok(())
 }

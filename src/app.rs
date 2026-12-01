@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use laravel::foundation::ApplicationBuilder;
-use laravel::http::middleware::HandleCors;
+use laravel::http::middleware::{HandleCors, PreventRequestForgery};
 use laravel::prelude::*;
 use laravel::{Application, inertia, model};
 
@@ -9,6 +9,7 @@ use crate::config::Ryvr;
 use crate::console;
 use crate::domains::identity::User;
 use crate::domains::reporting::Analytics;
+use crate::domains::reporting::access::{ApiKeys, FoundKey, Key};
 use crate::domains::sites::secrets::{KeyResult, SecretKey, SecretKeys};
 use crate::domains::{embedding, exclusions, identity, ingestion, installation, reporting, sites};
 use crate::platform::clickhouse::Client;
@@ -18,6 +19,7 @@ use crate::shell::{HandleInertiaRequests, content_security_policy, read_form};
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_services(identity::services)
         .with_services(ingestion::services)
         .with_services(reporting::services)
         .with_services(embedding::services)
@@ -28,6 +30,7 @@ pub fn configure() -> ApplicationBuilder {
             commands.add::<console::Serve>();
         })
         .with_ticks(|ticks, _| {
+            identity::ticks(ticks);
             ingestion::ticks(ticks);
             embedding::ticks(ticks);
             ticks
@@ -40,6 +43,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_services(|app| {
             app.instance_as::<dyn sites::secrets::SecretKeys>(Arc::new(IngestionKeys));
+            app.instance_as::<dyn ApiKeys>(Arc::new(IdentityKeys));
             app.singleton(async |app| {
                 let cfg = app.config().section::<Ryvr>();
                 Ok(Client::new(
@@ -74,7 +78,10 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_middleware(|middleware, config| {
             // The API is for programs: pages of other sites may not read its answers.
-            middleware.remove::<HandleCors>().prepend(embedding::allow_framing);
+            middleware
+                .remove::<HandleCors>()
+                .remove::<PreventRequestForgery>()
+                .prepend(embedding::allow_framing);
             let proxies = &config.section::<health::Proxies>().trusted;
             if !proxies.is_empty()
                 && let Err(error) = middleware.try_trust_proxies(proxies)
@@ -83,6 +90,9 @@ pub fn configure() -> ApplicationBuilder {
             }
             middleware.web(|web| {
                 web.prepend(read_form)
+                    .prepend(identity::same_origin)
+                    .prepend(identity::remember_cookie)
+                    .append(identity::intended)
                     .append(content_security_policy)
                     .append(inertia::middleware(HandleInertiaRequests));
             });
@@ -161,5 +171,24 @@ impl SecretKeys for IngestionKeys {
 
     fn delete_secret_key<'a>(&'a self, site_id: &'a str, id: &'a str) -> KeyResult<'a, ()> {
         Box::pin(ingestion::delete_secret_key(site_id, id))
+    }
+}
+
+/// The API reads the keys that identity stores.
+struct IdentityKeys;
+
+impl ApiKeys for IdentityKeys {
+    fn key_for<'a>(&'a self, token: &'a str) -> FoundKey<'a> {
+        Box::pin(async move {
+            let Some(key) = identity::keys::find(token).await? else {
+                return Ok(None);
+            };
+            Ok(Some(Key {
+                owner_allowed: identity::keys::owner_may(&key).await?,
+                id: key.id.to_string(),
+                scopes: key.scopes,
+                site_ids: key.site_ids,
+            }))
+        })
     }
 }
