@@ -51,14 +51,14 @@ fn seal(plain: &str) -> laravel::Result<String> {
     if plain.is_empty() {
         return Ok(String::new());
     }
-    Ok(crypt::encrypt_string(plain)?)
+    crypt::encrypt_string(plain)
 }
 
 fn unseal(sealed: &str) -> laravel::Result<String> {
     if sealed.is_empty() {
         return Ok(String::new());
     }
-    Ok(crypt::decrypt_string(sealed)?)
+    crypt::decrypt_string(sealed)
 }
 
 /// Starts setup. Starting again must not disable a working second factor.

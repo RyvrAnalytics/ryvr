@@ -169,6 +169,10 @@ fn tidy(values: &mut Map<String, Value>) {
     if flash.is_some_and(|keys| keys.values().all(|v| v.as_array().is_none_or(Vec::is_empty))) {
         values.remove("_flash");
     }
+    // A visitor chooses which form the messages are for.
+    if let Some(Value::Object(forms)) = values.get_mut("errors") {
+        forms.retain(|name, _| name.len() <= 64 && name.bytes().all(|c| c.is_ascii_alphabetic()));
+    }
     let bytes = serde_json::to_vec(values).map_or(usize::MAX, |json| json.len());
     if bytes > MAX_BYTES {
         values.retain(|key, _| NEEDED.contains(&key.as_str()));
@@ -258,8 +262,10 @@ mod tests {
     fn messages_are_bounded() {
         let long = "x".repeat(2 * MAX_BYTES);
         assert_eq!(
-            tidied(json!({"challenge": {"user": 1}, "errors": {long.clone(): {"name": [long]}}})),
+            tidied(json!({"challenge": {"user": 1}, "errors": {"default": {"name": [long]}}})),
             json!({"challenge": {"user": 1}})
         );
+        let names = json!({"errors": {"updatePassword": 1, "a b": 1, "x".repeat(65): 1, "a1": 1}});
+        assert_eq!(tidied(names), json!({"errors": {"updatePassword": 1}}));
     }
 }

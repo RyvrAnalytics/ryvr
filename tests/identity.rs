@@ -397,9 +397,9 @@ async fn a_password_change_ends_what_the_old_one_opened(app: Application) -> lar
         .send(Method::PUT, "/settings/password", change(PASSWORD, NEXT))
         .await
         .assert_redirect_to("/settings/security");
+    assert_eq!(count("SELECT count(*) FROM logins WHERE user_id IS NOT NULL").await?, 1);
     assert!(browser.is_signed_in().await, "this device was signed out");
     assert!(!other.is_signed_in().await, "another device stayed signed in");
-    assert_eq!(count("SELECT count(*) FROM logins WHERE user_id IS NOT NULL").await?, 1);
     assert!(reset::find(&link).await?.is_none(), "a reset link still works");
     Ok(())
 }
@@ -754,7 +754,6 @@ async fn invitations_need_their_inviters_rights(_app: Application) -> laravel::R
     let replaced = invitations::invite("new@example.com", Role::Viewer, &admin).await;
     assert!(replaced.is_err(), "an admin replaced an owner's invitation");
     assert!(works(&top).await?);
-    // An owner's invitation that can no longer be accepted is still not the admin's to replace.
     let token = invitations::invite("two@example.com", Role::Admin, &admin).await?;
     let invitation = invitations::find(&token).await?.or_abort(500)?;
     db::query!("UPDATE users SET role = 'analyst' WHERE id = {admin.id}")
@@ -1360,8 +1359,8 @@ async fn guest_sessions_are_short(app: Application) -> laravel::Result<()> {
 async fn anonymous_forms_do_not_fill_the_disk(app: Application) -> laravel::Result<()> {
     app.freeze_time();
     member(Role::Owner, "ada@example.com").await?;
-    let long = "x".repeat(100_000);
-    for (ip, value) in [([203, 0, 113, 1], long.as_str()), ([203, 0, 113, 2], "x")] {
+    let (long, some) = ("x".repeat(100_000), "x".repeat(5_000));
+    for (ip, value) in [([203, 0, 113, 1], &long), ([203, 0, 113, 2], &some)] {
         for _ in 0..30 {
             app.post("/reset-password")
                 .with_ip(ip)
@@ -1371,9 +1370,26 @@ async fn anonymous_forms_do_not_fill_the_disk(app: Application) -> laravel::Resu
                 .await;
         }
     }
-    assert_eq!(logins().await?, 10);
+    assert_eq!(logins().await?, 20);
     let largest = count("SELECT max(length(data)) FROM logins").await?;
     assert!(largest < 1000, "a session holds {largest} bytes");
+    Ok(())
+}
+
+#[laravel::test]
+async fn what_has_expired_is_removed(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    let ada = member(Role::Owner, "ada@example.com").await?;
+    Browser::signed_in(&app, &ada).await;
+    reset::add(ada.id).await?;
+    invitations::invite("bo@example.com", Role::Viewer, &ada).await?;
+    app.tick("identity.purge").await?;
+    let left = "SELECT (SELECT count(*) FROM logins) + (SELECT count(*) FROM password_resets)
+        + (SELECT count(*) FROM invitations)";
+    assert_eq!(count(left).await?, 3);
+    app.travel(8.days());
+    app.tick("identity.purge").await?;
+    assert_eq!(count(left).await?, 0);
     Ok(())
 }
 
