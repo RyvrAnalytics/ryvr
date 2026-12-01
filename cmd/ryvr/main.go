@@ -14,6 +14,7 @@ import (
 
 	"github.com/RyvrAnalytics/ryvr/domains/identity"
 	"github.com/RyvrAnalytics/ryvr/domains/sites"
+	"github.com/RyvrAnalytics/ryvr/importphp"
 	"github.com/RyvrAnalytics/ryvr/platform/config"
 	"github.com/RyvrAnalytics/ryvr/platform/database"
 	"github.com/RyvrAnalytics/ryvr/server"
@@ -28,6 +29,7 @@ const usage = `Usage: ryvr <command>
   user disable-2fa <email>    turn off someone's two-factor authentication
   geoip update                download the free location database
   prune                       delete events past the retention period
+  import-php [organization]   move an organization from ryvr-php
   demo                        fill an empty install with example data`
 
 func main() {
@@ -94,10 +96,23 @@ func run(ctx context.Context, args []string) error {
 		return s.Geo.Update(ctx, time.Now())
 	case cmd == "prune":
 		return s.Prune(ctx, time.Now())
+	case args0(args) == "import-php":
+		slug := ""
+		if len(args) > 1 {
+			slug = args[1]
+		}
+		return importphp.Run(ctx, s, os.Getenv("RYVR_IMPORT_DATABASE"), os.Getenv("RYVR_IMPORT_APP_KEY"), slug, os.Stdout)
 	case cmd == "demo":
 		return s.Demo(ctx)
 	}
 	return errors.New(usage)
+}
+
+func args0(args []string) string {
+	if len(args) == 0 {
+		return ""
+	}
+	return args[0]
 }
 
 func findUser(ctx context.Context, s *server.Server, email string) (identity.User, error) {

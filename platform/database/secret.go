@@ -1,8 +1,10 @@
 package database
 
 import (
+	"context"
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
@@ -60,6 +62,26 @@ func (db *DB) Unseal(v string) (string, error) {
 func Digest(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])
+}
+
+// Digests are the forms a token may be stored in: Digest, and the one ryvr-php used.
+func (db *DB) Digests(token string) (current, legacy string) {
+	current = Digest(token)
+	if db.legacy == "" {
+		return current, current
+	}
+	h := hmac.New(sha256.New, []byte(db.legacy))
+	h.Write([]byte(token))
+	return current, hex.EncodeToString(h.Sum(nil))
+}
+
+// AcceptLegacyTokens makes tokens moved from ryvr-php work, given its app key.
+func (db *DB) AcceptLegacyTokens(ctx context.Context, appKey string) error {
+	if err := db.SetSetting(ctx, "legacy_tokens", db.Seal(appKey)); err != nil {
+		return err
+	}
+	db.legacy = appKey
+	return nil
 }
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"

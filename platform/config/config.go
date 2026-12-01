@@ -14,7 +14,9 @@ type Config struct {
 	URL    string
 	Listen string
 	// TLSDomain turns on automatic certificates for this hostname, on ports 80 and 443.
-	TLSDomain       string
+	TLSDomain string
+	// ACMEDirectory is the certificate authority. Empty means Let's Encrypt.
+	ACMEDirectory   string
 	DataFile        string
 	HealthToken     string
 	ClickHouse      ClickHouse
@@ -48,6 +50,7 @@ func FromEnv() Config {
 		URL:             strings.TrimRight(env("RYVR_URL", ""), "/"),
 		Listen:          env("RYVR_LISTEN", ":8080"),
 		TLSDomain:       env("RYVR_TLS_DOMAIN", ""),
+		ACMEDirectory:   env("RYVR_ACME_DIRECTORY", ""),
 		DataFile:        env("RYVR_DATA_FILE", "ryvr.db"),
 		HealthToken:     env("RYVR_HEALTH_TOKEN", ""),
 		ClickHouse:      ClickHouse{env("CLICKHOUSE_URL", "http://127.0.0.1:8123"), env("CLICKHOUSE_DATABASE", "ryvr"), env("CLICKHOUSE_USERNAME", "default"), env("CLICKHOUSE_PASSWORD", "")},

@@ -82,23 +82,45 @@ func (g *Geo) Locate(ip string) Place {
 
 const maxGeoBytes = 512 << 20
 
+// geoSource is where the free database is published, by month.
+var geoSource = "https://download.db-ip.com/free/dbip-city-lite-%s.mmdb.gz"
+
+var errNotPublished = errors.New("location database: not published yet")
+
+func (g *Geo) download(ctx context.Context, month time.Time) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf(geoSource, month.Format("2006-01")), nil)
+	if err != nil {
+		return nil, err
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	switch res.StatusCode {
+	case http.StatusOK:
+		return res, nil
+	case http.StatusNotFound:
+		return nil, errors.Join(errNotPublished, res.Body.Close())
+	}
+	return nil, errors.Join(fmt.Errorf("location database: HTTP %d", res.StatusCode), res.Body.Close())
+}
+
 // Update downloads the current free city database from DB-IP, which is licensed CC BY 4.0.
 func (g *Geo) Update(ctx context.Context, now time.Time) error {
 	if g.path == "" {
 		return errors.New("set RYVR_GEOIP_DATABASE to where the file should be kept")
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://download.db-ip.com/free/dbip-city-lite-"+now.UTC().Format("2006-01")+".mmdb.gz", nil)
-	if err != nil {
-		return err
+	// A month's file appears some time after the month starts.
+	now = now.UTC()
+	thisMonth := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+	res, err := g.download(ctx, thisMonth)
+	if errors.Is(err, errNotPublished) {
+		res, err = g.download(ctx, thisMonth.AddDate(0, -1, 0))
 	}
-	res, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return err
 	}
 	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("location database: HTTP %d", res.StatusCode)
-	}
 	zip, err := gzip.NewReader(res.Body)
 	if err != nil {
 		return err

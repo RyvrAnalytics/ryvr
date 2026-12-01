@@ -26,6 +26,8 @@ type Schema struct {
 type DB struct {
 	sql  *sql.DB
 	seal cipher.AEAD
+	// legacy is the app key that tokens moved from ryvr-php were stored with.
+	legacy string
 }
 
 // Open creates or upgrades the file. A schema may refer to tables of the ones before it.
@@ -41,6 +43,13 @@ func Open(path string, schemas ...Schema) (*DB, error) {
 		return nil, errors.Join(err, conn.Close())
 	}
 	if db.seal, err = openKey(path + ".key"); err != nil {
+		return nil, errors.Join(err, conn.Close())
+	}
+	sealed, err := db.Setting(context.Background(), "legacy_tokens", "")
+	if err == nil {
+		db.legacy, err = db.Unseal(sealed)
+	}
+	if err != nil {
 		return nil, errors.Join(err, conn.Close())
 	}
 	return db, nil

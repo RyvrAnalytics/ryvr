@@ -162,7 +162,8 @@ func (s *Store) DeleteSecretKey(ctx context.Context, siteID, id string) error {
 // siteForSecret returns "" when the key does not exist.
 func (s *Store) siteForSecret(ctx context.Context, token string) (string, error) {
 	var id string
-	err := s.db.Row(ctx, "SELECT site_id FROM secret_keys WHERE token_hash = ?", database.Digest(token)).Scan(&id)
+	current, legacy := s.db.Digests(token)
+	err := s.db.Row(ctx, "SELECT site_id FROM secret_keys WHERE token_hash IN (?, ?)", current, legacy).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}

@@ -249,7 +249,7 @@ See [docs/self-hosting.md](docs/self-hosting.md) for the details, upgrades and b
 
 ## Coming from the PHP version?
 
-[ryvr-php](https://github.com/RyvrAnalytics/ryvr-php) is the earlier version. The tracker, the API and the event tables are the same, and both give the same numbers for the same data. There is no tool yet that moves accounts and settings across.
+[ryvr-php](https://github.com/RyvrAnalytics/ryvr-php) is the earlier version. The tracker, the API and the event tables are the same, and both give the same numbers for the same data. [Moving from ryvr-php](docs/moving-from-php.md) brings an organization's accounts, sites, settings and keys across.
 
 ## Learn more
 

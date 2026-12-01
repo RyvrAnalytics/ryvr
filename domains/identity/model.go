@@ -93,12 +93,13 @@ func (u User) CheckPassword(p string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(p)) == nil && u.password != ""
 }
 
-const bcryptCost = 12
+// PasswordCost is the work of one password check. Tests lower it.
+var PasswordCost = 12
 
 var dummyHash, _ = hashPassword("ryvr")
 
 func hashPassword(p string) (string, error) {
-	h, err := bcrypt.GenerateFromPassword([]byte(p), bcryptCost)
+	h, err := bcrypt.GenerateFromPassword([]byte(p), PasswordCost)
 	return string(h), err
 }
 

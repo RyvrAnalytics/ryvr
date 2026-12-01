@@ -33,6 +33,7 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 | Variable                   | Default   | Meaning                                                                             |
 | -------------------------- | --------- | ----------------------------------------------------------------------------------- |
 | `RYVR_TLS_DOMAIN`          |           | Hostnames to get certificates for, separated by commas                              |
+| `RYVR_ACME_DIRECTORY`      |           | Another certificate authority, or the Let's Encrypt staging one                     |
 | `RYVR_URL`                 |           | The public address, when a reverse proxy handles TLS                                |
 | `RYVR_LISTEN`              | `:8080`   | Where to listen without `RYVR_TLS_DOMAIN` (`:80` in the compose file)               |
 | `RYVR_CLIENT_IP_HEADER`    |           | The header that holds the visitor's address, behind a proxy you control             |
@@ -61,6 +62,7 @@ Run them with `docker compose run --rm ryvr <command>`.
 
 | Command                       | What it does                                           |
 | ----------------------------- | ------------------------------------------------------ |
+| `import-php [organization]`   | Move an organization from ryvr-php ([how](moving-from-php.md)) |
 | `demo`                        | Fill an empty install with example sites and traffic   |
 | `site add <domain>`           | Add a site and print its tracking key                  |
 | `user reset-password <email>` | Print a link that sets a new password, for one hour    |
@@ -75,7 +77,7 @@ Run them with `docker compose run --rm ryvr <command>`.
 
 ## Capacity
 
-On a laptop running the compose stack, RYVR accepted about 2,100 hits a second (p95 under 60 ms) and stored every one, using under 30 MB of memory. ClickHouse used about 240 MB. Your server will differ.
+On a laptop running the compose stack, RYVR accepted about 2,100 hits a second (p95 under 60 ms) and stored every one, using under 30 MB of memory (about 130 MB with the location database loaded). ClickHouse used about 240 MB. Your server will differ.
 
 Accepted hits go into a queue on disk before RYVR answers, and from there to ClickHouse about once a second. If ClickHouse stops, hits wait in the queue, also across a restart of RYVR. After a sudden power loss the last moments can be missing. A batch that is retried after a crash is not counted twice. When the queue reaches `RYVR_INGEST_MAX_BUFFERED`, new hits are refused rather than old ones discarded, and each one is counted as "shed" on the dashboard.
 

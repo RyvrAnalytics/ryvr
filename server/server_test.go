@@ -25,12 +25,19 @@ import (
 	"github.com/RyvrAnalytics/ryvr/domains/identity"
 	"github.com/RyvrAnalytics/ryvr/platform/clickhouse"
 	"github.com/RyvrAnalytics/ryvr/platform/config"
+	"golang.org/x/crypto/bcrypt"
 )
 
 const (
 	chrome   = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 	password = "a long enough password"
 )
+
+// Slow hashes would let a rate limit's minute pass during a test.
+func TestMain(m *testing.M) {
+	identity.PasswordCost = bcrypt.MinCost
+	os.Exit(m.Run())
+}
 
 type app struct {
 	t   *testing.T

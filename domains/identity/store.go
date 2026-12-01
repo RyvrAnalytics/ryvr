@@ -99,6 +99,22 @@ func (s *Store) insertUser(ctx context.Context, values, name, email, password st
 	return s.User(ctx, id)
 }
 
+// Imported is an account from ryvr-php, whose password hashes work here too.
+type Imported struct {
+	Name, Email, PasswordHash string
+	Role                      Role
+	TOTPSecret                string
+	RecoveryCodes             []string
+}
+
+func (s *Store) Import(ctx context.Context, u Imported) (int64, error) {
+	id, err := s.db.Insert(ctx, "INSERT INTO users (name, email, password, role, created_at) VALUES (?, ?, ?, ?, ?)", u.Name, u.Email, u.PasswordHash, string(u.Role), time.Now().Unix())
+	if err != nil || u.TOTPSecret == "" {
+		return id, taken(err)
+	}
+	return id, s.SetTOTP(ctx, id, u.TOTPSecret, true, u.RecoveryCodes)
+}
+
 func taken(err error) error {
 	if err != nil && strings.Contains(err.Error(), "UNIQUE constraint") {
 		return ErrTaken
@@ -359,7 +375,8 @@ func (s *Store) APIKeyByToken(ctx context.Context, token string) (APIKey, error)
 		return APIKey{}, database.ErrNotFound
 	}
 	now := time.Now()
-	k, err := database.One(ctx, s.db, scanAPIKey, "SELECT "+keyColumns+" WHERE k.token_hash = ? AND (k.expires_at IS NULL OR k.expires_at > ?)", database.Digest(token), now.Unix())
+	current, legacy := s.db.Digests(token)
+	k, err := database.One(ctx, s.db, scanAPIKey, "SELECT "+keyColumns+" WHERE k.token_hash IN (?, ?) AND (k.expires_at IS NULL OR k.expires_at > ?)", current, legacy, now.Unix())
 	if err == nil && (k.LastUsedAt == nil || now.Sub(*k.LastUsedAt) > time.Minute) {
 		err = s.db.Exec(ctx, "UPDATE api_keys SET last_used_at = ? WHERE id = ?", now.Unix(), k.ID)
 	}

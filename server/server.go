@@ -28,6 +28,7 @@ import (
 	"github.com/RyvrAnalytics/ryvr/platform/mail"
 	"github.com/RyvrAnalytics/ryvr/platform/web"
 	frontend "github.com/RyvrAnalytics/ryvr/web"
+	"golang.org/x/crypto/acme"
 	"golang.org/x/crypto/acme/autocert"
 )
 
@@ -242,6 +243,9 @@ func (s *Server) Run(ctx context.Context) error {
 	if domain := s.Config.TLSDomain; domain != "" {
 		certs := &autocert.Manager{Prompt: autocert.AcceptTOS, HostPolicy: autocert.HostWhitelist(strings.FieldsFunc(domain, func(r rune) bool { return r == ',' || r == ' ' })...),
 			Cache: autocert.DirCache(filepath.Join(filepath.Dir(s.Config.DataFile), "certificates"))}
+		if s.Config.ACMEDirectory != "" {
+			certs.Client = &acme.Client{DirectoryURL: s.Config.ACMEDirectory}
+		}
 		start(":80", certs.HTTPHandler(nil), (*http.Server).ListenAndServe)
 		start(":443", s, func(srv *http.Server) error {
 			srv.TLSConfig = certs.TLSConfig()
