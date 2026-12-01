@@ -40,7 +40,7 @@ pub struct Key {
 
 impl Key {
     pub fn secret(&self) -> Result<String> {
-        Ok(crypt::decrypt_string(&self.sealed)?)
+        crypt::decrypt_string(&self.sealed)
     }
 }
 
