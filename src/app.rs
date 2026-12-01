@@ -59,6 +59,7 @@ pub fn configure() -> ApplicationBuilder {
                 .web(exclusions::routes)
                 .web(sites::routes)
                 .web(sites::icons::routes)
+                .web(reporting::routes)
                 .web(embedding::routes)
                 .routes(reporting::api_routes)
                 .routes(embedding::public_routes)

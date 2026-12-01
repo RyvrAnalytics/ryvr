@@ -141,8 +141,7 @@ async fn an_existing_session_loses_rights_on_demotion_and_removal(app: Applicati
     app.get("/sites")
         .with_cookies_from(&login)
         .await
-        .assert_ok()
-        .assert_see("Signed in.");
+        .assert_redirect_to("/start");
     let save = |name: &str| {
         app.put("/workspace")
             .with_cookies_from(&login)

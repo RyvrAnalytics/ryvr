@@ -96,6 +96,7 @@ pub(super) fn site_ref(site: &Site) -> SiteRef {
 }
 
 /// Every site, with how it did.
+#[laravel::auth::page(home)]
 pub async fn index(
     Authenticated(user): Authenticated<User>,
     analytics: Inject<Analytics>,
