@@ -40,7 +40,9 @@ pub async fn store(auth: Auth<User>, form: ValidRequest<Credentials>) -> laravel
 
     // Counted before the slow password check, so parallel guesses count too.
     rate_limit::hit(&key, limit).await?;
-    auth.attempt(&form.email, &form.password).remember(form.remember).await?;
+    auth.attempt(&form.email, &form.password)
+        .remember(form.remember)
+        .await?;
     rate_limit::clear(&key).await?;
 
     Ok(Redirect::intended(super::home, ()))
