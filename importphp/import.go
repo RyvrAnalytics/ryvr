@@ -290,15 +290,26 @@ func (m *move) secretKeys() error {
 	return err
 }
 
+// longestPeriod is the days in the longest period a widget can show.
+const longestPeriod = 366
+
 func (m *move) embedKeys() error {
 	n := 0
-	err := m.each("SELECT public_id, name, secret, last_four, allowed_origins::text, project_ids::text, widgets::text, max_ttl_seconds, coalesce(created_at, now()) FROM embed_keys WHERE organization_id = $1 AND revoked_at IS NULL ORDER BY created_at", func(scan func(...any) error) error {
+	err := m.each("SELECT public_id, name, secret, last_four, allowed_origins::text, project_ids::text, widgets::text, max_ttl_seconds, max_period_days, rate_limit_per_minute, coalesce(created_at, now()) FROM embed_keys WHERE organization_id = $1 AND revoked_at IS NULL ORDER BY created_at", func(scan func(...any) error) error {
 		var id, name, sealed, four, origins, widgets string
 		var limit *string
-		var ttl int
+		var ttl, days, rate int
 		var created time.Time
-		if err := scan(&id, &name, &sealed, &four, &origins, &limit, &widgets, &ttl, &created); err != nil {
+		if err := scan(&id, &name, &sealed, &four, &origins, &limit, &widgets, &ttl, &days, &rate, &created); err != nil {
 			return err
+		}
+		// Embeds here may show every period, so a key limited to short ones must not come along.
+		if days < longestPeriod {
+			m.say("Skipped the embed key %q: it could only show %d days, and this version has no such limit", name, days)
+			return nil
+		}
+		if rate < 600 {
+			m.say("The embed key %q was limited to %d requests a minute; here every key may make 600", name, rate)
 		}
 		secret, err := decrypt(m.key, sealed)
 		if err != nil {

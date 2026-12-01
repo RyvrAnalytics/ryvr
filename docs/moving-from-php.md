@@ -10,8 +10,9 @@
 | Owners, admins, analysts and viewers who see every site                     | Members limited to some sites, and the billing role                 |
 | Sites with their tracking keys, so snippets keep working                    | Site groups, pending invitations, the audit log, quotas             |
 | Goals, exclusion rules, API keys, secret ingest keys and embed keys         | Rules whose pattern uses lookarounds: they move, but paused         |
+|                                                                             | Embed keys limited to short periods, and lower embed rate limits    |
 
-In this version every member sees every site. That is why members with limited access are left out rather than given more than they had. The command lists everyone and everything it skipped.
+In this version every member sees every site. That is why members with limited access are left out rather than given more than they had. Embed keys that could only show short periods are left out for the same reason. The command lists everyone and everything it skipped.
 
 ## Steps
 
