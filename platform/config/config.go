@@ -5,25 +5,35 @@ import (
 	"cmp"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
 type Config struct {
-	Listen             string
-	DataFile           string
-	HealthToken        string
-	ClickHouseURL      string
-	ClickHouseDatabase string
-	ClickHouseUser     string
-	ClickHousePassword string
-	ClientIPHeader     string
-	TrustCDNCountry    bool
-	SessionTimeout     time.Duration
-	RateLimit          int
-	MaxBuffered        int
+	// URL is the public address, such as https://analytics.example.com.
+	URL    string
+	Listen string
+	// TLSDomain turns on automatic certificates for this hostname, on ports 80 and 443.
+	TLSDomain       string
+	DataFile        string
+	HealthToken     string
+	ClickHouse      ClickHouse
+	ClientIPHeader  string
+	TrustCDNCountry bool
+	GeoIPDatabase   string
+	GeoIPUpdate     bool
+	SessionTimeout  time.Duration
+	RateLimit       int
+	MaxBuffered     int
+	// RetentionMonths deletes older events. Zero keeps them.
+	RetentionMonths int
+	SMTP            string
+	MailFrom        string
 }
 
-// FromEnv uses the PHP app's variable names and defaults, so an existing .env works.
+type ClickHouse struct{ URL, Database, User, Password string }
+
+// FromEnv uses the PHP app's variable names and defaults where one exists.
 func FromEnv() Config {
 	env := func(key, def string) string { return cmp.Or(os.Getenv(key), def) }
 	num := func(key string, def int) int {
@@ -32,18 +42,26 @@ func FromEnv() Config {
 		}
 		return def
 	}
-	return Config{
-		Listen:             env("RYVR_LISTEN", ":8080"),
-		DataFile:           env("RYVR_DATA_FILE", "ryvr.db"),
-		HealthToken:        env("RYVR_HEALTH_TOKEN", ""),
-		ClickHouseURL:      env("CLICKHOUSE_URL", "http://127.0.0.1:8123"),
-		ClickHouseDatabase: env("CLICKHOUSE_DATABASE", "ryvr"),
-		ClickHouseUser:     env("CLICKHOUSE_USERNAME", "default"),
-		ClickHousePassword: env("CLICKHOUSE_PASSWORD", ""),
-		ClientIPHeader:     env("RYVR_CLIENT_IP_HEADER", ""),
-		TrustCDNCountry:    env("RYVR_TRUST_CDN_COUNTRY", "true") == "true",
-		SessionTimeout:     time.Duration(num("RYVR_SESSION_TIMEOUT", 30)) * time.Minute,
-		RateLimit:          num("RYVR_INGEST_RATE_LIMIT", 300),
-		MaxBuffered:        num("RYVR_INGEST_MAX_BUFFERED", 2_000_000),
+	c := Config{
+		URL:             strings.TrimRight(env("RYVR_URL", ""), "/"),
+		Listen:          env("RYVR_LISTEN", ":8080"),
+		TLSDomain:       env("RYVR_TLS_DOMAIN", ""),
+		DataFile:        env("RYVR_DATA_FILE", "ryvr.db"),
+		HealthToken:     env("RYVR_HEALTH_TOKEN", ""),
+		ClickHouse:      ClickHouse{env("CLICKHOUSE_URL", "http://127.0.0.1:8123"), env("CLICKHOUSE_DATABASE", "ryvr"), env("CLICKHOUSE_USERNAME", "default"), env("CLICKHOUSE_PASSWORD", "")},
+		ClientIPHeader:  env("RYVR_CLIENT_IP_HEADER", ""),
+		TrustCDNCountry: env("RYVR_TRUST_CDN_COUNTRY", "false") == "true",
+		GeoIPDatabase:   env("RYVR_GEOIP_DATABASE", ""),
+		GeoIPUpdate:     env("RYVR_GEOIP_AUTO_UPDATE", "false") == "true",
+		SessionTimeout:  time.Duration(num("RYVR_SESSION_TIMEOUT", 30)) * time.Minute,
+		RateLimit:       num("RYVR_INGEST_RATE_LIMIT", 300),
+		MaxBuffered:     num("RYVR_INGEST_MAX_BUFFERED", 2_000_000),
+		RetentionMonths: num("RYVR_RETENTION_MONTHS", 0),
+		SMTP:            env("RYVR_SMTP_URL", ""),
+		MailFrom:        env("RYVR_MAIL_FROM", ""),
 	}
+	if c.TLSDomain != "" && c.URL == "" {
+		c.URL = "https://" + c.TLSDomain
+	}
+	return c
 }

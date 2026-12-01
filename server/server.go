@@ -1,64 +1,217 @@
-// Package server assembles RYVR. Other programs can import it and add routes.
+// Package server assembles the domains into one program. Other programs can import it and add
+// domains of their own.
 package server
 
 import (
 	"context"
-	_ "embed"
 	"errors"
 	"log/slog"
 	"net/http"
+	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
+	"github.com/RyvrAnalytics/ryvr/domains/embedding"
+	"github.com/RyvrAnalytics/ryvr/domains/exclusions"
+	"github.com/RyvrAnalytics/ryvr/domains/identity"
+	"github.com/RyvrAnalytics/ryvr/domains/ingestion"
+	"github.com/RyvrAnalytics/ryvr/domains/installation"
+	"github.com/RyvrAnalytics/ryvr/domains/reporting"
+	"github.com/RyvrAnalytics/ryvr/domains/sites"
+	"github.com/RyvrAnalytics/ryvr/domains/sites/icons"
+	"github.com/RyvrAnalytics/ryvr/domains/sites/settings"
 	"github.com/RyvrAnalytics/ryvr/platform/clickhouse"
 	"github.com/RyvrAnalytics/ryvr/platform/config"
+	"github.com/RyvrAnalytics/ryvr/platform/database"
 	"github.com/RyvrAnalytics/ryvr/platform/health"
-	"github.com/RyvrAnalytics/ryvr/domains/ingestion"
-	"github.com/RyvrAnalytics/ryvr/domains/sites"
+	"github.com/RyvrAnalytics/ryvr/platform/mail"
+	"github.com/RyvrAnalytics/ryvr/platform/web"
+	frontend "github.com/RyvrAnalytics/ryvr/web"
+	"golang.org/x/crypto/acme/autocert"
 )
 
-//go:embed r.js
-var tracker []byte
+// Domain is a part of the program that serves something.
+type Domain interface{ Routes(web.Router) }
 
+// Server is the assembled program. Its stores are open to programs that import it.
 type Server struct {
-	Config     config.Config
-	ClickHouse *clickhouse.Client
-	Store      *store.Store
-	writer     *ingest.Writer
-	mux        *http.ServeMux
+	Config       config.Config
+	DB           *database.DB
+	ClickHouse   *clickhouse.Client
+	Identity     *identity.Store
+	Gate         *identity.Gate
+	Sites        *sites.Store
+	Exclusions   *exclusions.Store
+	Ingestion    *ingestion.Store
+	Installation *installation.Store
+	Analytics    *reporting.Analytics
+	Embedding    *embedding.Store
+	Geo          *ingestion.Geo
+
+	writer *ingestion.Writer
+	web    *web.Web
+	mux    *http.ServeMux
 }
 
-func New(cfg config.Config) (*Server, error) {
-	st, err := store.Open(cfg.DataFile)
+// New opens the data file. Extra schemas belong to domains added by an importing program.
+func New(cfg config.Config, extra ...database.Schema) (*Server, error) {
+	assets, err := frontend.Assets()
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{
-		Config:     cfg,
-		ClickHouse: clickhouse.New(cfg.ClickHouseURL, cfg.ClickHouseDatabase, cfg.ClickHouseUser, cfg.ClickHousePassword),
-		Store:      st,
-		mux:        http.NewServeMux(),
+	mailer, err := mail.New(cfg.SMTP, cfg.MailFrom)
+	if err != nil {
+		return nil, err
 	}
-	collector := ingest.NewCollector(st, ingest.Options{
-		ClientIPHeader: cfg.ClientIPHeader, TrustCDNCountry: cfg.TrustCDNCountry,
-		SessionTimeout: cfg.SessionTimeout, RateLimit: cfg.RateLimit, MaxBuffered: int64(cfg.MaxBuffered),
+	schemas := append([]database.Schema{sites.Schema, exclusions.Schema, identity.Schema, ingestion.Schema, embedding.Schema}, extra...)
+	db, err := database.Open(cfg.DataFile, schemas...)
+	if err != nil {
+		return nil, err
+	}
+	organization, err := db.Once(context.Background(), "organization_id")
+	if err != nil {
+		return nil, errors.Join(err, db.Close())
+	}
+
+	ch := clickhouse.New(cfg.ClickHouse.URL, cfg.ClickHouse.Database, cfg.ClickHouse.User, cfg.ClickHouse.Password)
+	s := &Server{
+		Config: cfg, DB: db, ClickHouse: ch, Identity: identity.NewStore(db), Sites: sites.NewStore(db), Exclusions: exclusions.NewStore(db),
+		Ingestion: ingestion.NewStore(db), Installation: installation.NewStore(db), Analytics: reporting.New(ch), Embedding: embedding.NewStore(db),
+		Geo: ingestion.NewGeo(cfg.GeoIPDatabase), mux: http.NewServeMux(),
+	}
+	s.Gate = identity.NewGate(s.Identity)
+	s.web = web.New(web.Options{URL: cfg.URL, ClientIPHeader: cfg.ClientIPHeader, Assets: assets, Sessions: s.Identity, Shared: s.shared})
+
+	collector := ingestion.NewCollector(s.Ingestion, s.Sites, s.Exclusions, s.Geo, organization, ingestion.Options{
+		ClientIPHeader: cfg.ClientIPHeader, TrustCDNCountry: cfg.TrustCDNCountry, SessionTimeout: cfg.SessionTimeout,
+		RateLimit: cfg.RateLimit, MaxBuffered: int64(cfg.MaxBuffered),
 	})
-	s.writer = ingest.NewWriter(st, s.ClickHouse, collector)
-	s.Handle("GET /health", httpapi.Health(cfg.HealthToken, map[string]httpapi.Probe{
-		"clickhouse": s.ClickHouse.Ping, "database": st.Ping, "ingest_writer": s.backlog,
-	}))
-	s.Handle("POST /e", collector)
-	s.Handle("OPTIONS /e", collector)
-	s.Handle("GET /r.js", http.HandlerFunc(serveTracker))
+	s.writer = ingestion.NewWriter(s.Ingestion, ch, collector)
+	reports, apiLimiter := reporting.NewReports(s.Analytics, s.Sites, s.zone), web.NewLimiter()
+	for _, d := range []Domain{
+		collector,
+		identity.NewPages(s.Identity, s.Gate, mailer, s.name),
+		identity.NewKeyPages(s.Identity, s.Gate, s.siteNames),
+		installation.NewPages(s.Installation, s.Sites, s.Gate),
+		settings.NewPages(s.Sites, s.Exclusions, s.Ingestion, ch, s.Gate),
+		icons.New(s.Gate),
+		exclusions.NewPages(s.Exclusions, s.Gate, s.siteExists),
+		reporting.NewPages(s.Analytics, s.Sites, s.Gate, s.zone),
+		reporting.NewAPI(reports, s.Gate, apiLimiter),
+		reporting.NewMCP(reports, s.Gate, apiLimiter, s.mcpEnabled),
+		embedding.NewPages(s.Embedding, s.Gate, s.siteNames),
+		embedding.NewEndpoints(s.Embedding, embedding.NewTokens(s.Embedding, s.Sites), s.Sites, s.Analytics, s.Gate, s.zone, cfg.URL, cfg.ClientIPHeader),
+	} {
+		s.Add(d)
+	}
+	s.Handle("GET /health", health.Handler(cfg.HealthToken, map[string]health.Probe{"clickhouse": ch.Ping, "database": db.Ping, "ingest_writer": s.backlog}))
+	if err := frontend.Routes(s); err != nil {
+		return nil, errors.Join(err, db.Close())
+	}
+	s.Page("/", func(*web.Ctx) error { return web.NotFound })
 	return s, nil
 }
 
-func (s *Server) Close() error { return s.Store.Close() }
+// Add registers what a domain serves.
+func (s *Server) Add(d Domain) { d.Routes(s) }
 
-// Handle adds a route. Patterns follow net/http.ServeMux.
+// Page serves a dashboard page or form.
+func (s *Server) Page(pattern string, h web.Handler) { s.mux.Handle(pattern, s.web.Handle(h)) }
+
+// Handle serves anything else.
 func (s *Server) Handle(pattern string, h http.Handler) { s.mux.Handle(pattern, h) }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.mux.ServeHTTP(w, r) }
+
+func (s *Server) Close() error { return s.DB.Close() }
+
+// shared is what every page receives.
+func (s *Server) shared(c *web.Ctx) (web.Props, error) {
+	u, err := s.Gate.Current(c)
+	if err != nil {
+		return nil, err
+	}
+	props := web.Props{"name": "RYVR", "auth": web.Props{"user": nil}, "workspace": nil, "rail": []any{}, "once": c.Session.TakeOnce()}
+	if u == nil {
+		return props, nil
+	}
+	set, err := s.Installation.Settings(c.Context())
+	if err != nil {
+		return nil, err
+	}
+	props["auth"] = web.Props{"user": web.Props{"id": u.ID, "name": u.Name, "email": u.Email}}
+	props["workspace"] = web.Props{"name": set.Name, "timezone": set.Timezone, "role": u.Role, "can": u.Role.Abilities()}
+	props["rail"] = web.Lazy(func() (any, error) { return s.rail(c.Context()) })
+	return props, nil
+}
+
+// rail lists the sites with the visitors online now.
+func (s *Server) rail(ctx context.Context) (any, error) {
+	list, err := s.Sites.Active(ctx)
+	if err != nil {
+		return nil, err
+	}
+	ids := []string{}
+	for _, x := range list {
+		ids = append(ids, x.ID)
+	}
+	live, err := s.Analytics.Realtime(ctx, ids)
+	if err != nil {
+		// Settings must stay reachable while ClickHouse is down.
+		slog.Warn("visitors online unknown", "error", err)
+		live = map[string]int{}
+	}
+	out := []web.Props{}
+	for _, x := range list {
+		out = append(out, web.Props{"id": x.ID, "name": x.Name, "domain": x.Domain, "live": live[x.ID]})
+	}
+	return out, nil
+}
+
+func (s *Server) siteNames(ctx context.Context) ([]identity.SiteName, error) {
+	list, err := s.Sites.Active(ctx)
+	out := []identity.SiteName{}
+	for _, x := range list {
+		out = append(out, identity.SiteName{ID: x.ID, Name: x.Name})
+	}
+	return out, err
+}
+
+func (s *Server) siteExists(ctx context.Context, id string) (bool, error) {
+	_, err := s.Sites.Find(ctx, id)
+	if errors.Is(err, database.ErrNotFound) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+func (s *Server) zone(ctx context.Context) (*time.Location, error) {
+	set, err := s.Installation.Settings(ctx)
+	return set.Zone(), err
+}
+
+func (s *Server) name(c *web.Ctx) string {
+	set, err := s.Installation.Settings(c.Context())
+	if err != nil || set.Name == "" {
+		return "RYVR"
+	}
+	return set.Name
+}
+
+func (s *Server) mcpEnabled(ctx context.Context) (bool, error) {
+	set, err := s.Installation.Settings(ctx)
+	return set.MCP, err
+}
+
+// A large backlog means ClickHouse is down or refusing inserts.
+func (s *Server) backlog(ctx context.Context) error {
+	n, err := s.Ingestion.QueueLength(ctx)
+	if err == nil && n >= 50_000 {
+		err = errors.New("the ingest queue is backing up")
+	}
+	return err
+}
 
 // Run migrates the event store, then serves and writes events until ctx ends.
 func (s *Server) Run(ctx context.Context) error {
@@ -66,39 +219,82 @@ func (s *Server) Run(ctx context.Context) error {
 		return err
 	}
 	// The writer stops after the listener, so hits accepted during shutdown are drained too.
-	writing, stopWriting := context.WithCancel(context.WithoutCancel(ctx))
+	background, stop := context.WithCancel(context.WithoutCancel(ctx))
 	var wg sync.WaitGroup
-	wg.Go(func() { s.writer.Run(writing) })
+	wg.Go(func() { s.writer.Run(background) })
+	wg.Go(func() { s.housekeeping(background) })
+	if s.Config.GeoIPUpdate && s.Config.GeoIPDatabase != "" {
+		wg.Go(func() { s.Geo.KeepFresh(background) })
+	}
 	defer wg.Wait()
-	defer stopWriting()
+	defer stop()
 
-	srv := &http.Server{Addr: s.Config.Listen, Handler: s, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
-	failed := make(chan error, 1)
-	go func() { failed <- srv.ListenAndServe() }()
-	slog.Info("listening", "addr", s.Config.Listen)
+	servers, failed := []*http.Server{}, make(chan error, 2)
+	start := func(addr string, h http.Handler, serve func(*http.Server) error) {
+		srv := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
+		servers = append(servers, srv)
+		go func() { failed <- serve(srv) }()
+		slog.Info("listening", "addr", addr)
+	}
+	if domain := s.Config.TLSDomain; domain != "" {
+		certs := &autocert.Manager{Prompt: autocert.AcceptTOS, HostPolicy: autocert.HostWhitelist(strings.Split(domain, ",")...),
+			Cache: autocert.DirCache(filepath.Join(filepath.Dir(s.Config.DataFile), "certificates"))}
+		start(":80", certs.HTTPHandler(nil), (*http.Server).ListenAndServe)
+		start(":443", s, func(srv *http.Server) error {
+			srv.TLSConfig = certs.TLSConfig()
+			return srv.ListenAndServeTLS("", "")
+		})
+	} else {
+		start(s.Config.Listen, s, (*http.Server).ListenAndServe)
+	}
+
+	var err error
 	select {
-	case err := <-failed:
-		return err
+	case err = <-failed:
 	case <-ctx.Done():
 	}
 	shutdown, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
-	return srv.Shutdown(shutdown)
-}
-
-// A large backlog means ClickHouse is down or refusing inserts.
-func (s *Server) backlog(ctx context.Context) error {
-	n, err := s.Store.QueueLength(ctx)
-	if err == nil && n >= 50_000 {
-		err = errors.New("the ingest queue is backing up")
+	for _, srv := range servers {
+		err = errors.Join(err, srv.Shutdown(shutdown))
 	}
 	return err
 }
 
-func serveTracker(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-	w.Header().Set("Cache-Control", "public, max-age=3600")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Cross-Origin-Resource-Policy", "cross-origin")
-	_, _ = w.Write(tracker)
+// housekeeping removes what has expired, every hour, and old events once a day.
+func (s *Server) housekeeping(ctx context.Context) {
+	pruned := time.Time{}
+	for {
+		now := time.Now()
+		if err := errors.Join(s.Identity.Purge(ctx, now), s.Embedding.Purge(ctx, now)); err != nil && ctx.Err() == nil {
+			slog.Warn("purge failed", "error", err)
+		}
+		if s.Config.RetentionMonths > 0 && now.Sub(pruned) > 24*time.Hour {
+			pruned = now
+			if err := s.Prune(ctx, now); err != nil && ctx.Err() == nil {
+				slog.Warn("old events not removed", "error", err)
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Hour):
+		}
+	}
+}
+
+// Prune deletes events older than the retention period, in whole months.
+func (s *Server) Prune(ctx context.Context, now time.Time) error {
+	if s.Config.RetentionMonths <= 0 {
+		return nil
+	}
+	now = now.UTC()
+	cutoff := time.Date(now.Year(), now.Month()-time.Month(s.Config.RetentionMonths), 1, 0, 0, 0, 0, time.UTC)
+	active, e1 := s.Sites.Active(ctx)
+	archived, e2 := s.Sites.Archived(ctx)
+	errs := []error{e1, e2}
+	for _, x := range append(active, archived...) {
+		errs = append(errs, s.ClickHouse.EraseBefore(ctx, x.ID, cutoff))
+	}
+	return errors.Join(errs...)
 }

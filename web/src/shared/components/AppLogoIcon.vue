@@ -1,0 +1,10 @@
+<template>
+    <img
+        src="/brand/ryvr-mark-96.webp?v=20261118"
+        width="465"
+        height="251"
+        alt=""
+        aria-hidden="true"
+        class="object-contain"
+    />
+</template>
