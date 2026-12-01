@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-// Runs against an install filled with `ryvr demo`.
+// Runs against an install filled with `ryvr ryvr:demo`.
 const EMAIL = 'alex@northwind.test';
 const PASSWORD = 'northwind-demo';
 const CHROME =

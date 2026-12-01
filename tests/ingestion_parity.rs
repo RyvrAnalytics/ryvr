@@ -54,7 +54,7 @@ struct Vectors {
 
 // All expected vectors come from the original shared fixture.
 static VECTORS: LazyLock<Vectors> = LazyLock::new(|| {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("domains/ingestion/testdata/php.json");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/ingestion.json");
     serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
 });
 

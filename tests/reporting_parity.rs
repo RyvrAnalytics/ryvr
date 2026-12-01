@@ -271,13 +271,13 @@ async fn reporting_parity() {
     ).await.unwrap();
     assert_eq!(round_trip, "1\n");
     check_live_client(&ch).await;
-    for sql in include_str!("../domains/reporting/testdata/seed.sql")
+    for sql in include_str!("data/reporting.sql")
         .split(';')
         .filter(|s| !s.trim().is_empty())
     {
         ch.exec(sql, &Params::new()).await.unwrap();
     }
-    let cases: Vec<Case> = serde_json::from_str(include_str!("../domains/reporting/testdata/php.json")).unwrap();
+    let cases: Vec<Case> = serde_json::from_str(include_str!("data/reporting.json")).unwrap();
     assert!(cases.len() >= 8);
     let a = Analytics::new(ch);
     for (i, case) in cases.iter().enumerate() {

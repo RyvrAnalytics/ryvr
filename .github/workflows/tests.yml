@@ -1,12 +1,12 @@
 name: tests
 on:
   push:
-    branches: [main]
+    branches: [main, rust]
   pull_request:
 permissions:
   contents: read
 jobs:
-  go:
+  server:
     runs-on: ubuntu-latest
     services:
       clickhouse:
@@ -17,36 +17,21 @@ jobs:
           CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
         ports: ["8123:8123"]
         options: --health-cmd "wget -qO- http://127.0.0.1:8123/ping" --health-interval 3s --health-retries 30
-      # Only the import from ryvr-php reads it.
-      postgres:
-        image: postgres:18-alpine
-        env:
-          POSTGRES_USER: ryvr
-          POSTGRES_PASSWORD: test
-        ports: ["5432:5432"]
-        options: --health-cmd pg_isready --health-interval 3s --health-retries 30
     env:
-      RYVR_TEST_POSTGRES_URL: postgres://ryvr:test@127.0.0.1:5432/ryvr
       RYVR_TEST_CLICKHOUSE_URL: http://127.0.0.1:8123
       RYVR_TEST_CLICKHOUSE_USER: ryvr
       RYVR_TEST_CLICKHOUSE_PASSWORD: test
+      CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-      - run: test -z "$(gofmt -l .)"
-      - run: go vet ./...
-      # Packages share one event store, so they take turns.
-      - run: go test -race -p 1 ./...
-      - run: CGO_ENABLED=0 go build ./cmd/ryvr
+      - run: rustup toolchain install 1.99 --profile minimal --component rustfmt --component clippy && rustup default 1.99
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --no-fail-fast
   web:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,8 +43,6 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      - name: The committed build is current
-        run: git diff --exit-code --stat -- dist && test -z "$(git status --porcelain -- dist)"
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -70,14 +53,21 @@ jobs:
         with:
           node-version: 22
       - run: |
-          printf 'RYVR_URL=http://localhost:18090\nCLICKHOUSE_PASSWORD=test\nRYVR_HTTP_PORT=18090\nRYVR_HTTPS_PORT=18443\n' > .env
+          cat > .env <<ENV
+          RYVR_DOMAIN=localhost
+          RYVR_SITE_ADDRESS=:80
+          APP_URL=http://localhost:18090
+          APP_KEY=base64:$(openssl rand -base64 32)
+          CLICKHOUSE_PASSWORD=test
+          RYVR_HTTP_PORT=18090
+          RYVR_HTTPS_PORT=18443
+          ENV
+          docker compose build ryvr
           docker compose up -d --wait clickhouse
-          docker compose run --rm ryvr demo
+          docker compose run --rm ryvr ryvr:demo
           docker compose up -d
           timeout 60 sh -c 'until curl -sf http://localhost:18090/health; do sleep 1; done'
       - run: npm ci && npx playwright install --with-deps chromium
-        working-directory: web
       - run: npx playwright test -c e2e
-        working-directory: web
       - if: failure()
-        run: docker compose logs ryvr | tail -50
+        run: docker compose logs ryvr caddy | tail -60

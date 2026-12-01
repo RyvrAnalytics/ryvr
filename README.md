@@ -34,7 +34,7 @@
 
 RYVR counts visits without cookies, filters out bots, AI agents and monitoring probes, and puts all of your sites side by side. Invite your team, let AI assistants read the numbers over MCP, and show charts inside your own product.
 
-It is one Go program with the dashboard built in. ClickHouse stores the events and SQLite stores everything else, so you host it with two containers. The tracker is one small script tag. RYVR does not build visitor profiles, follow people across sites or days, or store IP addresses.
+It is written in Rust with [Laravel Rust](https://laravel.com/rust), and its dashboard in Vue with Inertia. ClickHouse stores the events and SQLite stores everything else, so you host it with three small containers: RYVR, ClickHouse and a web server for TLS. The tracker is one small script tag. RYVR does not build visitor profiles, follow people across sites or days, or store IP addresses.
 
 <table>
 <tr>
@@ -179,7 +179,7 @@ A read-only REST API and an MCP server, both scoped by keys that never see more 
 
 - Owner, admin, analyst and viewer roles
 - Invitations by email or by link
-- Two-factor authentication and passkeys
+- Two-factor authentication
 - Sign-out everywhere when a password changes
 
 </td>
@@ -197,9 +197,9 @@ A read-only REST API and an MCP server, both scoped by keys that never see more 
 
 **Run it yourself**
 
-- Two containers, with automatic TLS built in
+- Three containers, with automatic TLS
 - Survives a ClickHouse outage without losing hits
-- Configurable retention and free location updates
+- Works with a MaxMind or DB-IP location database
 - About 1.4 KB tracker (gzipped) that works with single-page apps
 
 </td>
@@ -209,7 +209,9 @@ A read-only REST API and an MCP server, both scoped by keys that never see more 
 ## Built with
 
 <p>
-  <img src="https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go">
+  <img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust">
+  <img src="https://img.shields.io/badge/Laravel_Rust-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel Rust">
+  <img src="https://img.shields.io/badge/Inertia-9553E9?style=for-the-badge&logo=inertia&logoColor=white" alt="Inertia">
   <img src="https://img.shields.io/badge/Vue_3-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Vue 3">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
@@ -224,7 +226,7 @@ Requires a Linux server with Docker and Docker Compose, and a hostname that poin
 
 ```bash
 git clone https://github.com/RyvrAnalytics/ryvr.git && cd ryvr
-cp .env.example .env   # fill in the hostname and a password
+cp .env.example .env   # fill in the hostname, a key and a password
 docker compose up -d --build
 ```
 
@@ -243,13 +245,13 @@ ryvr.track('Signup', { plan: 'pro' });
 ryvr.track('Purchase', { sku: 'A1' }, { revenue: 49, currency: 'CAD' });
 ```
 
-To look around first, fill an empty install with example sites and traffic: `docker compose run --rm ryvr demo`.
+To look around first, fill an empty install with example sites and traffic: `docker compose run --rm ryvr ryvr:demo`.
 
 See [docs/self-hosting.md](docs/self-hosting.md) for the details, upgrades and backups. To work on RYVR itself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Coming from the PHP version?
+## Earlier versions
 
-[ryvr-php](https://github.com/RyvrAnalytics/ryvr-php) is the earlier version. The tracker, the API and the event tables are the same, and both give the same numbers for the same data. [Moving from ryvr-php](docs/moving-from-php.md) brings an organization's accounts, sites, settings and keys across.
+RYVR was first written in [PHP](https://github.com/RyvrAnalytics/ryvr-php), then in Go (the [`go-final`](https://github.com/RyvrAnalytics/ryvr/tree/go-final) tag). The tracker, the API and the event tables are the same, and the tests compare this version's numbers with answers recorded from the first. A command that moves accounts and settings across is not ready yet, and neither are passkeys.
 
 ## Learn more
 
