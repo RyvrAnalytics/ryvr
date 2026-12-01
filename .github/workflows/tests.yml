@@ -1,0 +1,33 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      clickhouse:
+        image: clickhouse/clickhouse-server:25.8
+        env:
+          CLICKHOUSE_USER: ryvr
+          CLICKHOUSE_PASSWORD: test
+          CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+        ports: ["8123:8123"]
+        options: --health-cmd "wget -qO- http://127.0.0.1:8123/ping" --health-interval 3s --health-retries 30
+    env:
+      RYVR_TEST_CLICKHOUSE_URL: http://127.0.0.1:8123
+      RYVR_TEST_CLICKHOUSE_USER: ryvr
+      RYVR_TEST_CLICKHOUSE_PASSWORD: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
