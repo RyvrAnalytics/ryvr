@@ -4,6 +4,7 @@ mod app;
 pub mod config;
 pub mod domains;
 pub mod platform;
+mod shell;
 pub mod testing;
 
 pub use app::{configure, create};

@@ -1,4 +1,3 @@
 //! Plumbing that knows nothing about any domain.
 
 pub mod clickhouse;
-pub mod web;

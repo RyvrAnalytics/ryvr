@@ -1,3 +1,5 @@
+//! What surrounds every page: shared data and security headers.
+
 use laravel::http::{Next, middleware};
 use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;

@@ -3,7 +3,7 @@ use laravel::{Application, inertia, model};
 
 use crate::domains::identity::User;
 use crate::domains::{identity, ingestion};
-use crate::platform::web::{HandleInertiaRequests, content_security_policy};
+use crate::shell::{HandleInertiaRequests, content_security_policy};
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
