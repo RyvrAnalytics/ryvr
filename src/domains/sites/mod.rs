@@ -1,6 +1,7 @@
 pub(crate) mod forms;
 pub mod goals;
 pub mod host;
+pub mod icons;
 mod pages;
 pub mod secrets;
 pub mod store;

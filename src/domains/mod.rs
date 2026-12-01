@@ -1,3 +1,4 @@
+pub mod embedding;
 pub mod exclusions;
 #[path = "identity/gate.rs"]
 pub mod gate;

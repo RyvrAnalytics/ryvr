@@ -9,7 +9,7 @@ use std::{
     collections::{BTreeMap, HashMap},
 };
 
-const MAX_BREAKDOWN_ROWS: i64 = 500;
+pub(super) const MAX_BREAKDOWN_ROWS: i64 = 500;
 const TOTALS: &str = "uniqIf(visitor_id, interactions > 0) AS visitors, countIf(interactions > 0) AS visits, sum(pv) AS pageviews, \
     countIf(interactions = 1) AS bounces, avgOrNullIf(duration, interactions > 0) AS avg_duration, sum(ev) AS events";
 

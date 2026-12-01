@@ -2,6 +2,7 @@
 
 mod app;
 pub mod config;
+mod console;
 pub mod domains;
 pub mod platform;
 mod shell;

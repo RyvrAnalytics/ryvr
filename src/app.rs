@@ -1,22 +1,35 @@
 use std::sync::Arc;
 
 use laravel::foundation::ApplicationBuilder;
+use laravel::http::middleware::HandleCors;
 use laravel::prelude::*;
 use laravel::{Application, inertia, model};
 
 use crate::config::Ryvr;
+use crate::console;
 use crate::domains::identity::User;
+use crate::domains::reporting::Analytics;
 use crate::domains::sites::secrets::{KeyResult, SecretKey, SecretKeys};
-use crate::domains::{exclusions, identity, ingestion, installation, reporting::Analytics, sites};
+use crate::domains::{embedding, exclusions, identity, ingestion, installation, reporting, sites};
 use crate::platform::clickhouse::Client;
+use crate::platform::health;
 use crate::shell::{HandleInertiaRequests, content_security_policy, read_form};
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(laravel::db::migrations!("database/migrations"))
         .with_services(ingestion::services)
+        .with_services(reporting::services)
+        .with_services(embedding::services)
+        .with_services(|app| {
+            app.instance(sites::icons::Icons::default());
+        })
+        .with_commands(|commands, _| {
+            commands.add::<console::Serve>();
+        })
         .with_ticks(|ticks, _| {
             ingestion::ticks(ticks);
+            embedding::ticks(ticks);
             ticks
                 .every(5.minutes(), erase)
                 .name("sites.erase")
@@ -45,13 +58,28 @@ pub fn configure() -> ApplicationBuilder {
                 .web(installation::routes)
                 .web(exclusions::routes)
                 .web(sites::routes)
+                .web(sites::icons::routes)
+                .web(embedding::routes)
+                .routes(reporting::api_routes)
+                .routes(embedding::public_routes)
+                .routes(|route| {
+                    route.get("/health", healthy);
+                })
                 .routes(ingestion::tracker_routes)
                 .health("/up");
             if config.section::<Ryvr>().collector_enabled {
                 routing.routes(ingestion::routes);
             }
         })
-        .with_middleware(|middleware, _| {
+        .with_middleware(|middleware, config| {
+            // The API is for programs: pages of other sites may not read its answers.
+            middleware.remove::<HandleCors>().prepend(embedding::allow_framing);
+            let proxies = &config.section::<health::Proxies>().trusted;
+            if !proxies.is_empty()
+                && let Err(error) = middleware.try_trust_proxies(proxies)
+            {
+                tracing::error!("RYVR_TRUSTED_PROXIES is ignored: {error}");
+            }
             middleware.web(|web| {
                 web.prepend(read_form)
                     .append(content_security_policy)
@@ -62,6 +90,27 @@ pub fn configure() -> ApplicationBuilder {
 
 pub fn create() -> Application {
     configure().create()
+}
+
+/// A large backlog means the event store is down or refusing inserts. Its length is read from the ends
+/// of the queue, without a scan.
+async fn healthy(events: Inject<Client>, request: Request) -> Response {
+    let (clickhouse, database, ingest_writer) = tokio::join!(
+        health::passes(async { events.ping().await.map(|()| true) }),
+        health::passes(async {
+            laravel::db::query!("SELECT 1")
+                .scalar::<i64>()
+                .await
+                .map(|one| one == Some(1))
+        }),
+        health::passes(async { ingestion::queue_length().await.map(|n| n < 50_000) }),
+    );
+    let checks = [
+        ("clickhouse", clickhouse),
+        ("database", database),
+        ("ingest_writer", ingest_writer),
+    ];
+    health::respond(&request, checks.into()).await
 }
 
 /// Erases what deleted sites left behind, once their queued hits are written. One site that fails
