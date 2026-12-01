@@ -16,7 +16,7 @@
         "@inertiajs/vue3": "^3.0.0",
         "@laravel/passkeys": "^0.4.1",
         "@lucide/vue": "^1.17.0",
-        "@vueuse/core": "^12.8.2",
+        "@vueuse/core": "^15.1.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "flag-icons": "^7.6.0",
