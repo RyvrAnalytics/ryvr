@@ -1,4 +1,5 @@
-server/r.js is the RYVR tracker, licensed under MIT:
+domains/ingestion/r.js and packages/tracker are the RYVR tracker, web/public/embed.js and
+packages/embed are the RYVR embed library. Both are licensed under MIT:
 
 MIT License
 
@@ -22,7 +23,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-ingest/useragent.go follows PhpUserAgent (https://github.com/donatj/PhpUserAgent), licensed under MIT:
+domains/ingestion/useragent.go follows PhpUserAgent (https://github.com/donatj/PhpUserAgent), licensed under MIT:
 
 The MIT License
 ===============
@@ -46,3 +47,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+web/dist contains the bundled code and assets of the packages listed in web/package.json, under
+their own licences (MIT, ISC, Apache-2.0, CC0-1.0), and the IBM Plex Sans typeface, copyright IBM
+Corp., licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+
+Location lookups use the free city database from DB-IP (https://db-ip.com), licensed under
+CC BY 4.0, when the operator turns on its download.

@@ -11,7 +11,6 @@ import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { profile as profileRoutes } from '@/shared/routes';
 
-
 defineOptions({
     layout: {
         breadcrumbs: [

@@ -1,1 +1,0 @@
-import{d as t,o,c as l,M as r,af as n,b as c,a4 as p}from"./app-AoGGyIfM.js";const i=t({__name:"DialogHeader",props:{class:{type:[Boolean,null,String,Object,Array]}},setup(e){const a=e;return(s,d)=>(o(),l("div",{"data-slot":"dialog-header",class:n(c(p)("flex flex-col gap-2 text-center sm:text-left",a.class))},[r(s.$slots,"default")],2))}});export{i as _};

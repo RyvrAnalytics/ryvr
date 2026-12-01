@@ -12,7 +12,6 @@ import ManagePasskeys from '@/domains/identity/components/ManagePasskeys.vue';
 import type { Props as ManageTwoFactorProps } from '@/domains/identity/components/ManageTwoFactor.vue';
 import ManageTwoFactor from '@/domains/identity/components/ManageTwoFactor.vue';
 
-
 // oxfmt-ignore
 type Props = {
     passwordRules: string;

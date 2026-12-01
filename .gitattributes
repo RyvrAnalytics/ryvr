@@ -1,1 +1,3 @@
 * text=auto eol=lf
+web/dist/** linguist-generated
+web/package-lock.json linguist-generated

@@ -1,0 +1,9 @@
+.git
+.github
+.env
+bin
+docs
+web/node_modules
+web/screenshots
+**/*_test.go
+**/testdata

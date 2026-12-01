@@ -4,7 +4,6 @@ import AppearanceTabs from '@/domains/identity/components/AppearanceTabs.vue';
 import Heading from '@/shared/components/Heading.vue';
 import { appearance as appearanceRoutes } from '@/shared/routes';
 
-
 defineOptions({
     layout: {
         breadcrumbs: [

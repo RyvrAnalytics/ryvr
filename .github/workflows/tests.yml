@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  test:
+  go:
     runs-on: ubuntu-latest
     services:
       clickhouse:
@@ -30,4 +30,45 @@ jobs:
           go-version-file: go.mod
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
-      - run: go test -race ./...
+      # Packages share one event store, so they take turns.
+      - run: go test -race -p 1 ./...
+      - run: CGO_ENABLED=0 go build ./cmd/ryvr
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - name: The committed build is current
+        run: git diff --exit-code --stat -- dist && test -z "$(git status --porcelain -- dist)"
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: |
+          printf 'RYVR_URL=http://localhost:18090\nCLICKHOUSE_PASSWORD=test\nRYVR_HTTP_PORT=18090\nRYVR_HTTPS_PORT=18443\n' > .env
+          docker compose up -d --wait clickhouse
+          docker compose run --rm ryvr demo
+          docker compose up -d
+          timeout 60 sh -c 'until curl -sf http://localhost:18090/health; do sleep 1; done'
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npx playwright test -c e2e
+        working-directory: web
+      - if: failure()
+        run: docker compose logs ryvr | tail -50

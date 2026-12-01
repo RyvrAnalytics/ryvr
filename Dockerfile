@@ -8,5 +8,5 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /ryvr ./cmd/ryvr && mkd
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /ryvr /ryvr
 COPY --from=build --chown=nonroot:nonroot /data /data
-EXPOSE 8080
+EXPOSE 80 443
 ENTRYPOINT ["/ryvr"]
