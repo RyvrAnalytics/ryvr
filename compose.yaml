@@ -1,4 +1,4 @@
-name: ryvr-go
+name: ryvr
 services:
   ryvr:
     build: .
