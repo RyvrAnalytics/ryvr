@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use laravel::foundation::ApplicationBuilder;
+use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 use laravel::{Application, inertia, model};
 
@@ -14,8 +15,10 @@ use crate::shell::{HandleInertiaRequests, content_security_policy, read_form};
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_services(identity::services)
         .with_services(ingestion::services)
         .with_ticks(|ticks, _| {
+            identity::ticks(ticks);
             ingestion::ticks(ticks);
             ticks
                 .every(5.minutes(), erase)
@@ -52,8 +55,12 @@ pub fn configure() -> ApplicationBuilder {
             }
         })
         .with_middleware(|middleware, _| {
+            middleware.remove::<PreventRequestForgery>();
             middleware.web(|web| {
                 web.prepend(read_form)
+                    .prepend(identity::same_origin)
+                    .prepend(identity::remember_cookie)
+                    .append(identity::intended)
                     .append(content_security_policy)
                     .append(inertia::middleware(HandleInertiaRequests));
             });
