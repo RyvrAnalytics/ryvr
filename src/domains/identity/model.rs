@@ -1,9 +1,11 @@
+use crate::domains::gate::Capability;
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// What someone may do. Only `can` says what a role allows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Enum)]
@@ -13,6 +15,24 @@ pub enum Role {
     Admin,
     Analyst,
     Viewer,
+}
+
+impl Role {
+    pub fn can(self, capability: Capability) -> bool {
+        use Capability::*;
+        match capability {
+            ViewAnalytics | ExportData => true,
+            ManageGoals | UseApi => matches!(self, Self::Owner | Self::Admin | Self::Analyst),
+            ManageSites | ManageExclusions | ManageMembers | ManageApiKeys | ManageEmbeds => {
+                matches!(self, Self::Owner | Self::Admin)
+            }
+            ManageInstall | ManageOwners => self == Self::Owner,
+        }
+    }
+
+    pub fn abilities(self) -> BTreeMap<&'static str, bool> {
+        Capability::ALL.iter().map(|&(cap, key)| (key, self.can(cap))).collect()
+    }
 }
 
 #[model]
