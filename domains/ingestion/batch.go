@@ -92,7 +92,10 @@ func (c *Collector) Batch(w http.ResponseWriter, r *http.Request) {
 		}
 		if e.EventID != "" {
 			// A repeated id is counted once, even after the secret key was rotated.
-			if h.eventID = e.EventID; uuid.Validate(e.EventID) != nil {
+			// The stored form is always the plain one: the event store reads no other.
+			if id, err := uuid.Parse(e.EventID); err == nil {
+				h.eventID = id.String()
+			} else {
 				h.eventID = uuid.NewSHA1(uuid.NameSpaceURL, []byte(site.ID+":"+e.EventID)).String()
 			}
 			fresh, err := c.store.claimEvent(r.Context(), site.ID, e.EventID, c.now().Add(24*time.Hour))

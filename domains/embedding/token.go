@@ -239,6 +239,8 @@ func (t *Tokens) checkTimes(ctx context.Context, c claims, key Key) error {
 		return unauthorized("token_not_yet_valid", "The embed token was issued in the future. Check your server clock.")
 	case c.Nbf != nil && *c.Nbf > now+clockSkew:
 		return unauthorized("token_not_yet_valid", "The embed token is not valid yet.")
+	case *c.Iat < now-hardTTL-clockSkew:
+		return unauthorized("token_expired", "The embed token was issued too long ago.")
 	case *c.Exp <= *c.Iat:
 		return invalid(`The "exp" claim must be after "iat".`)
 	case *c.Exp-*c.Iat > int64(ttl):

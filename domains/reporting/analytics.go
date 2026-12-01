@@ -463,6 +463,27 @@ func (a *Analytics) Realtime(ctx context.Context, sites []string) (map[string]in
 	})
 }
 
+// RealtimeFiltered counts visitors active in the last five minutes who match the filters.
+func (a *Analytics) RealtimeFiltered(ctx context.Context, sites []string, filters []Filter) (int, error) {
+	if len(sites) == 0 {
+		return 0, nil
+	}
+	now := a.now()
+	q, err := NewQuery(sites, "today", time.UTC, filters, "", "", now)
+	if err != nil {
+		return 0, err
+	}
+	return cached(a.cache, fmt.Sprintf("rtf|%q|%q", sites, q.Filters), 10*time.Second, now, func() (int, bool, error) {
+		q.From, q.To = now.Add(-5*time.Minute), now.Add(5*time.Minute)
+		where, params := whereSQL(q)
+		rows, err := clickhouse.Select[struct{ Visitors int }](ctx, a.ch, "SELECT sum(v) AS visitors FROM (SELECT uniq(visitor_id) AS v FROM events WHERE "+where+" GROUP BY project_id)", params)
+		if err != nil || len(rows) == 0 {
+			return 0, false, err
+		}
+		return rows[0].Visitors, true, nil
+	})
+}
+
 // Drops counts hits that were filtered out, by reason.
 func (a *Analytics) Drops(ctx context.Context, q Query) (map[string]int, error) {
 	if len(q.Sites) == 0 {

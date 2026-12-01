@@ -77,7 +77,10 @@ func (p *Pages) invite(c *web.Ctx, u User) error {
 	} else if !errors.Is(err, database.ErrNotFound) {
 		return err
 	}
-	token, err := p.store.Invite(c.Context(), email, role, u.Name, invitationTTL)
+	token, err := p.store.Invite(c.Context(), email, role, u, invitationTTL)
+	if errors.Is(err, ErrChanged) {
+		return web.Forbidden
+	}
 	if err != nil {
 		return err
 	}
@@ -125,7 +128,9 @@ func (p *Pages) setRole(c *web.Ctx, u User) error {
 	if !mayManage(u, m.Role) {
 		return web.Forbidden
 	}
-	if err := p.store.SetRole(c.Context(), m.ID, role); errors.Is(err, ErrLastOwner) {
+	if err := p.store.SetRoleBy(c.Context(), u, m, role); errors.Is(err, ErrChanged) {
+		return web.Forbidden
+	} else if errors.Is(err, ErrLastOwner) {
 		return web.Errors{"role": "There must be at least one owner."}
 	} else if err != nil {
 		return err
@@ -134,26 +139,22 @@ func (p *Pages) setRole(c *web.Ctx, u User) error {
 	return c.Back()
 }
 
-// removeMember also lets people leave on their own.
 func (p *Pages) removeMember(c *web.Ctx, u User) error {
 	m, err := p.member(c)
 	if err != nil {
 		return err
 	}
-	if m.ID != u.ID && !mayManage(u, m.Role) {
+	// Leaving is deleting your own account, which asks for the password.
+	if m.ID == u.ID || !mayManage(u, m.Role) {
 		return web.Forbidden
 	}
-	if err := p.store.DeleteUser(c.Context(), m.ID); errors.Is(err, ErrLastOwner) {
+	if err := p.store.DeleteUserBy(c.Context(), u, m); errors.Is(err, ErrChanged) {
+		return web.Forbidden
+	} else if errors.Is(err, ErrLastOwner) {
 		c.Session.ToastError("There must be at least one owner.")
 		return c.Back()
 	} else if err != nil {
 		return err
-	}
-	if m.ID == u.ID {
-		if err := c.SignOut(); err != nil {
-			return err
-		}
-		return c.Redirect("/login")
 	}
 	c.Session.Toast(m.Name + " was removed.")
 	return c.Back()

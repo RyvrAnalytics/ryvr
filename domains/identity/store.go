@@ -32,21 +32,26 @@ CREATE TABLE api_keys (
 	id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
 	last_four TEXT NOT NULL, scopes TEXT NOT NULL, site_ids TEXT, created_at INTEGER NOT NULL, last_used_at INTEGER, expires_at INTEGER
 );
+`, `
+ALTER TABLE users ADD COLUMN totp_failures INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN totp_locked_until INTEGER NOT NULL DEFAULT 0;
 `}}
 
 type Store struct{ db *database.DB }
 
 func NewStore(db *database.DB) *Store { return &Store{db} }
 
-const userColumns = "id, name, email, password, role, totp_secret, totp_confirmed, recovery_codes FROM users"
+const userColumns = "id, name, email, password, role, totp_secret, totp_confirmed, recovery_codes, totp_locked_until FROM users"
 
 func (s *Store) scanUser(row database.Scanner) (User, error) {
 	var u User
 	var secret, codes string
-	err := row.Scan(&u.ID, &u.Name, &u.Email, &u.password, &u.Role, &secret, &u.TOTPConfirmed, &codes)
+	var locked int64
+	err := row.Scan(&u.ID, &u.Name, &u.Email, &u.password, &u.Role, &secret, &u.TOTPConfirmed, &codes, &locked)
 	if err != nil {
 		return u, err
 	}
+	u.TOTPLockedUntil = time.Unix(locked, 0)
 	if u.TOTPSecret, err = s.db.Unseal(secret); err != nil {
 		return u, err
 	}
@@ -101,8 +106,15 @@ func taken(err error) error {
 	return err
 }
 
+// UpdateProfile also ends open password resets when the address changes.
 func (s *Store) UpdateProfile(ctx context.Context, id int64, name, email string) error {
-	return taken(s.db.ExecOne(ctx, "UPDATE users SET name = ?, email = ? WHERE id = ?", name, email, id))
+	return taken(s.db.Tx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx, "DELETE FROM password_resets WHERE user_id = ? AND EXISTS (SELECT 1 FROM users WHERE id = ? AND email != ?)", id, id, email); err != nil {
+			return err
+		}
+		_, err := tx.ExecContext(ctx, "UPDATE users SET name = ?, email = ? WHERE id = ?", name, email, id)
+		return err
+	}))
 }
 
 // SetPassword also signs the user out everywhere except the login named by keep.
@@ -145,6 +157,52 @@ func (s *Store) UseTOTPStep(ctx context.Context, id, step int64) (bool, error) {
 	return err == nil, err
 }
 
+// lockAfter is how many wrong codes in a row are allowed before each one costs a growing wait.
+const lockAfter = 10
+
+// RecordCode counts wrong codes in a row and returns the count. A right one clears it.
+func (s *Store) RecordCode(ctx context.Context, id int64, right bool, now time.Time) (failures int, err error) {
+	if right {
+		return 0, s.db.Exec(ctx, "UPDATE users SET totp_failures = 0, totp_locked_until = 0 WHERE id = ?", id)
+	}
+	// 1, 2, 4 and so on, up to 60 minutes.
+	return failures, s.db.Row(ctx, `UPDATE users SET totp_failures = totp_failures + 1,
+		totp_locked_until = CASE WHEN totp_failures + 1 >= ?1 THEN ?2 + 60 * min(60, 1 << min(6, totp_failures + 1 - ?1)) ELSE 0 END
+		WHERE id = ?3 RETURNING totp_failures`, lockAfter, now.Unix(), id).Scan(&failures)
+}
+
+// ErrChanged reports that someone's role changed while the request was running.
+var ErrChanged = errors.New("roles changed meanwhile")
+
+// unchanged is true in SQL while both people still have the roles the decision was based on.
+const unchanged = " AND role = ?3 AND EXISTS (SELECT 1 FROM users AS a WHERE a.id = ?4 AND a.role = ?5)"
+
+// SetRoleBy changes a role only while nothing the decision rested on has changed.
+func (s *Store) SetRoleBy(ctx context.Context, actor, target User, role Role) error {
+	err := s.db.ExecOne(ctx, "UPDATE users SET role = ?1 WHERE id = ?2"+unchanged+" AND (?1 = 'owner' OR role != 'owner' OR (SELECT count(*) FROM users WHERE role = 'owner') > 1)",
+		string(role), target.ID, string(target.Role), actor.ID, string(actor.Role))
+	return s.whyNot(ctx, actor, target, err)
+}
+
+// DeleteUserBy removes someone only while nothing the decision rested on has changed.
+func (s *Store) DeleteUserBy(ctx context.Context, actor, target User) error {
+	err := s.db.ExecOne(ctx, "DELETE FROM users WHERE ?1 = '' AND id = ?2"+unchanged+" AND (role != 'owner' OR (SELECT count(*) FROM users WHERE role = 'owner') > 1)",
+		"", target.ID, string(target.Role), actor.ID, string(actor.Role))
+	return s.whyNot(ctx, actor, target, err)
+}
+
+func (s *Store) whyNot(ctx context.Context, actor, target User, err error) error {
+	if !errors.Is(err, database.ErrNotFound) {
+		return err
+	}
+	a, e1 := s.User(ctx, actor.ID)
+	t, e2 := s.User(ctx, target.ID)
+	if e1 != nil || e2 != nil || a.Role != actor.Role || t.Role != target.Role {
+		return ErrChanged
+	}
+	return ErrLastOwner
+}
+
 func (s *Store) SetRole(ctx context.Context, id int64, role Role) error {
 	return s.lastOwner(ctx, id, s.db.ExecOne(ctx,
 		"UPDATE users SET role = ?1 WHERE id = ?2 AND (?1 = 'owner' OR role != 'owner' OR (SELECT count(*) FROM users WHERE role = 'owner') > 1)", string(role), id))
@@ -164,10 +222,14 @@ func (s *Store) lastOwner(ctx context.Context, id int64, err error) error {
 	return err
 }
 
-// SaveLogin stores a browser session. Only a digest of its token is kept.
-func (s *Store) SaveLogin(ctx context.Context, token string, userID int64, data string, expires time.Time) error {
-	return s.db.Exec(ctx, "INSERT INTO logins (id, user_id, data, expires_at) VALUES (?, NULLIF(?, 0), ?, ?) ON CONFLICT (id) DO UPDATE SET user_id = excluded.user_id, data = excluded.data, expires_at = excluded.expires_at",
-		database.Digest(token), userID, data, expires.Unix())
+// CreateLogin stores a browser session. Only a digest of its token is kept.
+func (s *Store) CreateLogin(ctx context.Context, token string, userID int64, data string, expires time.Time) error {
+	return s.db.Exec(ctx, "INSERT INTO logins (id, user_id, data, expires_at) VALUES (?, NULLIF(?, 0), ?, ?)", database.Digest(token), userID, data, expires.Unix())
+}
+
+// UpdateLogin reports ErrNotFound for a session that was ended meanwhile.
+func (s *Store) UpdateLogin(ctx context.Context, token string, data string, expires time.Time) error {
+	return s.db.ExecOne(ctx, "UPDATE logins SET data = ?, expires_at = ? WHERE id = ?", data, expires.Unix(), database.Digest(token))
 }
 
 // LoadLogin returns ErrNotFound for a session that expired or never existed.
@@ -195,14 +257,19 @@ func scanInvitation(row database.Scanner) (Invitation, error) {
 
 const invitationColumns = "id, email, role, inviter, expires_at FROM invitations"
 
-// Invite replaces an earlier invitation to the same address and returns the new token.
-func (s *Store) Invite(ctx context.Context, email string, role Role, inviter string, ttl time.Duration) (string, error) {
+// Invite replaces an earlier invitation to the same address and returns the new token. The
+// inviter must still have the role the decision was based on.
+func (s *Store) Invite(ctx context.Context, email string, role Role, by User, ttl time.Duration) (string, error) {
 	token := database.RandomString(40)
 	if err := s.db.Exec(ctx, "DELETE FROM invitations WHERE email = ?", email); err != nil {
 		return "", err
 	}
-	return token, s.db.Exec(ctx, "INSERT INTO invitations (email, role, token_hash, inviter, expires_at) VALUES (?, ?, ?, ?, ?)",
-		email, string(role), database.Digest(token), inviter, time.Now().Add(ttl).Unix())
+	_, err := s.db.Insert(ctx, "INSERT INTO invitations (email, role, token_hash, inviter, expires_at) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ? AND role = ?)",
+		email, string(role), database.Digest(token), by.Name, time.Now().Add(ttl).Unix(), by.ID, string(by.Role))
+	if errors.Is(err, database.ErrNotFound) {
+		err = ErrChanged
+	}
+	return token, err
 }
 
 func (s *Store) Invitations(ctx context.Context) ([]Invitation, error) {

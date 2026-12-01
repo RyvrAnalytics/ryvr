@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/RyvrAnalytics/ryvr/platform/database"
@@ -29,10 +30,20 @@ func (p *Pages) saveProfile(c *web.Ctx, u User) error {
 	if err := f.Err(); err != nil {
 		return err
 	}
+	// The address can reset the password, so changing it asks for the password.
+	moved := !strings.EqualFold(email, u.Email)
+	if moved {
+		if err := p.verify(u, f.Raw("current_password"), "current_password"); err != nil {
+			return err
+		}
+	}
 	if err := p.store.UpdateProfile(c.Context(), u.ID, name, email); errors.Is(err, ErrTaken) {
 		return web.Errors{"email": "This address already has an account."}
 	} else if err != nil {
 		return err
+	}
+	if moved && p.mail.Enabled() {
+		p.notify(u.Email, "Your RYVR email address was changed", "The email address of your RYVR account was changed to "+email+". If this was not you, ask an owner for help now.\n")
 	}
 	c.Session.Toast("Profile updated.")
 	return c.Redirect("/settings/profile")
@@ -341,7 +352,7 @@ func (p *Pages) deletePasskey(c *web.Ctx, u User) error {
 }
 
 func (p *Pages) passkeyLoginOptions(c *web.Ctx) error {
-	if !p.limiter.Allow("options|"+c.ClientIP(), 30) {
+	if !p.limiter.Allow("options|"+c.ClientNetwork(), 30) {
 		return errTooMany
 	}
 	wa, err := p.webauthn(c)
@@ -357,7 +368,7 @@ func (p *Pages) passkeyLoginOptions(c *web.Ctx) error {
 
 // verifyPasskey returns the user a passkey belongs to.
 func (p *Pages) verifyPasskey(c *web.Ctx) (User, error) {
-	if !p.limiter.Allow("passkey|"+c.ClientIP(), 10) {
+	if !p.limiter.Allow("passkey|"+c.ClientNetwork(), 10) {
 		return User{}, web.Status{Code: http.StatusTooManyRequests, Message: "Too many attempts. Try again in a minute."}
 	}
 	body, err := readPasskey(c)

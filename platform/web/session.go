@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 
@@ -16,12 +17,17 @@ const (
 	cookieName  = "ryvr_session"
 	idleTimeout = 12 * time.Hour
 	rememberFor = 60 * 24 * time.Hour
+	maxSession  = 32 << 10
 )
+
+var bagName = regexp.MustCompile(`^[A-Za-z]{1,64}$`)
 
 // SessionStore keeps sessions on the server; the cookie only holds a random token.
 type SessionStore interface {
 	LoadLogin(ctx context.Context, token string) (userID int64, data string, expires time.Time, err error)
-	SaveLogin(ctx context.Context, token string, userID int64, data string, expires time.Time) error
+	CreateLogin(ctx context.Context, token string, userID int64, data string, expires time.Time) error
+	// UpdateLogin reports database.ErrNotFound for a session that was ended meanwhile.
+	UpdateLogin(ctx context.Context, token string, data string, expires time.Time) error
 	DeleteLogin(ctx context.Context, token string) error
 }
 
@@ -78,14 +84,32 @@ func (c *Ctx) saveSession() error {
 	if !s.dirty || s.Token == "" {
 		return nil
 	}
-	s.dirty, s.stored, s.expires = false, true, time.Now().Add(s.lifetime())
+	expires := time.Now().Add(s.lifetime())
 	data, err := json.Marshal(s.data)
 	if err != nil {
 		return err
 	}
-	if err := c.web.opt.Sessions.SaveLogin(c.Context(), s.Token, s.UserID, string(data), s.expires); err != nil {
+	if len(data) > maxSession {
+		// Messages are worth less than a bounded table.
+		s.data.Flash, s.data.Once, s.data.Errors, s.data.Bags = nil, nil, nil, nil
+		if data, err = json.Marshal(s.data); err != nil {
+			return err
+		}
+	}
+	if s.stored {
+		// Never bring back a session that was ended while this request was running.
+		err = c.web.opt.Sessions.UpdateLogin(c.Context(), s.Token, string(data), expires)
+		if errors.Is(err, database.ErrNotFound) {
+			c.Session = &Session{}
+			return Status{http.StatusUnauthorized, "You were signed out."}
+		}
+	} else {
+		err = c.web.opt.Sessions.CreateLogin(c.Context(), s.Token, s.UserID, string(data), expires)
+	}
+	if err != nil {
 		return err
 	}
+	s.dirty, s.stored, s.expires = false, true, expires
 	cookie := &http.Cookie{Name: cookieName, Value: s.Token, Path: "/", HttpOnly: true, Secure: c.Secure(), SameSite: http.SameSiteLaxMode}
 	if s.data.Remember {
 		cookie.Expires = s.expires
@@ -182,7 +206,7 @@ func (s *Session) takeFlash() map[string]any {
 }
 
 func (s *Session) flashErrors(bag string, e Errors) {
-	if bag != "" {
+	if bagName.MatchString(bag) {
 		s.data.Bags = map[string]map[string]string{bag: e}
 	} else {
 		s.data.Errors = e

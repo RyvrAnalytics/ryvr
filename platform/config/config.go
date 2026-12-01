@@ -25,6 +25,8 @@ type Config struct {
 	SessionTimeout  time.Duration
 	RateLimit       int
 	MaxBuffered     int
+	// MaxDataMB is how large the data file may grow before new hits are refused.
+	MaxDataMB int
 	// RetentionMonths deletes older events. Zero keeps them.
 	RetentionMonths int
 	SMTP            string
@@ -56,6 +58,7 @@ func FromEnv() Config {
 		SessionTimeout:  time.Duration(num("RYVR_SESSION_TIMEOUT", 30)) * time.Minute,
 		RateLimit:       num("RYVR_INGEST_RATE_LIMIT", 300),
 		MaxBuffered:     num("RYVR_INGEST_MAX_BUFFERED", 2_000_000),
+		MaxDataMB:       num("RYVR_MAX_DATA_MB", 4096),
 		RetentionMonths: num("RYVR_RETENTION_MONTHS", 0),
 		SMTP:            env("RYVR_SMTP_URL", ""),
 		MailFrom:        env("RYVR_MAIL_FROM", ""),

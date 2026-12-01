@@ -3,6 +3,7 @@ package clickhouse
 import (
 	"context"
 	"regexp"
+	"strings"
 	"time"
 )
 
@@ -11,6 +12,14 @@ var limitCode = regexp.MustCompile(`Code: (158|159|160|241|307|396)\b`)
 
 // IsLimit says whether a query was stopped because it cost too much.
 func IsLimit(err error) bool { return err != nil && limitCode.MatchString(err.Error()) }
+
+// Codes for rows that cannot be read, as opposed to a store that is busy or broken.
+var dataCode = regexp.MustCompile(`Code: (6|26|27|38|41|43|53|69|72|117|130|131|376|441|675)\b`)
+
+// IsBadData says whether an insert failed because of the rows themselves.
+func IsBadData(err error) bool {
+	return err != nil && dataCode.MatchString(err.Error()) && strings.Contains(err.Error(), "HTTP 400")
+}
 
 // EraseSite deletes everything recorded for a site.
 func (c *Client) EraseSite(ctx context.Context, siteID string) error {

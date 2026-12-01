@@ -88,7 +88,7 @@ func New(cfg config.Config, extra ...database.Schema) (*Server, error) {
 
 	collector := ingestion.NewCollector(s.Ingestion, s.Sites, s.Exclusions, s.Geo, organization, ingestion.Options{
 		ClientIPHeader: cfg.ClientIPHeader, TrustCDNCountry: cfg.TrustCDNCountry, SessionTimeout: cfg.SessionTimeout,
-		RateLimit: cfg.RateLimit, MaxBuffered: int64(cfg.MaxBuffered),
+		RateLimit: cfg.RateLimit, MaxBuffered: int64(cfg.MaxBuffered), MaxBytes: int64(cfg.MaxDataMB) << 20,
 	})
 	s.writer = ingestion.NewWriter(s.Ingestion, ch, collector)
 	reports, apiLimiter := reporting.NewReports(s.Analytics, s.Sites, s.zone), web.NewLimiter()

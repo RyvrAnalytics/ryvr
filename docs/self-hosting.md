@@ -44,15 +44,16 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 | `RYVR_SESSION_TIMEOUT`     | `30`      | Minutes without a hit that end a visit                                              |
 | `RYVR_INGEST_RATE_LIMIT`   | `300`     | Hits a minute from one address for one site                                         |
 | `RYVR_INGEST_MAX_BUFFERED` | `2000000` | Queued hits after which new ones are refused and counted                            |
+| `RYVR_MAX_DATA_MB`         | `4096`    | Size of the SQLite file after which new hits are refused and counted                |
 | `RYVR_HEALTH_TOKEN`        |           | A token that shows the details on `/health`                                         |
 | `RYVR_DATA_FILE`           | `ryvr.db` | The SQLite file. Its key and the certificates are kept beside it                    |
 | `CLICKHOUSE_URL`, `CLICKHOUSE_DATABASE`, `CLICKHOUSE_USERNAME`, `CLICKHOUSE_PASSWORD` | | The event store, version 24.8 or newer |
 
 ## Behind a reverse proxy or CDN
 
-Leave `RYVR_TLS_DOMAIN` empty, set `RYVR_URL` to the public `https://` address, and point the proxy at the container's port 80. Set `RYVR_CLIENT_IP_HEADER` to the header your proxy fills in, for example `X-Forwarded-For`, or `CF-Connecting-IP` behind Cloudflare. RYVR reads the first address in it.
+Leave `RYVR_TLS_DOMAIN` empty, set `RYVR_URL` to the public `https://` address, and point the proxy at the container's port 80. Set `RYVR_CLIENT_IP_HEADER` to the header your proxy fills in, for example `X-Forwarded-For`, or `CF-Connecting-IP` behind Cloudflare. RYVR reads the last address in it, which is the one your proxy saw.
 
-Only do this when the proxy is the only way to reach RYVR and replaces whatever the visitor sent. Otherwise the header can be forged.
+Only do this when the proxy is the only way to reach RYVR. Otherwise the header can be forged.
 
 ## Commands
 

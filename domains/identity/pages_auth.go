@@ -98,11 +98,14 @@ func (p *Pages) signIn(c *web.Ctx) error {
 		return err
 	}
 	email := f.Text("email")
-	byPair, byIP := "login|"+strings.ToLower(email)+"|"+c.ClientIP(), "login|"+c.ClientIP()
+	byPair, byIP := "login|"+strings.ToLower(email)+"|"+c.ClientNetwork(), "login|"+c.ClientNetwork()
 	if !p.limiter.Allow(byIP, 30) {
 		return errTooMany
 	}
-	if p.limiter.Over(byPair, 5) {
+	// Attempts are counted before the slow password check, so parallel guesses count too. The
+	// account limit holds across addresses; passkeys still work while it is used up.
+	byAccount := "login|" + strings.ToLower(email)
+	if !p.limiter.Allow(byPair, 5) || !p.limiter.Allow(byAccount, 20) {
 		return web.Errors{"email": "Too many sign-in attempts. Try again in a minute."}
 	}
 	u, err := p.store.UserByEmail(c.Context(), email)
@@ -110,12 +113,12 @@ func (p *Pages) signIn(c *web.Ctx) error {
 		return err
 	}
 	if !u.CheckPassword(f.Raw("password")) {
-		p.limiter.Allow(byPair, 5)
 		return web.Errors{"email": badCredentials}
 	}
 	p.limiter.Reset(byPair)
+	p.limiter.Reset(byAccount)
 	if u.TOTPConfirmed {
-		c.Session.SetValue("challenge", fmt.Sprintf("%d|%t|%d", u.ID, f.Bool("remember"), time.Now().Add(10*time.Minute).Unix()))
+		c.Session.SetValue("challenge", fmt.Sprintf("%d|%t|%d|%s", u.ID, f.Bool("remember"), time.Now().Add(10*time.Minute).Unix(), u.Fingerprint()))
 		return c.Redirect("/two-factor-challenge")
 	}
 	return p.finishSignIn(c, u, f.Bool("remember"))
@@ -140,7 +143,7 @@ func (p *Pages) signOut(c *web.Ctx) error {
 // challenged is the user who gave a correct password and still owes a code.
 func (p *Pages) challenged(c *web.Ctx) (u User, remember bool, err error) {
 	parts := strings.Split(c.Session.Value("challenge"), "|")
-	if len(parts) != 3 {
+	if len(parts) != 4 {
 		return u, false, database.ErrNotFound
 	}
 	id, _ := strconv.ParseInt(parts[0], 10, 64)
@@ -149,6 +152,9 @@ func (p *Pages) challenged(c *web.Ctx) (u User, remember bool, err error) {
 		return u, false, database.ErrNotFound
 	}
 	u, err = p.store.User(c.Context(), id)
+	if err == nil && u.Fingerprint() != parts[3] {
+		err = database.ErrNotFound // The password changed meanwhile.
+	}
 	return u, parts[1] == "true", err
 }
 
@@ -177,6 +183,9 @@ func (p *Pages) answerChallenge(c *web.Ctx) error {
 	if !p.limiter.Allow(fmt.Sprintf("totp|%d", u.ID), 5) {
 		return web.Errors{"code": "Too many attempts. Try again in a minute."}
 	}
+	if wait := time.Until(u.TOTPLockedUntil); wait > 0 {
+		return web.Errors{"code": fmt.Sprintf("Too many wrong codes. Try again in %d minutes.", int(wait.Minutes())+1)}
+	}
 	if code := f.Text("recovery_code"); code != "" {
 		field = "recovery_code"
 		ok, err = p.store.UseRecoveryCode(c.Context(), u, code)
@@ -186,10 +195,26 @@ func (p *Pages) answerChallenge(c *web.Ctx) error {
 	if err != nil {
 		return err
 	}
+	failures, e := p.store.RecordCode(c.Context(), u.ID, ok, time.Now())
+	if e != nil {
+		return e
+	}
+	if failures == lockAfter && p.mail.Enabled() {
+		p.notify(u.Email, "Wrong two-factor codes on your RYVR account", "Someone who knows your password entered several wrong two-factor codes. If this was not you, change your password now.\n")
+	}
 	if !ok {
 		return web.Errors{field: "The code was not correct."}
 	}
 	return p.finishSignIn(c, u, remember)
+}
+
+// notify sends in the background, so the answer does not wait for the mail server.
+func (p *Pages) notify(to, subject, body string) {
+	go func() {
+		if err := p.mail.Send(to, subject, body); err != nil {
+			slog.Error("email not sent", "subject", subject, "error", err)
+		}
+	}()
 }
 
 const passwordRules = "minlength: 12; maxlength: 72;"
@@ -224,7 +249,7 @@ func (p *Pages) register(c *web.Ctx) error {
 }
 
 func (p *Pages) createAccount(c *web.Ctx) error {
-	if !p.limiter.Allow("register|"+c.ClientIP(), 20) {
+	if !p.limiter.Allow("register|"+c.ClientNetwork(), 20) {
 		return errTooMany
 	}
 	f, err := c.ReadForm()
@@ -247,6 +272,9 @@ func (p *Pages) createAccount(c *web.Ctx) error {
 		if u, err = p.store.AddUser(c.Context(), name, email, password, invited.Role); err == nil {
 			err = p.store.DeleteInvitation(c.Context(), invited.ID)
 		}
+	} else if any, e := p.store.HasUsers(c.Context()); e != nil || any {
+		// Checked again when the account is added; this only avoids hashing for nothing.
+		return errors.Join(e, web.Errors{"email": "Sign-ups are closed. Ask an admin for an invitation."})
 	} else if u, err = p.store.AddFirstOwner(c.Context(), name, email, password); errors.Is(err, database.ErrNotFound) {
 		return web.Errors{"email": "Sign-ups are closed. Ask an admin for an invitation."}
 	}
@@ -292,7 +320,7 @@ func (p *Pages) sendReset(c *web.Ctx) error {
 	if err != nil {
 		return err
 	}
-	if !p.limiter.Allow("reset|"+c.ClientIP(), 10) {
+	if !p.limiter.Allow("reset|"+c.ClientNetwork(), 10) {
 		return errTooMany
 	}
 	email := readEmail(f)
@@ -311,12 +339,8 @@ func (p *Pages) sendReset(c *web.Ctx) error {
 		if err != nil {
 			return err
 		}
-		go func() {
-			body := fmt.Sprintf("Someone asked to reset the password for your RYVR account.\n\nChoose a new password:\n%s/reset-password/%s\n\nThe link works for one hour. If this was not you, ignore this message.\n", base, token)
-			if err := p.mail.Send(u.Email, "Reset your RYVR password", body); err != nil {
-				slog.Error("reset email not sent", "error", err)
-			}
-		}()
+		body := fmt.Sprintf("Someone asked to reset the password for your RYVR account.\n\nChoose a new password:\n%s/reset-password/%s\n\nThe link works for one hour. If this was not you, ignore this message.\n", base, token)
+		p.notify(u.Email, "Reset your RYVR password", body)
 	} else if !errors.Is(err, database.ErrNotFound) {
 		return err
 	}
@@ -337,6 +361,9 @@ func (p *Pages) reset(c *web.Ctx) error {
 }
 
 func (p *Pages) saveReset(c *web.Ctx) error {
+	if !p.limiter.Allow("saveReset|"+c.ClientNetwork(), 10) {
+		return errTooMany
+	}
 	f, err := c.ReadForm()
 	if err != nil {
 		return err

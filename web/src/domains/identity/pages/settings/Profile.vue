@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form, Head, usePage } from '@inertiajs/vue3';
 import {} from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { profile as ProfileController } from '@/shared/routes';
 import DeleteUser from '@/domains/identity/components/DeleteUser.vue';
 import Heading from '@/shared/components/Heading.vue';
@@ -24,6 +24,7 @@ defineOptions({
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const moved = ref(false);
 </script>
 
 <template>
@@ -68,8 +69,29 @@ const user = computed(() => page.props.auth.user);
                     required
                     autocomplete="username"
                     placeholder="Email address"
+                    @input="
+                        moved =
+                            ($event.target as HTMLInputElement).value.trim() !==
+                            user.email
+                    "
                 />
                 <InputError class="mt-2" :message="errors.email" />
+            </div>
+
+            <div v-if="moved" class="grid gap-2">
+                <Label for="current_password">Current password</Label>
+                <Input
+                    id="current_password"
+                    type="password"
+                    class="mt-1 block w-full"
+                    name="current_password"
+                    required
+                    autocomplete="current-password"
+                />
+                <p class="text-sm text-muted-foreground">
+                    Needed to change your email address.
+                </p>
+                <InputError class="mt-2" :message="errors.current_password" />
             </div>
 
             <div class="flex items-center gap-4">

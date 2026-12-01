@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/RyvrAnalytics/ryvr/platform/database"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -73,8 +74,13 @@ type User struct {
 	TOTPSecret    string
 	TOTPConfirmed bool
 	RecoveryCodes []string
-	password      string
+	// TOTPLockedUntil is set after many wrong codes.
+	TOTPLockedUntil time.Time
+	password        string
 }
+
+// Fingerprint changes when the password does, without revealing it.
+func (u User) Fingerprint() string { return database.Digest("password:" + u.password)[:16] }
 
 func (u User) Can(c Capability) bool { return u.Role.Can(c) }
 

@@ -6,8 +6,11 @@ import (
 	"crypto/rand"
 	"crypto/sha1"
 	"crypto/subtle"
+	"database/sql"
 	"encoding/base32"
 	"encoding/binary"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"slices"
@@ -60,13 +63,31 @@ func (s *Store) CheckCode(ctx context.Context, u User, code string, now time.Tim
 // UseRecoveryCode accepts an unused recovery code and replaces it with a new one.
 func (s *Store) UseRecoveryCode(ctx context.Context, u User, code string) (bool, error) {
 	code = strings.TrimSpace(code)
-	i := slices.IndexFunc(u.RecoveryCodes, func(c string) bool { return subtle.ConstantTimeCompare([]byte(c), []byte(code)) == 1 })
+	var sealed string
+	if err := s.db.Row(ctx, "SELECT recovery_codes FROM users WHERE id = ? AND totp_confirmed = 1", u.ID).Scan(&sealed); errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	} else if err != nil {
+		return false, err
+	}
+	raw, err := s.db.Unseal(sealed)
+	if err != nil || raw == "" {
+		return false, err
+	}
+	var codes []string
+	if err := json.Unmarshal([]byte(raw), &codes); err != nil {
+		return false, err
+	}
+	i := slices.IndexFunc(codes, func(c string) bool { return subtle.ConstantTimeCompare([]byte(c), []byte(code)) == 1 })
 	if i < 0 {
 		return false, nil
 	}
-	codes := slices.Clone(u.RecoveryCodes)
 	codes[i] = newRecoveryCode()
-	return true, s.SetTOTP(ctx, u.ID, u.TOTPSecret, u.TOTPConfirmed, codes)
+	// Only if the list is still the one that was read, so a code works once.
+	err = s.db.ExecOne(ctx, "UPDATE users SET recovery_codes = ? WHERE id = ? AND recovery_codes = ?", s.db.Seal(database.JSON(codes)), u.ID, sealed)
+	if errors.Is(err, database.ErrNotFound) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 func newRecoveryCode() string { return database.RandomString(10) + "-" + database.RandomString(10) }

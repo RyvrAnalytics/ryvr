@@ -86,13 +86,31 @@ func (w *Writer) Flush(ctx context.Context) (int, error) {
 		}
 	}
 	// The same batch always has the same token, so a retry is not counted twice.
-	if err := w.ch.Insert(ctx, "events", events, token); err != nil {
+	if err := w.insert(ctx, events, token); err != nil {
 		return 0, err
 	}
 	if err := w.ch.Insert(ctx, "ingest_drops", dropRows(drops), token); err != nil {
 		return 0, err
 	}
 	return len(entries), w.store.done(ctx, entries[len(entries)-1].ID)
+}
+
+// insert stores events. When the store cannot read one, the rest are still written: one bad
+// row must not stop every site. Halving is the same on every retry, so tokens still match.
+func (w *Writer) insert(ctx context.Context, events []string, token string) error {
+	err := w.ch.Insert(ctx, "events", events, token)
+	if err == nil || !clickhouse.IsBadData(err) {
+		return err
+	}
+	if len(events) == 1 {
+		slog.Error("an event was set aside because the event store cannot read it", "event", truncate(events[0], 500), "error", err)
+		return nil
+	}
+	half := len(events) / 2
+	if err := w.insert(ctx, events[:half], token+"<"); err != nil {
+		return err
+	}
+	return w.insert(ctx, events[half:], token+">")
 }
 
 func (w *Writer) flushShed(ctx context.Context) error {

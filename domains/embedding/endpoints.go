@@ -150,7 +150,7 @@ var frame = template.Must(template.New("frame").Parse(`<!DOCTYPE html>
 // path or query, so it is not logged. The key is in the path so frame-ancestors can be sent.
 func (e *Endpoints) page(w http.ResponseWriter, r *http.Request) {
 	commonHeaders(w)
-	if !e.limiter.Allow("page|"+web.ClientIP(r, e.ipHeader), 120) {
+	if !e.limiter.Allow("page|"+web.Network(web.ClientIP(r, e.ipHeader)), 120) {
 		refuse(w, http.StatusTooManyRequests, "rate_limited", "Too many requests.")
 		return
 	}
@@ -178,7 +178,7 @@ func (e *Endpoints) data(h func(*http.Request, Grant) (any, error)) http.Handler
 			web.ServerError(w, r, err)
 			return
 		}
-		rejected := "rejected|" + web.ClientIP(r, e.ipHeader)
+		rejected := "rejected|" + web.Network(web.ClientIP(r, e.ipHeader))
 		if e.limiter.Over(rejected, perRejected) {
 			refuse(w, http.StatusTooManyRequests, "rate_limited", "Too many rejected requests. Retry in a minute.")
 			return
@@ -396,11 +396,11 @@ func (e *Endpoints) realtime(r *http.Request, g Grant) (any, error) {
 	if c.site != "" {
 		ids = []string{c.site}
 	}
-	live, err := e.analytics.Realtime(r.Context(), ids)
-	total := 0
-	for _, n := range live {
-		total += n
+	var locked []reporting.Filter
+	for d, v := range g.Locked {
+		locked = append(locked, reporting.Filter{Dimension: d, Value: v})
 	}
+	total, err := e.analytics.RealtimeFiltered(r.Context(), ids, locked)
 	return object{"window": "last 5 minutes", "visitors": total}, err
 }
 

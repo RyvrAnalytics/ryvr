@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import WorkspaceNav from '@/shared/layouts/WorkspaceNav.vue';
 
@@ -57,14 +57,14 @@ function saveEdit(member: Member) {
 }
 
 function remove(member: Member) {
-    const message = member.is_you
-        ? 'Leave and delete your account?'
-        : `Remove ${member.name}?`;
-    if (window.confirm(message))
+    if (window.confirm(`Remove ${member.name}?`))
         router.delete(`/workspace/members/${member.id}`, {
             preserveScroll: true,
         });
 }
+
+const onlyOwner = (member: Member) =>
+    member.role === 'owner' && ownerCount.value === 1;
 
 const copied = ref(false);
 async function copy(text: string) {
@@ -125,18 +125,20 @@ async function copy(text: string) {
                             Edit
                         </button>
                         <button
-                            v-if="
-                                !(
-                                    member.role === 'owner' && ownerCount === 1
-                                ) &&
-                                (member.is_you || member.manageable)
-                            "
+                            v-if="member.manageable"
                             type="button"
                             class="text-destructive hover:underline"
                             @click="remove(member)"
                         >
-                            {{ member.is_you ? 'Leave' : 'Remove' }}
+                            Remove
                         </button>
+                        <Link
+                            v-if="member.is_you && !onlyOwner(member)"
+                            href="/settings/profile"
+                            class="text-muted-foreground hover:text-foreground"
+                        >
+                            Leave
+                        </Link>
                     </div>
                 </div>
                 <form

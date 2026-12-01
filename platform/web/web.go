@@ -3,9 +3,11 @@
 package web
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -76,7 +78,14 @@ func (w *Web) Handle(h Handler) http.Handler {
 	return protect.Handler(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		c := &Ctx{W: rw, Request: r, Nonce: rand.Text(), web: w, values: map[any]any{}}
 		w.headers(c)
-		var err error
+		// The whole body is read before the session and the reader's role are, so a slow
+		// request cannot act on rights that were taken away meanwhile.
+		err := c.readBody()
+		if err != nil {
+			c.Session = &Session{}
+			c.fail(err)
+			return
+		}
 		if c.Session, err = w.loadSession(c); err == nil {
 			err = h(c)
 		}
@@ -84,6 +93,18 @@ func (w *Web) Handle(h Handler) http.Handler {
 			c.fail(err)
 		}
 	}))
+}
+
+func (c *Ctx) readBody() error {
+	if c.Method == http.MethodGet || c.Method == http.MethodHead {
+		return nil
+	}
+	raw, err := io.ReadAll(http.MaxBytesReader(c.W, c.Body, maxForm))
+	if err != nil {
+		return Status{http.StatusBadRequest, "The request could not be read."}
+	}
+	c.Body = io.NopCloser(bytes.NewReader(raw))
+	return nil
 }
 
 func (w *Web) headers(c *Ctx) {
@@ -119,10 +140,28 @@ func (c *Ctx) Secure() bool { return strings.HasPrefix(c.BaseURL(), "https://") 
 // ClientIP is the visitor's address. The header is only used when the operator named one.
 func (c *Ctx) ClientIP() string { return ClientIP(c.Request, c.web.opt.ClientIPHeader) }
 
+// ClientNetwork is the address to count attempts by.
+func (c *Ctx) ClientNetwork() string { return Network(c.ClientIP()) }
+
+// Network is the address itself, or the /64 around an IPv6 address: one person usually has all of it.
+func Network(ip string) string {
+	addr, err := netip.ParseAddr(ip)
+	if err != nil || !addr.Is6() {
+		return ip
+	}
+	p, err := addr.WithZone("").Prefix(64)
+	if err != nil {
+		return ip
+	}
+	return p.String()
+}
+
 func ClientIP(r *http.Request, header string) string {
 	if header != "" {
-		first, _, _ := strings.Cut(r.Header.Get(header), ",")
-		if ip, err := netip.ParseAddr(strings.TrimSpace(first)); err == nil {
+		// Proxies append, so the last address is the one the operator's own proxy saw.
+		values := strings.Join(r.Header.Values(header), ",")
+		last := values[strings.LastIndexByte(values, ',')+1:]
+		if ip, err := netip.ParseAddr(strings.TrimSpace(last)); err == nil {
 			return ip.Unmap().String()
 		}
 	}

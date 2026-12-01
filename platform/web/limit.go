@@ -5,6 +5,9 @@ import (
 	"time"
 )
 
+// maxKeys bounds the memory of one limiter.
+const maxKeys = 200_000
+
 // Limiter counts attempts per key in windows of one minute.
 type Limiter struct {
 	mu     sync.Mutex
@@ -19,6 +22,9 @@ func (l *Limiter) Allow(key string, limit int) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.roll()
+	if len(l.hits) >= maxKeys {
+		clear(l.hits)
+	}
 	l.hits[key]++
 	return l.hits[key] <= limit
 }

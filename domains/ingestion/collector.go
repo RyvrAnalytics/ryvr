@@ -46,6 +46,8 @@ type Options struct {
 	SessionTimeout  time.Duration
 	RateLimit       int
 	MaxBuffered     int64
+	// MaxBytes is how large the data file may grow before new hits are refused.
+	MaxBytes int64
 }
 
 // Locator finds where an address is. The address itself is never stored.
@@ -159,15 +161,16 @@ func (c *Collector) collect(r *http.Request, p map[string]any) error {
 	if !strings.HasPrefix(key, sites.IngestPrefix) || len(key) > 64 {
 		return errInvalid
 	}
-	if !c.limiter.Allow(ip+"|"+key, c.opt.RateLimit) {
-		return errDropped
-	}
 	site, err := c.sites.ByKey(r.Context(), key)
 	if err != nil {
 		return err
 	}
 	if site == nil {
 		return errInvalid
+	}
+	// Only keys that exist are remembered.
+	if !c.limiter.Allow(web.Network(ip)+"|"+key, c.opt.RateLimit) {
+		return errDropped
 	}
 	return c.record(r.Context(), hit{site: *site, payload: p, ip: ip, userAgent: r.UserAgent(), language: language(r.Header.Get("Accept-Language")),
 		country: c.cdnCountry(r), at: c.now().UTC(), eventID: uuid.Must(uuid.NewV7()).String()})
@@ -274,6 +277,13 @@ func (c *Collector) push(ctx context.Context, siteID, kind string, v any) error 
 		if err != nil {
 			return err
 		}
+		bytes, err := c.store.bytes(ctx)
+		if err != nil {
+			return err
+		}
+		if c.opt.MaxBytes > 0 && bytes >= c.opt.MaxBytes {
+			n = max(n, c.opt.MaxBuffered)
+		}
 		c.mu.Lock()
 		c.backlog = n
 		c.mu.Unlock()
@@ -287,11 +297,14 @@ func (c *Collector) push(ctx context.Context, siteID, kind string, v any) error 
 	if full {
 		return errDropped
 	}
-	data, err := json.Marshal(v)
-	if err != nil {
+	// Escaping for HTML would make a hit up to six times larger.
+	var b strings.Builder
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(v); err != nil {
 		return err
 	}
-	return c.store.enqueue(ctx, kind, string(data))
+	return c.store.enqueue(ctx, kind, strings.TrimSuffix(b.String(), "\n"))
 }
 
 // takeShed returns and clears the shed counters, keyed "site|day".
