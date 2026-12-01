@@ -6,7 +6,9 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
     plugins: [
-        laravel({ input: 'resources/js/app.ts', refresh: ['resources/views/**'], detectTls: false }),
+        // It only serves and builds pages, which unit tests do not.
+        !process.env.VITEST &&
+            laravel({ input: 'resources/js/app.ts', refresh: ['resources/views/**'], detectTls: false }),
         tailwindcss(),
         vue({ template: { transformAssetUrls: false } }),
     ],

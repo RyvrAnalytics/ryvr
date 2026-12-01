@@ -16,6 +16,8 @@ COPY public/embed.js public/embed.js
 RUN cargo build --release --locked
 
 FROM debian:trixie-slim
+# Certificates, for requests to other servers.
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 10001 ryvr && mkdir -p /data /app/storage/app /app/storage/logs && chown -R ryvr /data /app/storage
 COPY --from=server /src/target/release/ryvr /usr/local/bin/ryvr
 COPY --from=web /src/public /app/public

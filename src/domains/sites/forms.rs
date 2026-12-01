@@ -15,9 +15,7 @@ static HOSTNAME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i-u)^(\*\.)?[a-z0-9.-]+\.[a-z]{2,}$").expect("constant hostname pattern"));
 
 pub fn timezones() -> Vec<&'static str> {
-    include_str!("timezones.txt")
-        .split_whitespace()
-        .collect()
+    include_str!("timezones.txt").split_whitespace().collect()
 }
 
 pub(crate) struct Form {
