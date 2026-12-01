@@ -9,7 +9,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/RyvrAnalytics/ryvr/config"
+	"github.com/RyvrAnalytics/ryvr/platform/config"
+	"github.com/RyvrAnalytics/ryvr/domains/ingestion"
 	"github.com/RyvrAnalytics/ryvr/server"
 )
 
@@ -48,7 +49,7 @@ func run(ctx context.Context, args []string) error {
 		if len(args) != 3 || args[1] != "add" {
 			return fmt.Errorf("usage: ryvr site add <domain>")
 		}
-		site, err := s.Store.AddSite(ctx, args[2], args[2])
+		site, err := s.Store.AddSite(ctx, args[2], ingest.NormalizeHost(args[2]), "UTC")
 		if err == nil {
 			fmt.Println(site.IngestKey)
 		}

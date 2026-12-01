@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/RyvrAnalytics/ryvr/config"
+	"github.com/RyvrAnalytics/ryvr/platform/config"
 )
 
 func TestRoutes(t *testing.T) {

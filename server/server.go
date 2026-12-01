@@ -10,11 +10,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/RyvrAnalytics/ryvr/clickhouse"
-	"github.com/RyvrAnalytics/ryvr/config"
-	"github.com/RyvrAnalytics/ryvr/httpapi"
-	"github.com/RyvrAnalytics/ryvr/ingest"
-	"github.com/RyvrAnalytics/ryvr/store"
+	"github.com/RyvrAnalytics/ryvr/platform/clickhouse"
+	"github.com/RyvrAnalytics/ryvr/platform/config"
+	"github.com/RyvrAnalytics/ryvr/platform/health"
+	"github.com/RyvrAnalytics/ryvr/domains/ingestion"
+	"github.com/RyvrAnalytics/ryvr/domains/sites"
 )
 
 //go:embed r.js
