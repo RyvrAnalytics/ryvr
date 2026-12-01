@@ -45,7 +45,9 @@ type app struct {
 	url string
 }
 
-func newApp(t *testing.T) *app {
+func newApp(t *testing.T) *app { return newAppWith(t, func(*config.Config) {}) }
+
+func newAppWith(t *testing.T, change func(*config.Config)) *app {
 	cfg := config.FromEnv()
 	cfg.DataFile = filepath.Join(t.TempDir(), "ryvr.db")
 	cfg.ClickHouse.URL = "http://127.0.0.1:1"
@@ -58,6 +60,7 @@ func newApp(t *testing.T) *app {
 			}
 		}
 	}
+	change(&cfg)
 	s, err := New(cfg)
 	if err != nil {
 		t.Fatal(err)

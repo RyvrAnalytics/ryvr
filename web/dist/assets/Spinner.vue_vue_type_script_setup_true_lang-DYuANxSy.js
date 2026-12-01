@@ -1,1 +1,0 @@
-import{d as n,o as r,A as o,b as a,at as l,af as t,a4 as c}from"./app-DZ69nrDu.js";const u=n({__name:"Spinner",props:{class:{type:[Boolean,null,String,Object,Array]}},setup(s){const e=s;return(i,p)=>(r(),o(a(l),{role:"status","aria-label":"Loading",class:t(a(c)("size-4 animate-spin",e.class))},null,8,["class"]))}});export{u as _};

@@ -20,8 +20,7 @@ defineOptions({ layout: { title: 'You are invited', description: '' } });
             <strong>{{ inviter }}</strong> invited you to
             <strong>{{ workspace }}</strong> as
             {{ /^[aeo]/.test(role) ? 'an' : 'a' }} {{ role }}. The invitation
-            was sent to <strong>{{ email }}</strong
-            >.
+            was sent to <strong>{{ email }}</strong>.
         </p>
         <template v-if="signedInAs">
             <p class="text-muted-foreground">

@@ -128,8 +128,7 @@ async function copy(text: string) {
                 </p>
                 <pre
                     class="overflow-x-auto rounded-md bg-foreground p-3 text-[12px] text-background"
-                    >{{ mcpConfig }}</pre
-                >
+                    >{{ mcpConfig }}</pre>
             </div>
 
             <ul
@@ -151,8 +150,8 @@ async function copy(text: string) {
                             }}</span>
                         </div>
                         <div class="mt-0.5 text-xs text-muted-foreground">
-                            <code>{{ key.preview }}</code
-                            >, {{ key.scopes.join(', ') }},
+                            <code>{{ key.preview }}</code>,
+                            {{ key.scopes.join(', ') }},
                             {{ siteNames(key.projects) }}
                         </div>
                     </div>

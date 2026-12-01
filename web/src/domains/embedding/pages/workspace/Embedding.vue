@@ -225,8 +225,7 @@ async function copy(text: string) {
                 </p>
                 <pre
                     class="overflow-x-auto rounded-md bg-foreground p-3 text-[12px] text-background"
-                    >{{ htmlSnippet }}</pre
-                >
+                    >{{ htmlSnippet }}</pre>
             </div>
 
             <ul
@@ -246,8 +245,8 @@ async function copy(text: string) {
                             }}</code>
                         </div>
                         <div class="mt-0.5 text-xs text-muted-foreground">
-                            <code>{{ key.preview }}</code
-                            >, {{ siteNames(key.projects) }}, tokens up to
+                            <code>{{ key.preview }}</code>,
+                            {{ siteNames(key.projects) }}, tokens up to
                             {{ minutes(key.max_ttl_seconds) }}
                         </div>
                         <div
