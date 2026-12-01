@@ -156,11 +156,11 @@ func (c *Collector) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func (c *Collector) collect(r *http.Request, p map[string]any) error {
 	ip, key := web.ClientIP(r, c.opt.ClientIPHeader), text(p["k"])
-	if !c.limiter.Allow(ip+"|"+key, c.opt.RateLimit) {
-		return errDropped
-	}
 	if !strings.HasPrefix(key, sites.IngestPrefix) || len(key) > 64 {
 		return errInvalid
+	}
+	if !c.limiter.Allow(ip+"|"+key, c.opt.RateLimit) {
+		return errDropped
 	}
 	site, err := c.sites.ByKey(r.Context(), key)
 	if err != nil {

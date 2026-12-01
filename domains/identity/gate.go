@@ -52,7 +52,7 @@ func (g *Gate) SignedIn(h UserHandler) web.Handler {
 				return web.Status{Code: http.StatusUnauthorized, Message: "Sign in first."}
 			}
 			if c.Method == http.MethodGet {
-				c.Session.SetValue("intended", c.URL.RequestURI())
+				c.Remember(c.URL.RequestURI())
 			}
 			return c.Redirect("/login")
 		}
@@ -95,7 +95,7 @@ func (g *Gate) Confirmed(h UserHandler) web.Handler {
 				return web.Status{Code: http.StatusLocked, Message: "Confirm your password first."}
 			}
 			if c.Method == http.MethodGet {
-				c.Session.SetValue("intended", c.URL.RequestURI())
+				c.Remember(c.URL.RequestURI())
 			}
 			return c.Redirect("/user/confirm-password")
 		}
@@ -104,18 +104,6 @@ func (g *Gate) Confirmed(h UserHandler) web.Handler {
 }
 
 func confirm(c *web.Ctx) { c.Session.SetValue("confirmed", strconv.FormatInt(time.Now().Unix(), 10)) }
-
-// intended is where the visitor was going before signing in.
-func intended(c *web.Ctx, def string) string {
-	to := c.Session.Value("intended")
-	if to == "" || !strings.HasPrefix(to, "/") || strings.HasPrefix(to, "//") {
-		return def
-	}
-	c.Session.SetValue("intended", "")
-	return to
-}
-
-type keyContext struct{}
 
 // WithKey authenticates API requests with a bearer key and a scope.
 func (g *Gate) WithKey(scope string, limiter *web.Limiter, perMinute int, next func(http.ResponseWriter, *http.Request, APIKey)) http.Handler {

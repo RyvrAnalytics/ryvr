@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
+	"strings"
 	"time"
 
 	"github.com/RyvrAnalytics/ryvr/platform/database"
@@ -201,4 +203,34 @@ func (s *Session) takeErrors() map[string]any {
 		s.touch()
 	}
 	return out
+}
+
+const intendedCookie = "ryvr_intended"
+
+// Remember keeps where the visitor was going until they have signed in.
+func (c *Ctx) Remember(path string) {
+	if len(path) > 2000 {
+		return
+	}
+	http.SetCookie(c.W, &http.Cookie{Name: intendedCookie, Value: url.QueryEscape(path), Path: "/", MaxAge: 3600, HttpOnly: true, Secure: c.Secure(), SameSite: http.SameSiteLaxMode})
+}
+
+// Intended returns the remembered page once. It only leads to this app's own pages.
+func (c *Ctx) Intended(def string) string {
+	cookie, err := c.Cookie(intendedCookie)
+	if err != nil {
+		return def
+	}
+	http.SetCookie(c.W, &http.Cookie{Name: intendedCookie, Path: "/", MaxAge: -1})
+	to, err := url.QueryUnescape(cookie.Value)
+	if err != nil || !localPath(to) {
+		return def
+	}
+	return to
+}
+
+// localPath refuses anything a browser could read as another host.
+func localPath(p string) bool {
+	u, err := url.Parse(p)
+	return err == nil && u.Host == "" && u.Scheme == "" && strings.HasPrefix(p, "/") && !strings.HasPrefix(p, "//") && !strings.ContainsAny(p, "\\\r\n")
 }

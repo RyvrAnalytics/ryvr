@@ -64,6 +64,9 @@ func New(cfg config.Config, extra ...database.Schema) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
+	if mailer.Enabled() && cfg.URL == "" {
+		return nil, errors.New("set RYVR_URL: links in email must not depend on what a request claims")
+	}
 	schemas := append([]database.Schema{sites.Schema, exclusions.Schema, identity.Schema, ingestion.Schema, embedding.Schema}, extra...)
 	db, err := database.Open(cfg.DataFile, schemas...)
 	if err != nil {
@@ -237,7 +240,7 @@ func (s *Server) Run(ctx context.Context) error {
 		slog.Info("listening", "addr", addr)
 	}
 	if domain := s.Config.TLSDomain; domain != "" {
-		certs := &autocert.Manager{Prompt: autocert.AcceptTOS, HostPolicy: autocert.HostWhitelist(strings.Split(domain, ",")...),
+		certs := &autocert.Manager{Prompt: autocert.AcceptTOS, HostPolicy: autocert.HostWhitelist(strings.FieldsFunc(domain, func(r rune) bool { return r == ',' || r == ' ' })...),
 			Cache: autocert.DirCache(filepath.Join(filepath.Dir(s.Config.DataFile), "certificates"))}
 		start(":80", certs.HTTPHandler(nil), (*http.Server).ListenAndServe)
 		start(":443", s, func(srv *http.Server) error {

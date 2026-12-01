@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -235,6 +236,50 @@ func TestSignInProtections(t *testing.T) {
 	nonce := regexp.MustCompile(`'nonce-([A-Z0-9]+)'`).FindStringSubmatch(csp)
 	if nonce == nil || !strings.Contains(body, `nonce="`+nonce[1]+`"`) || !strings.Contains(csp, "frame-ancestors 'none'") || res.Header.Get("X-Frame-Options") != "DENY" {
 		t.Errorf("headers: %s", csp)
+	}
+}
+
+func TestReturnsToTheIntendedPage(t *testing.T) {
+	a := newApp(t)
+	a.browser().register("Ada", "ada@example.com")
+	b := a.browser()
+	b.visit("GET", "/workspace/members", nil)
+	if p := b.login("ada@example.com", password); p.Component != "workspace/Members" {
+		t.Errorf("signed in to %s", p.Component)
+	}
+	for _, evil := range []string{"//evil.example", "https://evil.example", "/\\evil.example", "/\r\nX: y"} {
+		b := a.browser()
+		u, _ := url.Parse(a.url)
+		b.client.Jar.SetCookies(u, []*http.Cookie{{Name: "ryvr_intended", Value: url.QueryEscape(evil)}})
+		b.client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+		res, _ := b.raw("POST", "/login", map[string]any{"email": "ada@example.com", "password": password}, map[string]string{"Sec-Fetch-Site": "same-origin"})
+		if got := res.Header.Get("Location"); got != "/sites" {
+			t.Errorf("%q leads to %q", evil, got)
+		}
+	}
+	// Anonymous requests leave nothing behind.
+	before := a.logins()
+	for range 5 {
+		a.browser().visit("GET", "/workspace", nil)
+	}
+	if n := a.logins(); n != before {
+		t.Errorf("%d sessions were stored for anonymous visits", n-before)
+	}
+}
+
+func (a *app) logins() (n int) {
+	if err := a.s.DB.Row(context.Background(), "SELECT count(*) FROM logins").Scan(&n); err != nil {
+		a.t.Fatal(err)
+	}
+	return
+}
+
+func TestMailNeedsAPublicAddress(t *testing.T) {
+	cfg := config.FromEnv()
+	cfg.DataFile, cfg.URL, cfg.SMTP, cfg.MailFrom = filepath.Join(t.TempDir(), "ryvr.db"), "", "smtp://mail.example.com", "a@example.com"
+	if s, err := New(cfg); err == nil {
+		s.Close()
+		t.Error("email links would follow the request's Host header")
 	}
 }
 

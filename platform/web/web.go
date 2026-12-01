@@ -162,7 +162,7 @@ func (c *Ctx) Back() error { return c.Redirect(c.referer()) }
 // referer only follows the app's own pages.
 func (c *Ctx) referer() string {
 	u, err := url.Parse(c.Request.Header.Get("Referer"))
-	if err != nil || u.Host != c.Host || !strings.HasPrefix(u.Path, "/") || strings.HasPrefix(u.Path, "//") {
+	if err != nil || u.Host != c.Host || !localPath(u.RequestURI()) {
 		return "/"
 	}
 	return u.RequestURI()

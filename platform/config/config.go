@@ -61,7 +61,8 @@ func FromEnv() Config {
 		MailFrom:        env("RYVR_MAIL_FROM", ""),
 	}
 	if c.TLSDomain != "" && c.URL == "" {
-		c.URL = "https://" + c.TLSDomain
+		first, _, _ := strings.Cut(c.TLSDomain, ",")
+		c.URL = "https://" + strings.TrimSpace(first)
 	}
 	return c
 }

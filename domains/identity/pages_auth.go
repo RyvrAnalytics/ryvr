@@ -77,6 +77,8 @@ func (p *Pages) Routes(r web.Router) {
 	r.Page("GET /invitations/{token}", p.showInvitation)
 }
 
+var errTooMany = web.Status{Code: 429, Message: "Too many requests. Try again in a minute."}
+
 const badCredentials = "These credentials do not match our records."
 
 func (p *Pages) login(c *web.Ctx) error {
@@ -97,7 +99,10 @@ func (p *Pages) signIn(c *web.Ctx) error {
 	}
 	email := f.Text("email")
 	byPair, byIP := "login|"+strings.ToLower(email)+"|"+c.ClientIP(), "login|"+c.ClientIP()
-	if !p.limiter.Allow(byIP, 30) || p.limiter.Over(byPair, 5) {
+	if !p.limiter.Allow(byIP, 30) {
+		return errTooMany
+	}
+	if p.limiter.Over(byPair, 5) {
 		return web.Errors{"email": "Too many sign-in attempts. Try again in a minute."}
 	}
 	u, err := p.store.UserByEmail(c.Context(), email)
@@ -117,7 +122,7 @@ func (p *Pages) signIn(c *web.Ctx) error {
 }
 
 func (p *Pages) finishSignIn(c *web.Ctx, u User, remember bool) error {
-	to := intended(c, "/sites")
+	to := c.Intended("/sites")
 	if err := c.SignIn(u.ID, remember); err != nil {
 		return err
 	}
@@ -219,6 +224,9 @@ func (p *Pages) register(c *web.Ctx) error {
 }
 
 func (p *Pages) createAccount(c *web.Ctx) error {
+	if !p.limiter.Allow("register|"+c.ClientIP(), 20) {
+		return errTooMany
+	}
 	f, err := c.ReadForm()
 	if err != nil {
 		return err
@@ -284,11 +292,14 @@ func (p *Pages) sendReset(c *web.Ctx) error {
 	if err != nil {
 		return err
 	}
+	if !p.limiter.Allow("reset|"+c.ClientIP(), 10) {
+		return errTooMany
+	}
 	email := readEmail(f)
 	if err := f.Err(); err != nil {
 		return err
 	}
-	if !p.limiter.Allow("reset|"+c.ClientIP(), 10) || !p.limiter.Allow("reset|"+email, 2) {
+	if !p.limiter.Allow("reset|"+email, 2) {
 		return web.Errors{"email": "Too many requests. Try again in a minute."}
 	}
 	// The answer and the time it takes are the same whether or not the address has an account.
@@ -361,7 +372,7 @@ func (p *Pages) checkPassword(c *web.Ctx, u User) error {
 		return err
 	}
 	confirm(c)
-	return c.Redirect(intended(c, "/settings/security"))
+	return c.Redirect(c.Intended("/settings/security"))
 }
 
 // verify checks the user's own password again, with a limit on guesses.

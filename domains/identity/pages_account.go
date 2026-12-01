@@ -341,6 +341,9 @@ func (p *Pages) deletePasskey(c *web.Ctx, u User) error {
 }
 
 func (p *Pages) passkeyLoginOptions(c *web.Ctx) error {
+	if !p.limiter.Allow("options|"+c.ClientIP(), 30) {
+		return errTooMany
+	}
 	wa, err := p.webauthn(c)
 	if err != nil {
 		return err
@@ -401,7 +404,7 @@ func (p *Pages) passkeyLogin(c *web.Ctx) error {
 	if err != nil {
 		return err
 	}
-	to := intended(c, "/sites")
+	to := c.Intended("/sites")
 	if err := c.SignIn(u.ID, false); err != nil {
 		return err
 	}
@@ -423,7 +426,7 @@ func (p *Pages) passkeyConfirm(c *web.Ctx, u User) error {
 		return errPasskey
 	}
 	confirm(c)
-	to := intended(c, "/settings/security")
+	to := c.Intended("/settings/security")
 	if err := c.SaveSession(); err != nil {
 		return err
 	}
