@@ -1,0 +1,5641 @@
+{
+    "agents": [
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 0,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 390,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 1024,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 1920,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.2903.51",
+            "width": 0,
+            "parsed": {
+                "browser": "Edge",
+                "browser_version": "131",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.2903.51",
+            "width": 390,
+            "parsed": {
+                "browser": "Edge",
+                "browser_version": "131",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.2903.51",
+            "width": 1024,
+            "parsed": {
+                "browser": "Edge",
+                "browser_version": "131",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.2903.51",
+            "width": 1920,
+            "parsed": {
+                "browser": "Edge",
+                "browser_version": "131",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0",
+            "width": 0,
+            "parsed": {
+                "browser": "Opera",
+                "browser_version": "115",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0",
+            "width": 390,
+            "parsed": {
+                "browser": "Opera",
+                "browser_version": "115",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0",
+            "width": 1024,
+            "parsed": {
+                "browser": "Opera",
+                "browser_version": "115",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0",
+            "width": 1920,
+            "parsed": {
+                "browser": "Opera",
+                "browser_version": "115",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 6.1; WOW64; Trident/7.0; rv:11.0) like Gecko",
+            "width": 0,
+            "parsed": {
+                "browser": "MSIE",
+                "browser_version": "11",
+                "os": "Windows",
+                "os_version": "7",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 6.1; WOW64; Trident/7.0; rv:11.0) like Gecko",
+            "width": 390,
+            "parsed": {
+                "browser": "MSIE",
+                "browser_version": "11",
+                "os": "Windows",
+                "os_version": "7",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 6.1; WOW64; Trident/7.0; rv:11.0) like Gecko",
+            "width": 1024,
+            "parsed": {
+                "browser": "MSIE",
+                "browser_version": "11",
+                "os": "Windows",
+                "os_version": "7",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 6.1; WOW64; Trident/7.0; rv:11.0) like Gecko",
+            "width": 1920,
+            "parsed": {
+                "browser": "MSIE",
+                "browser_version": "11",
+                "os": "Windows",
+                "os_version": "7",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 0,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 390,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 1024,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 1920,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+            "width": 0,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "18",
+                "os": "macOS",
+                "os_version": "10.15",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+            "width": 390,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "18",
+                "os": "macOS",
+                "os_version": "10.15",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+            "width": 1024,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "18",
+                "os": "macOS",
+                "os_version": "10.15",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+            "width": 1920,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "18",
+                "os": "macOS",
+                "os_version": "10.15",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 0,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "macOS",
+                "os_version": "10",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 390,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "macOS",
+                "os_version": "10",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 1024,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "macOS",
+                "os_version": "10",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 1920,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "macOS",
+                "os_version": "10",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 0,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "macOS",
+                "os_version": "10.15",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 390,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "macOS",
+                "os_version": "10.15",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 1024,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "macOS",
+                "os_version": "10.15",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 1920,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "macOS",
+                "os_version": "10.15",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+            "width": 0,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "18",
+                "os": "iOS",
+                "os_version": "18",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+            "width": 390,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "18",
+                "os": "iOS",
+                "os_version": "18",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+            "width": 1024,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "18",
+                "os": "iOS",
+                "os_version": "18",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+            "width": 1920,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "18",
+                "os": "iOS",
+                "os_version": "18",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+            "width": 0,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "iOS",
+                "os_version": "17",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+            "width": 390,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "iOS",
+                "os_version": "17",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+            "width": 1024,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "iOS",
+                "os_version": "17",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+            "width": 1920,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "iOS",
+                "os_version": "17",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/132.0 Mobile/15E148 Safari/605.1.15",
+            "width": 0,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "605",
+                "os": "iOS",
+                "os_version": "17",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/132.0 Mobile/15E148 Safari/605.1.15",
+            "width": 390,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "605",
+                "os": "iOS",
+                "os_version": "17",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/132.0 Mobile/15E148 Safari/605.1.15",
+            "width": 1024,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "605",
+                "os": "iOS",
+                "os_version": "17",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/132.0 Mobile/15E148 Safari/605.1.15",
+            "width": 1920,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "605",
+                "os": "iOS",
+                "os_version": "17",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPad; CPU OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1",
+            "width": 0,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "16",
+                "os": "iPadOS",
+                "os_version": "16",
+                "device": "tablet"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPad; CPU OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1",
+            "width": 390,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "16",
+                "os": "iPadOS",
+                "os_version": "16",
+                "device": "tablet"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPad; CPU OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1",
+            "width": 1024,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "16",
+                "os": "iPadOS",
+                "os_version": "16",
+                "device": "tablet"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (iPad; CPU OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1",
+            "width": 1920,
+            "parsed": {
+                "browser": "Safari",
+                "browser_version": "16",
+                "os": "iPadOS",
+                "os_version": "16",
+                "device": "tablet"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+            "width": 0,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "10",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+            "width": 390,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "10",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+            "width": 1024,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "10",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+            "width": 1920,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "10",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 0,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "14",
+                "device": "tablet"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 390,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "14",
+                "device": "tablet"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 1024,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "14",
+                "device": "tablet"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 1920,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "14",
+                "device": "tablet"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 13; SAMSUNG SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36",
+            "width": 0,
+            "parsed": {
+                "browser": "Samsung Internet",
+                "browser_version": "26",
+                "os": "Android",
+                "os_version": "13",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 13; SAMSUNG SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36",
+            "width": 390,
+            "parsed": {
+                "browser": "Samsung Internet",
+                "browser_version": "26",
+                "os": "Android",
+                "os_version": "13",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 13; SAMSUNG SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36",
+            "width": 1024,
+            "parsed": {
+                "browser": "Samsung Internet",
+                "browser_version": "26",
+                "os": "Android",
+                "os_version": "13",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 13; SAMSUNG SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36",
+            "width": 1920,
+            "parsed": {
+                "browser": "Samsung Internet",
+                "browser_version": "26",
+                "os": "Android",
+                "os_version": "13",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 10; HD1913) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EdgA/131.0.2903.48",
+            "width": 0,
+            "parsed": {
+                "browser": "Edge",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "10",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 10; HD1913) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EdgA/131.0.2903.48",
+            "width": 390,
+            "parsed": {
+                "browser": "Edge",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "10",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 10; HD1913) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EdgA/131.0.2903.48",
+            "width": 1024,
+            "parsed": {
+                "browser": "Edge",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "10",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 10; HD1913) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EdgA/131.0.2903.48",
+            "width": 1920,
+            "parsed": {
+                "browser": "Edge",
+                "browser_version": "131",
+                "os": "Android",
+                "os_version": "10",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Android 14; Mobile; rv:132.0) Gecko/132.0 Firefox/132.0",
+            "width": 0,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Android",
+                "os_version": "14",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Android 14; Mobile; rv:132.0) Gecko/132.0 Firefox/132.0",
+            "width": 390,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Android",
+                "os_version": "14",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Android 14; Mobile; rv:132.0) Gecko/132.0 Firefox/132.0",
+            "width": 1024,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Android",
+                "os_version": "14",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Android 14; Mobile; rv:132.0) Gecko/132.0 Firefox/132.0",
+            "width": 1920,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Android",
+                "os_version": "14",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 0,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "ChromeOS",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 390,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "ChromeOS",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 1024,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "ChromeOS",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 1920,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "ChromeOS",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 0,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 390,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 1024,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "width": 1920,
+            "parsed": {
+                "browser": "Chrome",
+                "browser_version": "131",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 0,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 390,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 1024,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "width": 1920,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "132",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; FreeBSD amd64; rv:120.0) Gecko/20100101 Firefox/120.0",
+            "width": 0,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "120",
+                "os": "FreeBSD",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; FreeBSD amd64; rv:120.0) Gecko/20100101 Firefox/120.0",
+            "width": 390,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "120",
+                "os": "FreeBSD",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; FreeBSD amd64; rv:120.0) Gecko/20100101 Firefox/120.0",
+            "width": 1024,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "120",
+                "os": "FreeBSD",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; FreeBSD amd64; rv:120.0) Gecko/20100101 Firefox/120.0",
+            "width": 1920,
+            "parsed": {
+                "browser": "Firefox",
+                "browser_version": "120",
+                "os": "FreeBSD",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 YaBrowser/24.10 Safari/537.36",
+            "width": 0,
+            "parsed": {
+                "browser": "Yandex",
+                "browser_version": "24",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 YaBrowser/24.10 Safari/537.36",
+            "width": 390,
+            "parsed": {
+                "browser": "Yandex",
+                "browser_version": "24",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 YaBrowser/24.10 Safari/537.36",
+            "width": 1024,
+            "parsed": {
+                "browser": "Yandex",
+                "browser_version": "24",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 YaBrowser/24.10 Safari/537.36",
+            "width": 1920,
+            "parsed": {
+                "browser": "Yandex",
+                "browser_version": "24",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Vivaldi/7.0",
+            "width": 0,
+            "parsed": {
+                "browser": "Vivaldi",
+                "browser_version": "7",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Vivaldi/7.0",
+            "width": 390,
+            "parsed": {
+                "browser": "Vivaldi",
+                "browser_version": "7",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Vivaldi/7.0",
+            "width": 1024,
+            "parsed": {
+                "browser": "Vivaldi",
+                "browser_version": "7",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Vivaldi/7.0",
+            "width": 1920,
+            "parsed": {
+                "browser": "Vivaldi",
+                "browser_version": "7",
+                "os": "Windows",
+                "os_version": "10/11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 11; KFTRWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/112.3.1 like Chrome/112.0.0.0 Safari/537.36",
+            "width": 0,
+            "parsed": {
+                "browser": "Silk",
+                "browser_version": "112",
+                "os": "Kindle Fire",
+                "os_version": "11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 11; KFTRWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/112.3.1 like Chrome/112.0.0.0 Safari/537.36",
+            "width": 390,
+            "parsed": {
+                "browser": "Silk",
+                "browser_version": "112",
+                "os": "Kindle Fire",
+                "os_version": "11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 11; KFTRWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/112.3.1 like Chrome/112.0.0.0 Safari/537.36",
+            "width": 1024,
+            "parsed": {
+                "browser": "Silk",
+                "browser_version": "112",
+                "os": "Kindle Fire",
+                "os_version": "11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; Android 11; KFTRWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/112.3.1 like Chrome/112.0.0.0 Safari/537.36",
+            "width": 1920,
+            "parsed": {
+                "browser": "Silk",
+                "browser_version": "112",
+                "os": "Kindle Fire",
+                "os_version": "11",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (PlayStation 5 3.11) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0 Safari/605.1.15",
+            "width": 0,
+            "parsed": {
+                "browser": "NetFront",
+                "browser_version": "3",
+                "os": "PlayStation 5",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (PlayStation 5 3.11) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0 Safari/605.1.15",
+            "width": 390,
+            "parsed": {
+                "browser": "NetFront",
+                "browser_version": "3",
+                "os": "PlayStation 5",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (PlayStation 5 3.11) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0 Safari/605.1.15",
+            "width": 1024,
+            "parsed": {
+                "browser": "NetFront",
+                "browser_version": "3",
+                "os": "PlayStation 5",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (PlayStation 5 3.11) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0 Safari/605.1.15",
+            "width": 1920,
+            "parsed": {
+                "browser": "NetFront",
+                "browser_version": "3",
+                "os": "PlayStation 5",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Nintendo Switch; WifiWebAuthApplet) AppleWebKit/609.4 (KHTML, like Gecko) NF/6.0.2.21.3 NintendoBrowser/5.1.0.22474",
+            "width": 0,
+            "parsed": {
+                "browser": "NintendoBrowser",
+                "browser_version": "5",
+                "os": "Nintendo Switch",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Nintendo Switch; WifiWebAuthApplet) AppleWebKit/609.4 (KHTML, like Gecko) NF/6.0.2.21.3 NintendoBrowser/5.1.0.22474",
+            "width": 390,
+            "parsed": {
+                "browser": "NintendoBrowser",
+                "browser_version": "5",
+                "os": "Nintendo Switch",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Nintendo Switch; WifiWebAuthApplet) AppleWebKit/609.4 (KHTML, like Gecko) NF/6.0.2.21.3 NintendoBrowser/5.1.0.22474",
+            "width": 1024,
+            "parsed": {
+                "browser": "NintendoBrowser",
+                "browser_version": "5",
+                "os": "Nintendo Switch",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Nintendo Switch; WifiWebAuthApplet) AppleWebKit/609.4 (KHTML, like Gecko) NF/6.0.2.21.3 NintendoBrowser/5.1.0.22474",
+            "width": 1920,
+            "parsed": {
+                "browser": "NintendoBrowser",
+                "browser_version": "5",
+                "os": "Nintendo Switch",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Opera/9.80 (Windows NT 6.1; U; en) Presto/2.8.131 Version/11.11",
+            "width": 0,
+            "parsed": {
+                "browser": "Opera",
+                "browser_version": "11",
+                "os": "Windows",
+                "os_version": "7",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Opera/9.80 (Windows NT 6.1; U; en) Presto/2.8.131 Version/11.11",
+            "width": 390,
+            "parsed": {
+                "browser": "Opera",
+                "browser_version": "11",
+                "os": "Windows",
+                "os_version": "7",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Opera/9.80 (Windows NT 6.1; U; en) Presto/2.8.131 Version/11.11",
+            "width": 1024,
+            "parsed": {
+                "browser": "Opera",
+                "browser_version": "11",
+                "os": "Windows",
+                "os_version": "7",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Opera/9.80 (Windows NT 6.1; U; en) Presto/2.8.131 Version/11.11",
+            "width": 1920,
+            "parsed": {
+                "browser": "Opera",
+                "browser_version": "11",
+                "os": "Windows",
+                "os_version": "7",
+                "device": "desktop"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; U; Android 4.0.3; de-ch; HTC Sensation Build/IML74K) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30",
+            "width": 0,
+            "parsed": {
+                "browser": "Android Browser",
+                "browser_version": "4",
+                "os": "Android",
+                "os_version": "4",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; U; Android 4.0.3; de-ch; HTC Sensation Build/IML74K) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30",
+            "width": 390,
+            "parsed": {
+                "browser": "Android Browser",
+                "browser_version": "4",
+                "os": "Android",
+                "os_version": "4",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; U; Android 4.0.3; de-ch; HTC Sensation Build/IML74K) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30",
+            "width": 1024,
+            "parsed": {
+                "browser": "Android Browser",
+                "browser_version": "4",
+                "os": "Android",
+                "os_version": "4",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (Linux; U; Android 4.0.3; de-ch; HTC Sensation Build/IML74K) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30",
+            "width": 1920,
+            "parsed": {
+                "browser": "Android Browser",
+                "browser_version": "4",
+                "os": "Android",
+                "os_version": "4",
+                "device": "mobile"
+            },
+            "class": ""
+        },
+        {
+            "ua": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+            "width": 0,
+            "parsed": {
+                "browser": "Googlebot",
+                "browser_version": "2",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+            "width": 390,
+            "parsed": {
+                "browser": "Googlebot",
+                "browser_version": "2",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+            "width": 1024,
+            "parsed": {
+                "browser": "Googlebot",
+                "browser_version": "2",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+            "width": 1920,
+            "parsed": {
+                "browser": "Googlebot",
+                "browser_version": "2",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+            "width": 0,
+            "parsed": {
+                "browser": "GPTBot",
+                "browser_version": "1",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "ai_agent"
+        },
+        {
+            "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+            "width": 390,
+            "parsed": {
+                "browser": "GPTBot",
+                "browser_version": "1",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "ai_agent"
+        },
+        {
+            "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+            "width": 1024,
+            "parsed": {
+                "browser": "GPTBot",
+                "browser_version": "1",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "ai_agent"
+        },
+        {
+            "ua": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+            "width": 1920,
+            "parsed": {
+                "browser": "GPTBot",
+                "browser_version": "1",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "ai_agent"
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36",
+            "width": 0,
+            "parsed": {
+                "browser": "HeadlessChrome",
+                "browser_version": "131",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36",
+            "width": 390,
+            "parsed": {
+                "browser": "HeadlessChrome",
+                "browser_version": "131",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36",
+            "width": 1024,
+            "parsed": {
+                "browser": "HeadlessChrome",
+                "browser_version": "131",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36",
+            "width": 1920,
+            "parsed": {
+                "browser": "HeadlessChrome",
+                "browser_version": "131",
+                "os": "Linux",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "Blackbox Exporter/0.25.0",
+            "width": 0,
+            "parsed": {
+                "browser": "Blackbox",
+                "browser_version": "Exporter",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "monitor"
+        },
+        {
+            "ua": "Blackbox Exporter/0.25.0",
+            "width": 390,
+            "parsed": {
+                "browser": "Blackbox",
+                "browser_version": "Exporter",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "monitor"
+        },
+        {
+            "ua": "Blackbox Exporter/0.25.0",
+            "width": 1024,
+            "parsed": {
+                "browser": "Blackbox",
+                "browser_version": "Exporter",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "monitor"
+        },
+        {
+            "ua": "Blackbox Exporter/0.25.0",
+            "width": 1920,
+            "parsed": {
+                "browser": "Blackbox",
+                "browser_version": "Exporter",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "monitor"
+        },
+        {
+            "ua": "curl/8.9.1",
+            "width": 0,
+            "parsed": {
+                "browser": "curl",
+                "browser_version": "8",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "curl/8.9.1",
+            "width": 390,
+            "parsed": {
+                "browser": "curl",
+                "browser_version": "8",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "curl/8.9.1",
+            "width": 1024,
+            "parsed": {
+                "browser": "curl",
+                "browser_version": "8",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "curl/8.9.1",
+            "width": 1920,
+            "parsed": {
+                "browser": "curl",
+                "browser_version": "8",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "python-requests/2.32",
+            "width": 0,
+            "parsed": {
+                "browser": "python-requests",
+                "browser_version": "2",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "python-requests/2.32",
+            "width": 390,
+            "parsed": {
+                "browser": "python-requests",
+                "browser_version": "2",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "python-requests/2.32",
+            "width": 1024,
+            "parsed": {
+                "browser": "python-requests",
+                "browser_version": "2",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "python-requests/2.32",
+            "width": 1920,
+            "parsed": {
+                "browser": "python-requests",
+                "browser_version": "2",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "automation"
+        },
+        {
+            "ua": "",
+            "width": 0,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "",
+            "width": 390,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "",
+            "width": 1024,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "",
+            "width": 1920,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Mozilla/5.0",
+            "width": 0,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Mozilla/5.0",
+            "width": 390,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Mozilla/5.0",
+            "width": 1024,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Mozilla/5.0",
+            "width": 1920,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Some Reasonably Long Unknown Agent 1.0",
+            "width": 0,
+            "parsed": {
+                "browser": "Some",
+                "browser_version": "Reasonably",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Some Reasonably Long Unknown Agent 1.0",
+            "width": 390,
+            "parsed": {
+                "browser": "Some",
+                "browser_version": "Reasonably",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Some Reasonably Long Unknown Agent 1.0",
+            "width": 1024,
+            "parsed": {
+                "browser": "Some",
+                "browser_version": "Reasonably",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Some Reasonably Long Unknown Agent 1.0",
+            "width": 1920,
+            "parsed": {
+                "browser": "Some",
+                "browser_version": "Reasonably",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "bot"
+        },
+        {
+            "ua": "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
+            "width": 0,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "monitor"
+        },
+        {
+            "ua": "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
+            "width": 390,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "monitor"
+        },
+        {
+            "ua": "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
+            "width": 1024,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "monitor"
+        },
+        {
+            "ua": "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
+            "width": 1920,
+            "parsed": {
+                "browser": "Unknown",
+                "browser_version": "",
+                "os": "Unknown",
+                "os_version": "",
+                "device": "desktop"
+            },
+            "class": "monitor"
+        }
+    ],
+    "sources": [
+        {
+            "ref": "",
+            "query": {},
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Direct",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Campaign",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Affiliate",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Direct",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {},
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "Search",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://www.google.com/",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://www.google.com/",
+                "referrer_domain": "google.com",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {},
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "Search",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://google.co.uk/search",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://google.co.uk/search",
+                "referrer_domain": "google.co.uk",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {},
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "Social",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://news.ycombinator.com/item?id=1",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://news.ycombinator.com/item?id=1",
+                "referrer_domain": "news.ycombinator.com",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {},
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "Social",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://t.co/x",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://t.co/x",
+                "referrer_domain": "t.co",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {},
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "AI assistants",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://chatgpt.com/",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://chatgpt.com/",
+                "referrer_domain": "chatgpt.com",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {},
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "Search",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://kagi.com/search",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://kagi.com/search",
+                "referrer_domain": "kagi.com",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {},
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Email",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Email",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Email",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Email",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Email",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Email",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Email",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Email",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://mail.google.com/mail",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://mail.google.com/mail",
+                "referrer_domain": "mail.google.com",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {},
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Direct",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Campaign",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Affiliate",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Direct",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://www.example.com/a",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {},
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "Referral",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "Affiliate",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://blog.example.com/",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://blog.example.com/",
+                "referrer_domain": "blog.example.com",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {},
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "Referral",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "Affiliate",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://Other.Example.org:8443/p?q=1",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://Other.Example.org:8443/p?q=1",
+                "referrer_domain": "other.example.org",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {},
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "Search",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "android-app://com.google.android.gm/",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "android-app://com.google.android.gm/",
+                "referrer_domain": "com.google.android.gm",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {},
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Direct",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Campaign",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Affiliate",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Direct",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "not a url",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "",
+                "referrer_domain": "",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {},
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "Referral",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "Affiliate",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://notgoogle.com/",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://notgoogle.com/",
+                "referrer_domain": "notgoogle.com",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {},
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "Search",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://uk.search.yahoo.com/",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://uk.search.yahoo.com/",
+                "referrer_domain": "uk.search.yahoo.com",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {},
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "Social",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://m.facebook.com/",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://m.facebook.com/",
+                "referrer_domain": "m.facebook.com",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {},
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "AI assistants",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "AI assistants",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://perplexity.ai/",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://perplexity.ai/",
+                "referrer_domain": "perplexity.ai",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {},
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "Social",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://mastodon.social/@a",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://mastodon.social/@a",
+                "referrer_domain": "mastodon.social",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {},
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {
+                "utm_source": "newsletter",
+                "utm_medium": "email"
+            },
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "Email",
+                "utm_source": "newsletter",
+                "utm_medium": "email",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {
+                "ref": "producthunt"
+            },
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "Referral",
+                "utm_source": "producthunt",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {
+                "gclid": "x"
+            },
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "Paid",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {
+                "utm_medium": "CPC",
+                "utm_source": "google"
+            },
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "Paid",
+                "utm_source": "google",
+                "utm_medium": "CPC",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {
+                "utm_medium": "social"
+            },
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "Social",
+                "utm_source": "",
+                "utm_medium": "social",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {
+                "utm_source": "chatgpt.com"
+            },
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "AI assistants",
+                "utm_source": "chatgpt.com",
+                "utm_medium": "",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {
+                "utm_medium": "organic"
+            },
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "Search",
+                "utm_source": "",
+                "utm_medium": "organic",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {
+                "utm_medium": "affiliate"
+            },
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "Affiliate",
+                "utm_source": "",
+                "utm_medium": "affiliate",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {
+                "utm_medium": "referral"
+            },
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "referral",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {
+                "utm_campaign": " Spring ",
+                "utm_term": "é"
+            },
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "Referral",
+                "utm_source": "",
+                "utm_medium": "",
+                "utm_campaign": "Spring",
+                "utm_content": "",
+                "utm_term": "é"
+            }
+        },
+        {
+            "ref": "https://mygoogle.com/",
+            "query": {
+                "utm_source": "x",
+                "utm_medium": "banner-top"
+            },
+            "out": {
+                "referrer": "https://mygoogle.com/",
+                "referrer_domain": "mygoogle.com",
+                "channel": "Paid",
+                "utm_source": "x",
+                "utm_medium": "banner-top",
+                "utm_campaign": "",
+                "utm_content": "",
+                "utm_term": ""
+            }
+        }
+    ],
+    "operators": [
+        {
+            "op": "equals",
+            "subject": "ABC",
+            "value": "abc",
+            "out": true
+        },
+        {
+            "op": "contains",
+            "subject": "/Admin/x",
+            "value": "admin",
+            "out": true
+        },
+        {
+            "op": "contains",
+            "subject": "x",
+            "value": "",
+            "out": false
+        },
+        {
+            "op": "starts_with",
+            "subject": "/Admin",
+            "value": "/adm",
+            "out": true
+        },
+        {
+            "op": "regex",
+            "subject": "/wp-login.php",
+            "value": "wp-(login|admin)",
+            "out": true
+        },
+        {
+            "op": "regex",
+            "subject": "a",
+            "value": "(",
+            "out": false
+        },
+        {
+            "op": "regex",
+            "subject": "a~b",
+            "value": "a~B",
+            "out": true
+        },
+        {
+            "op": "cidr",
+            "subject": "10.1.2.3",
+            "value": "10.0.0.0/8",
+            "out": true
+        },
+        {
+            "op": "cidr",
+            "subject": "11.1.2.3",
+            "value": "10.0.0.0/8",
+            "out": false
+        },
+        {
+            "op": "cidr",
+            "subject": "10.1.2.3",
+            "value": "10.1.2.3",
+            "out": true
+        },
+        {
+            "op": "cidr",
+            "subject": "2001:db8::1",
+            "value": "2001:db8::/32",
+            "out": true
+        },
+        {
+            "op": "cidr",
+            "subject": "",
+            "value": "10.0.0.0/8",
+            "out": false
+        },
+        {
+            "op": "cidr",
+            "subject": "10.1.2.3",
+            "value": "junk",
+            "out": false
+        }
+    ],
+    "hosts": [
+        {
+            "in": "Example.COM",
+            "out": "example.com"
+        },
+        {
+            "in": " https://www.Example.com:8080/a ",
+            "out": "www.example.com"
+        },
+        {
+            "in": "example.com.",
+            "out": "example.com"
+        },
+        {
+            "in": "*.Example.com",
+            "out": "*.example.com"
+        },
+        {
+            "in": "",
+            "out": ""
+        },
+        {
+            "in": "a/b",
+            "out": "a"
+        }
+    ],
+    "spam": [
+        {
+            "in": "semalt.com",
+            "out": true
+        },
+        {
+            "in": "x.semalt.com",
+            "out": true
+        },
+        {
+            "in": "notsemalt.com",
+            "out": false
+        },
+        {
+            "in": "SEMALT.com",
+            "out": true
+        }
+    ],
+    "uint60": "757327292527936781"
+}

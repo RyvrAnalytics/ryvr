@@ -23,7 +23,11 @@ func main() {
 }
 
 func run(ctx context.Context, args []string) error {
-	s := server.New(config.FromEnv())
+	s, err := server.New(config.FromEnv())
+	if err != nil {
+		return err
+	}
+	defer s.Close()
 	cmd := "serve"
 	if len(args) > 0 {
 		cmd = args[0]
@@ -40,7 +44,16 @@ func run(ctx context.Context, args []string) error {
 		return err
 	case "serve":
 		return s.Run(ctx)
+	case "site":
+		if len(args) != 3 || args[1] != "add" {
+			return fmt.Errorf("usage: ryvr site add <domain>")
+		}
+		site, err := s.Store.AddSite(ctx, args[2], args[2])
+		if err == nil {
+			fmt.Println(site.IngestKey)
+		}
+		return err
 	default:
-		return fmt.Errorf("unknown command %q (use serve or migrate)", cmd)
+		return fmt.Errorf("unknown command %q (use serve, migrate or site add)", cmd)
 	}
 }
