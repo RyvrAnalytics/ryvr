@@ -13,6 +13,7 @@ use uuid::Uuid;
 
 use super::failure;
 use crate::domains::exclusions::{self, Rule};
+use crate::domains::identity::keys::{self, ApiKey};
 use crate::domains::identity::{Role, User};
 use crate::domains::ingestion::bots::{
     REASON_AI_AGENT, REASON_AUTOMATION, REASON_BOT, REASON_MONITOR, REASON_RULE, REASON_SPAM,
@@ -194,17 +195,33 @@ async fn organization() -> laravel::Result<String> {
 }
 
 async fn accounts_and_sites() -> laravel::Result<Vec<Site>> {
+    let mut owner = None;
     for (name, email, role) in [
         ("Alex Morgan", EMAIL, Role::Owner),
         ("Priya Shah", "priya@northwind.test", Role::Admin),
         ("Sam Lee", "sam@northwind.test", Role::Analyst),
         ("Jordan Ellis", "jordan@northwind.test", Role::Viewer),
     ] {
-        create!(User {
+        let user = create!(User {
             name,
             email,
             role,
             password: PASSWORD,
+        })
+        .await?;
+        owner.get_or_insert(user.id);
+    }
+    let expires = (now() + Duration::days(90)).timestamp();
+    for (name, user_id, expires_at) in [
+        ("Weekly report script", None, Some(expires)),
+        ("Assistant over MCP", owner, None),
+    ] {
+        keys::add(&ApiKey {
+            name: name.into(),
+            user_id,
+            scopes: vec![keys::SCOPE_READ.into()],
+            expires_at,
+            ..ApiKey::default()
         })
         .await?;
     }
