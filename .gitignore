@@ -1,6 +1,10 @@
+/target
+/node_modules
+/public/build
+/public/hot
 /bin/
 .env
-*.test
 *.db
 *.db-*
 compose.override.yaml
+/screenshots

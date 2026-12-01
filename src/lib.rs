@@ -1,0 +1,9 @@
+//! RYVR: privacy-first web analytics. Each domain owns its routes, models, pages and tests.
+
+mod app;
+pub mod config;
+pub mod domains;
+pub mod platform;
+pub mod testing;
+
+pub use app::{configure, create};
