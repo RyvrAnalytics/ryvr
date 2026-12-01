@@ -1,7 +1,6 @@
 package database
 
 import (
-	"context"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/hmac"
@@ -73,15 +72,6 @@ func (db *DB) Digests(token string) (current, legacy string) {
 	h := hmac.New(sha256.New, []byte(db.legacy))
 	h.Write([]byte(token))
 	return current, hex.EncodeToString(h.Sum(nil))
-}
-
-// AcceptLegacyTokens makes tokens moved from ryvr-php work, given its app key.
-func (db *DB) AcceptLegacyTokens(ctx context.Context, appKey string) error {
-	if err := db.SetSetting(ctx, "legacy_tokens", db.Seal(appKey)); err != nil {
-		return err
-	}
-	db.legacy = appKey
-	return nil
 }
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"

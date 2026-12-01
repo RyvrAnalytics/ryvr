@@ -227,6 +227,7 @@ func (s *Server) Run(ctx context.Context) error {
 	var wg sync.WaitGroup
 	wg.Go(func() { s.writer.Run(background) })
 	wg.Go(func() { s.housekeeping(background) })
+	wg.Go(func() { s.erasing(background) })
 	if s.Config.GeoIPUpdate && s.Config.GeoIPDatabase != "" {
 		wg.Go(func() { s.Geo.KeepFresh(background) })
 	}
@@ -266,6 +267,41 @@ func (s *Server) Run(ctx context.Context) error {
 		err = errors.Join(err, srv.Shutdown(shutdown))
 	}
 	return err
+}
+
+func (s *Server) erasing(ctx context.Context) {
+	for {
+		if err := s.Erase(ctx, time.Now()); err != nil && ctx.Err() == nil {
+			slog.Warn("deleted sites not erased yet", "error", err)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(5 * time.Minute):
+		}
+	}
+}
+
+// Erase removes the events of deleted sites. Hits that were queued, or on their way, when a site was
+// deleted reach the event store later, so it waits for those.
+func (s *Server) Erase(ctx context.Context, now time.Time) error {
+	list, err := s.Sites.Erasures(ctx)
+	errs := []error{err}
+	for _, e := range list {
+		if now.Sub(e.DeletedAt) < 5*time.Minute {
+			continue
+		}
+		if held, err := s.Ingestion.Holds(ctx, e.SiteID); err != nil || held {
+			errs = append(errs, err)
+			continue
+		}
+		if err := errors.Join(s.Ingestion.Forget(ctx, e.SiteID), s.ClickHouse.EraseSite(ctx, e.SiteID)); err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		errs = append(errs, s.Sites.Erased(ctx, e.SiteID))
+	}
+	return errors.Join(errs...)
 }
 
 // housekeeping removes what has expired, every hour, and old events once a day.

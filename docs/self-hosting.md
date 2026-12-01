@@ -105,3 +105,7 @@ Back up three things:
 - IP addresses are used during the request (exclusion rules, location lookup) and are not stored with events.
 - Sites can ask for consent first: add `data-consent="required"` to the script and call `ryvr.consent(true)` after the visitor agrees.
 - The dashboard sets one session cookie for people who sign in. Favicons are fetched by the server, so visitors' referrers are not sent to a third party.
+
+## When events cannot be stored
+
+While ClickHouse is down, hits wait in the data file and are written when it is back. If it refuses a single event, the others are still written and that one is kept for 30 days in the `rejected_events` table of the data file. If it refuses a whole batch, for example because of a view you added to `events`, nothing is dropped: the log says why, and the batch is tried again until it works.

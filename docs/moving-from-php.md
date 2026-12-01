@@ -16,21 +16,45 @@ In this version every member sees every site. That is why members with limited a
 
 ## Steps
 
-1. Back up the old install and stop its `web`, `app`, `writer`, `scheduler` and `queue` containers. Wait for the writer to empty its buffer first. Keep PostgreSQL and ClickHouse running.
-2. Configure the new install to use the same ClickHouse database: set `CLICKHOUSE_URL`, `CLICKHOUSE_DATABASE`, `CLICKHOUSE_USERNAME` and `CLICKHOUSE_PASSWORD`. Do not create an account in it.
-3. Run the import. `APP_KEY` is in the old `.env`.
+1. Back up the old install. Stop the containers that take requests (`docker compose stop web app scheduler queue`), wait a minute for the writer to empty its buffer, then stop `writer`. Keep `postgres` and `clickhouse` running.
+2. Let the new install use the old ClickHouse. Both projects have a service called `clickhouse`, so name the old containers (`docker ps` shows them; usually `ryvr-clickhouse-1` and `ryvr-postgres-1`). Add this to the new `.env`, with the old values:
+
+```bash
+CLICKHOUSE_URL=http://ryvr-clickhouse-1:8123
+CLICKHOUSE_DATABASE=ryvr
+CLICKHOUSE_USERNAME=ryvr
+CLICKHOUSE_PASSWORD=...
+```
+
+and create `compose.override.yaml` beside `compose.yaml`, so that the new container can reach them:
+
+```yaml
+services:
+    ryvr:
+        networks: [default, old]
+networks:
+    old:
+        external: true
+        name: ryvr_default
+```
+
+3. Run the import, before you create an account or start the server. `APP_KEY` and the PostgreSQL password are in the old `.env`.
 
 ```bash
 docker compose run --rm \
-  -e RYVR_IMPORT_DATABASE='postgres://ryvr:password@postgres:5432/ryvr' \
+  -e RYVR_IMPORT_DATABASE='postgres://ryvr:password@ryvr-postgres-1:5432/ryvr' \
   -e RYVR_IMPORT_APP_KEY='base64:...' \
   ryvr import-php
 ```
 
-With more than one organization, add its slug. Import each one into its own install.
+With more than one organization, add its slug. Import each one into its own install. If the import fails, nothing was written and you can run it again.
 
-4. Start the new install and sign in with your old password.
+4. Start the new install with `docker compose up -d` and sign in with your old password. The empty ClickHouse of the new project also starts; it is not used.
 
-If you had set `RYVR_INGEST_KEY_PEPPER`, secret ingest keys have to be created again.
+Keep the old `clickhouse` container: your events are in it. Do not run `docker compose down -v` in the old folder.
 
-Old API keys keep working because the app key is kept, sealed, in the new data file. Once you have replaced them, `DELETE FROM meta WHERE key = 'setting.legacy_tokens'` forgets it.
+## Afterwards
+
+- If you had set `RYVR_INGEST_KEY_PEPPER`, create secret ingest keys again.
+- Embed tokens that you revoked in the old install, and that have not expired, work again until they do: at most an hour. Wait that long before you start the new install if it matters.
+- Old API keys keep working because the old app key is kept, sealed, in the new data file. Once you have replaced them, run `DELETE FROM meta WHERE key = 'setting.legacy_tokens'` in the data file while the server is stopped.

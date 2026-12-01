@@ -21,7 +21,10 @@ CREATE TABLE sites (
 CREATE TABLE goals (
 	id INTEGER PRIMARY KEY, site_id TEXT NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
 	name TEXT NOT NULL, type TEXT NOT NULL, value TEXT NOT NULL
-);`}}
+);`, `
+-- Deleted sites whose events are still being erased.
+CREATE TABLE erasures (site_id TEXT PRIMARY KEY, deleted_at INTEGER NOT NULL);
+`}}
 
 type Store struct{ db *database.DB }
 
@@ -91,6 +94,37 @@ func (s *Store) Restore(ctx context.Context, id string) error {
 	return s.db.ExecOne(ctx, "UPDATE sites SET archived_at = NULL WHERE id = ?", id)
 }
 
+// Delete removes a site and notes that its events have to be erased.
 func (s *Store) Delete(ctx context.Context, id string) error {
-	return s.db.ExecOne(ctx, "DELETE FROM sites WHERE id = ?", id)
+	return s.db.Tx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, "DELETE FROM sites WHERE id = ?", id)
+		if err != nil {
+			return err
+		}
+		if n, err := res.RowsAffected(); err != nil || n == 0 {
+			return errors.Join(err, database.ErrNotFound)
+		}
+		_, err = tx.ExecContext(ctx, "INSERT OR REPLACE INTO erasures (site_id, deleted_at) VALUES (?, ?)", id, time.Now().Unix())
+		return err
+	})
+}
+
+// Erasure is a deleted site whose events are still being erased.
+type Erasure struct {
+	SiteID    string
+	DeletedAt time.Time
+}
+
+func (s *Store) Erasures(ctx context.Context) ([]Erasure, error) {
+	return database.List(ctx, s.db, func(r database.Scanner) (Erasure, error) {
+		var e Erasure
+		var at int64
+		err := r.Scan(&e.SiteID, &at)
+		e.DeletedAt = time.Unix(at, 0)
+		return e, err
+	}, "SELECT site_id, deleted_at FROM erasures")
+}
+
+func (s *Store) Erased(ctx context.Context, siteID string) error {
+	return s.db.Exec(ctx, "DELETE FROM erasures WHERE site_id = ?", siteID)
 }

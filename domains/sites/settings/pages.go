@@ -4,6 +4,7 @@ package settings
 import (
 	"context"
 	"errors"
+	"log/slog"
 
 	"github.com/RyvrAnalytics/ryvr/domains/exclusions"
 	"github.com/RyvrAnalytics/ryvr/domains/identity"
@@ -155,8 +156,11 @@ func (p *Pages) remove(c *web.Ctx, _ identity.User, s sites.Site) error {
 	if err := p.sites.Delete(c.Context(), s.ID); err != nil {
 		return err
 	}
+	// The server erases again later, for hits that were still queued and for a store that is down.
 	if err := p.events.EraseSite(c.Context(), s.ID); err != nil {
-		return err
+		slog.Warn("site data not erased yet", "site", s.ID, "error", err)
+		c.Session.Toast("Site deleted. Its data is erased as soon as the event store answers.")
+		return c.Redirect("/sites")
 	}
 	c.Session.Toast("Site and all of its data deleted.")
 	return c.Redirect("/sites")

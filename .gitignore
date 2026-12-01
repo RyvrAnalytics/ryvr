@@ -3,3 +3,4 @@
 *.test
 *.db
 *.db-*
+compose.override.yaml

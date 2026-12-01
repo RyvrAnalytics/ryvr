@@ -17,6 +17,7 @@ const (
 	cookieName  = "ryvr_session"
 	idleTimeout = 12 * time.Hour
 	rememberFor = 60 * 24 * time.Hour
+	guestFor    = time.Hour
 	maxSession  = 32 << 10
 )
 
@@ -25,7 +26,9 @@ var bagName = regexp.MustCompile(`^[A-Za-z]{1,64}$`)
 // SessionStore keeps sessions on the server; the cookie only holds a random token.
 type SessionStore interface {
 	LoadLogin(ctx context.Context, token string) (userID int64, data string, expires time.Time, err error)
-	CreateLogin(ctx context.Context, token string, userID int64, data string, expires time.Time) error
+	// CreateLogin reports database.ErrNotFound when the user's fingerprint is no longer proof:
+	// their password changed while they were signing in.
+	CreateLogin(ctx context.Context, token string, userID int64, proof, data string, expires time.Time) error
 	// UpdateLogin reports database.ErrNotFound for a session that was ended meanwhile.
 	UpdateLogin(ctx context.Context, token string, data string, expires time.Time) error
 	DeleteLogin(ctx context.Context, token string) error
@@ -33,6 +36,7 @@ type SessionStore interface {
 
 // Session is one browser. It is only stored once it holds something.
 type Session struct {
+	proof   string
 	UserID  int64
 	Token   string
 	data    sessionData
@@ -72,8 +76,11 @@ func (w *Web) loadSession(c *Ctx) (*Session, error) {
 }
 
 func (s *Session) lifetime() time.Duration {
-	if s.data.Remember {
+	switch {
+	case s.data.Remember:
 		return rememberFor
+	case s.UserID == 0:
+		return guestFor
 	}
 	return idleTimeout
 }
@@ -104,7 +111,11 @@ func (c *Ctx) saveSession() error {
 			return Status{http.StatusUnauthorized, "You were signed out."}
 		}
 	} else {
-		err = c.web.opt.Sessions.CreateLogin(c.Context(), s.Token, s.UserID, string(data), expires)
+		err = c.web.opt.Sessions.CreateLogin(c.Context(), s.Token, s.UserID, s.proof, string(data), expires)
+		if errors.Is(err, database.ErrNotFound) {
+			c.Session = &Session{}
+			return Status{http.StatusUnauthorized, "Your password changed. Sign in again."}
+		}
 	}
 	if err != nil {
 		return err
@@ -142,15 +153,16 @@ func (s *Session) SetValue(key, value string) {
 	s.touch()
 }
 
-// SignIn starts a new session, so a token from before signing in is worthless.
-func (c *Ctx) SignIn(userID int64, remember bool) error {
+// SignIn starts a new session, so a token from before signing in is worthless. proof is the
+// fingerprint of the password that was checked.
+func (c *Ctx) SignIn(userID int64, proof string, remember bool) error {
 	old := c.Session
 	if old.stored {
 		if err := c.web.opt.Sessions.DeleteLogin(c.Context(), old.Token); err != nil {
 			return err
 		}
 	}
-	c.Session = &Session{UserID: userID, data: sessionData{Remember: remember}}
+	c.Session = &Session{UserID: userID, proof: proof, data: sessionData{Remember: remember}}
 	c.Session.touch()
 	return nil
 }

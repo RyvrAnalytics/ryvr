@@ -16,7 +16,7 @@ func (s *savedSessions) LoadLogin(context.Context, string) (int64, string, time.
 	return 0, "", time.Time{}, nil
 }
 
-func (s *savedSessions) CreateLogin(_ context.Context, _ string, _ int64, data string, _ time.Time) error {
+func (s *savedSessions) CreateLogin(_ context.Context, _ string, _ int64, _, data string, _ time.Time) error {
 	s.data = data
 	return nil
 }

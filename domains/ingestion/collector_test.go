@@ -158,7 +158,7 @@ func TestSessionsKeepTheirSourceAndEnd(t *testing.T) {
 	if len(q) != 3 {
 		t.Fatalf("an unfinished batch grew to %d", len(q))
 	}
-	if err := f.s.done(context.Background(), q[2].ID); err != nil {
+	if err := f.s.done(context.Background(), q[2].ID, nil); err != nil {
 		t.Fatal(err)
 	}
 	json.Unmarshal([]byte(f.queued()[0].Data), &next)

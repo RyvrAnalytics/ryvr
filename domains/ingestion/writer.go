@@ -3,6 +3,7 @@ package ingestion
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"maps"
 	"slices"
@@ -86,31 +87,39 @@ func (w *Writer) Flush(ctx context.Context) (int, error) {
 		}
 	}
 	// The same batch always has the same token, so a retry is not counted twice.
-	if err := w.insert(ctx, events, token); err != nil {
+	var rejected []rejection
+	if err := w.insert(ctx, events, token, &rejected); err != nil {
 		return 0, err
+	}
+	// Rows arrive in a form this program made, so when none can be read it is the store that changed.
+	if len(rejected) == len(events) && len(events) >= 20 {
+		return 0, errors.New("the event store cannot read any event: " + rejected[0].reason)
+	}
+	for _, r := range rejected {
+		slog.Error("an event was set aside in rejected_events because the event store cannot read it", "error", r.reason)
 	}
 	if err := w.ch.Insert(ctx, "ingest_drops", dropRows(drops), token); err != nil {
 		return 0, err
 	}
-	return len(entries), w.store.done(ctx, entries[len(entries)-1].ID)
+	return len(entries), w.store.done(ctx, entries[len(entries)-1].ID, rejected)
 }
 
 // insert stores events. When the store cannot read one, the rest are still written: one bad
 // row must not stop every site. Halving is the same on every retry, so tokens still match.
-func (w *Writer) insert(ctx context.Context, events []string, token string) error {
+func (w *Writer) insert(ctx context.Context, events []string, token string, rejected *[]rejection) error {
 	err := w.ch.Insert(ctx, "events", events, token)
 	if err == nil || !clickhouse.IsBadData(err) {
 		return err
 	}
 	if len(events) == 1 {
-		slog.Error("an event was set aside because the event store cannot read it", "event", truncate(events[0], 500), "error", err)
+		*rejected = append(*rejected, rejection{events[0], truncate(err.Error(), 500)})
 		return nil
 	}
 	half := len(events) / 2
-	if err := w.insert(ctx, events[:half], token+"<"); err != nil {
+	if err := w.insert(ctx, events[:half], token+"<", rejected); err != nil {
 		return err
 	}
-	return w.insert(ctx, events[half:], token+">")
+	return w.insert(ctx, events[half:], token+">", rejected)
 }
 
 func (w *Writer) flushShed(ctx context.Context) error {

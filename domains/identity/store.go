@@ -35,6 +35,10 @@ CREATE TABLE api_keys (
 `, `
 ALTER TABLE users ADD COLUMN totp_failures INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN totp_locked_until INTEGER NOT NULL DEFAULT 0;
+`, `
+-- An invitation lasts only as long as its inviter may still make it.
+DELETE FROM invitations;
+ALTER TABLE invitations ADD COLUMN inviter_id INTEGER REFERENCES users(id) ON DELETE CASCADE;
 `}}
 
 type Store struct{ db *database.DB }
@@ -101,18 +105,21 @@ func (s *Store) insertUser(ctx context.Context, values, name, email, password st
 
 // Imported is an account from ryvr-php, whose password hashes work here too.
 type Imported struct {
+	ID                        int64
 	Name, Email, PasswordHash string
 	Role                      Role
 	TOTPSecret                string
 	RecoveryCodes             []string
 }
 
-func (s *Store) Import(ctx context.Context, u Imported) (int64, error) {
-	id, err := s.db.Insert(ctx, "INSERT INTO users (name, email, password, role, created_at) VALUES (?, ?, ?, ?, ?)", u.Name, u.Email, u.PasswordHash, string(u.Role), time.Now().Unix())
-	if err != nil || u.TOTPSecret == "" {
-		return id, taken(err)
+// ImportSQL is the statement that adds the account.
+func (s *Store) ImportSQL(u Imported) (string, []any) {
+	codes := ""
+	if u.RecoveryCodes != nil {
+		codes = database.JSON(u.RecoveryCodes)
 	}
-	return id, s.SetTOTP(ctx, id, u.TOTPSecret, true, u.RecoveryCodes)
+	return "INSERT INTO users (id, name, email, password, role, totp_secret, totp_confirmed, recovery_codes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+		[]any{u.ID, u.Name, u.Email, u.PasswordHash, string(u.Role), s.db.Seal(u.TOTPSecret), u.TOTPSecret != "", s.db.Seal(codes), time.Now().Unix()}
 }
 
 func taken(err error) error {
@@ -238,9 +245,23 @@ func (s *Store) lastOwner(ctx context.Context, id int64, err error) error {
 	return err
 }
 
-// CreateLogin stores a browser session. Only a digest of its token is kept.
-func (s *Store) CreateLogin(ctx context.Context, token string, userID int64, data string, expires time.Time) error {
-	return s.db.Exec(ctx, "INSERT INTO logins (id, user_id, data, expires_at) VALUES (?, NULLIF(?, 0), ?, ?)", database.Digest(token), userID, data, expires.Unix())
+// CreateLogin stores a browser session, unless the password changed since proof was taken. Only a
+// digest of its token is kept.
+func (s *Store) CreateLogin(ctx context.Context, token string, userID int64, proof, data string, expires time.Time) error {
+	return s.db.Tx(ctx, func(tx *sql.Tx) error {
+		if userID != 0 {
+			var u User
+			err := tx.QueryRowContext(ctx, "SELECT password FROM users WHERE id = ?", userID).Scan(&u.password)
+			if errors.Is(err, sql.ErrNoRows) || err == nil && u.Fingerprint() != proof {
+				return database.ErrNotFound
+			}
+			if err != nil {
+				return err
+			}
+		}
+		_, err := tx.ExecContext(ctx, "INSERT INTO logins (id, user_id, data, expires_at) VALUES (?, NULLIF(?, 0), ?, ?)", database.Digest(token), userID, data, expires.Unix())
+		return err
+	})
 }
 
 // UpdateLogin reports ErrNotFound for a session that was ended meanwhile.
@@ -266,26 +287,70 @@ func (s *Store) DeleteLogin(ctx context.Context, token string) error {
 func scanInvitation(row database.Scanner) (Invitation, error) {
 	var i Invitation
 	var exp int64
-	err := row.Scan(&i.ID, &i.Email, &i.Role, &i.Inviter, &exp)
+	err := row.Scan(&i.ID, &i.Email, &i.Role, &i.Inviter, &i.inviterID, &exp)
 	i.ExpiresAt = time.Unix(exp, 0).UTC()
 	return i, err
 }
 
-const invitationColumns = "id, email, role, inviter, expires_at FROM invitations"
+// Only invitations that their inviter could make now.
+var invitationColumns = "id, email, role, inviter, inviter_id, expires_at FROM invitations JOIN (SELECT id AS uid, role AS urole FROM users) ON uid = inviter_id AND (urole = '" +
+	string(Owner) + "' OR urole = '" + string(Admin) + "' AND role != '" + string(Owner) + "')"
 
 // Invite replaces an earlier invitation to the same address and returns the new token. The
 // inviter must still have the role the decision was based on.
 func (s *Store) Invite(ctx context.Context, email string, role Role, by User, ttl time.Duration) (string, error) {
 	token := database.RandomString(40)
-	if err := s.db.Exec(ctx, "DELETE FROM invitations WHERE email = ?", email); err != nil {
-		return "", err
+	return token, s.db.Tx(ctx, func(tx *sql.Tx) error {
+		var now Role
+		if err := tx.QueryRowContext(ctx, "SELECT role FROM users WHERE id = ?", by.ID).Scan(&now); errors.Is(err, sql.ErrNoRows) || err == nil && now != by.Role {
+			return ErrChanged
+		} else if err != nil {
+			return err
+		}
+		// Replacing an invitation is revoking it, so it takes the same right.
+		var old Role
+		err := tx.QueryRowContext(ctx, "SELECT role FROM invitations WHERE email = ? AND expires_at > ? AND role = ?", email, time.Now().Unix(), string(Owner)).Scan(&old)
+		if err == nil && !mayManage(by, old) {
+			return ErrChanged
+		}
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, "DELETE FROM invitations WHERE email = ?", email); err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, "INSERT INTO invitations (email, role, token_hash, inviter, inviter_id, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
+			email, string(role), database.Digest(token), by.Name, by.ID, time.Now().Add(ttl).Unix())
+		return err
+	})
+}
+
+// Accept uses up an invitation and adds the account. It reports ErrNotFound when the invitation
+// was revoked, or its inviter lost the right to make it, meanwhile.
+func (s *Store) Accept(ctx context.Context, i Invitation, name, email, password string) (User, error) {
+	hash, err := hashPassword(password)
+	if err != nil {
+		return User{}, err
 	}
-	_, err := s.db.Insert(ctx, "INSERT INTO invitations (email, role, token_hash, inviter, expires_at) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ? AND role = ?)",
-		email, string(role), database.Digest(token), by.Name, time.Now().Add(ttl).Unix(), by.ID, string(by.Role))
-	if errors.Is(err, database.ErrNotFound) {
-		err = ErrChanged
+	var id int64
+	err = s.db.Tx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, "DELETE FROM invitations WHERE id IN (SELECT id FROM (SELECT "+invitationColumns+") WHERE id = ? AND role = ? AND expires_at > ?)", i.ID, string(i.Role), time.Now().Unix())
+		if err != nil {
+			return err
+		}
+		if n, err := res.RowsAffected(); err != nil || n == 0 {
+			return errors.Join(err, database.ErrNotFound)
+		}
+		if res, err = tx.ExecContext(ctx, "INSERT INTO users (name, email, password, role, created_at) VALUES (?, ?, ?, ?, ?)", name, email, hash, string(i.Role), time.Now().Unix()); err != nil {
+			return err
+		}
+		id, err = res.LastInsertId()
+		return err
+	})
+	if err != nil {
+		return User{}, taken(err)
 	}
-	return token, err
+	return s.User(ctx, id)
 }
 
 func (s *Store) Invitations(ctx context.Context) ([]Invitation, error) {

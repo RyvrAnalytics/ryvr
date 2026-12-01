@@ -14,9 +14,9 @@ services:
       RYVR_LISTEN: ":80"
       RYVR_DATA_FILE: /data/ryvr.db
       RYVR_GEOIP_DATABASE: /data/city.mmdb
-      CLICKHOUSE_URL: http://clickhouse:8123
-      CLICKHOUSE_DATABASE: ryvr
-      CLICKHOUSE_USERNAME: ryvr
+      CLICKHOUSE_URL: ${CLICKHOUSE_URL:-http://clickhouse:8123}
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-ryvr}
+      CLICKHOUSE_USERNAME: ${CLICKHOUSE_USERNAME:-ryvr}
     volumes:
       - data:/data
     depends_on:

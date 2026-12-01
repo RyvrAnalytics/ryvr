@@ -39,7 +39,7 @@ func (c *Client) Insert(ctx context.Context, table string, rows []string, token 
 		return err
 	}
 	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("clickhouse: insert into %s: HTTP %d: %.500s", table, res.StatusCode, strings.TrimSpace(string(body)))
+		return fmt.Errorf("clickhouse: insert into %s: HTTP %d: %.2000s", table, res.StatusCode, strings.TrimSpace(string(body)))
 	}
 	return nil
 }

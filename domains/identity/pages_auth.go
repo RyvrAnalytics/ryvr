@@ -89,7 +89,11 @@ func (p *Pages) login(c *web.Ctx) error {
 	if !any {
 		return c.Redirect("/register")
 	}
-	return c.Render("auth/Login", web.Props{"canResetPassword": p.mail.Enabled(), "status": c.Session.TakeStatus()})
+	status := c.Session.TakeStatus()
+	if status == nil && c.URL.Query().Has("expired") {
+		status = "That reset link has expired. Ask for a new one."
+	}
+	return c.Render("auth/Login", web.Props{"canResetPassword": p.mail.Enabled(), "status": status})
 }
 
 func (p *Pages) signIn(c *web.Ctx) error {
@@ -102,15 +106,21 @@ func (p *Pages) signIn(c *web.Ctx) error {
 	if !p.limiter.Allow(byIP, 30) {
 		return errTooMany
 	}
-	// Attempts are counted before the slow password check, so parallel guesses count too. The
-	// account limit holds across addresses; passkeys still work while it is used up.
-	byAccount := "login|" + strings.ToLower(email)
-	if !p.limiter.Allow(byPair, 5) || !p.limiter.Allow(byAccount, 20) {
-		return web.Errors{"email": "Too many sign-in attempts. Try again in a minute."}
-	}
 	u, err := p.store.UserByEmail(c.Context(), email)
 	if err != nil && !errors.Is(err, database.ErrNotFound) {
 		return err
+	}
+	// Attempts are counted before the slow password check, so parallel guesses count too. The
+	// account limit holds across addresses, except for browsers that signed in before.
+	byAccount := "login|" + strings.ToLower(email)
+	allowed := false
+	if device := p.device(c, u); device != "" {
+		allowed = p.limiter.Allow("device|"+device, 5)
+	} else {
+		allowed = p.limiter.Allow(byPair, 5) && p.limiter.Allow(byAccount, 20)
+	}
+	if !allowed {
+		return web.Errors{"email": "Too many sign-in attempts. Try again in a minute."}
 	}
 	if !u.CheckPassword(f.Raw("password")) {
 		return web.Errors{"email": badCredentials}
@@ -126,10 +136,11 @@ func (p *Pages) signIn(c *web.Ctx) error {
 
 func (p *Pages) finishSignIn(c *web.Ctx, u User, remember bool) error {
 	to := c.Intended("/sites")
-	if err := c.SignIn(u.ID, remember); err != nil {
+	if err := c.SignIn(u.ID, u.Fingerprint(), remember); err != nil {
 		return err
 	}
 	confirm(c)
+	p.rememberDevice(c, u)
 	return c.Redirect(to)
 }
 
@@ -266,15 +277,17 @@ func (p *Pages) createAccount(c *web.Ctx) error {
 	}
 	var u User
 	if invited != nil {
-		if !strings.EqualFold(invited.Email, email) {
+		if strings.ToLower(invited.Email) != email {
 			return web.Errors{"email": "Use the address the invitation was sent to."}
 		}
-		if u, err = p.store.AddUser(c.Context(), name, email, password, invited.Role); err == nil {
-			err = p.store.DeleteInvitation(c.Context(), invited.ID)
+		if u, err = p.store.Accept(c.Context(), *invited, name, email, password); errors.Is(err, database.ErrNotFound) {
+			return web.Errors{"email": "This invitation is no longer valid."}
 		}
-	} else if any, e := p.store.HasUsers(c.Context()); e != nil || any {
+	} else if any, e := p.store.HasUsers(c.Context()); e != nil {
+		return e
+	} else if any {
 		// Checked again when the account is added; this only avoids hashing for nothing.
-		return errors.Join(e, web.Errors{"email": "Sign-ups are closed. Ask an admin for an invitation."})
+		return web.Errors{"email": "Sign-ups are closed. Ask an admin for an invitation."}
 	} else if u, err = p.store.AddFirstOwner(c.Context(), name, email, password); errors.Is(err, database.ErrNotFound) {
 		return web.Errors{"email": "Sign-ups are closed. Ask an admin for an invitation."}
 	}
@@ -328,7 +341,9 @@ func (p *Pages) sendReset(c *web.Ctx) error {
 		return err
 	}
 	if !p.limiter.Allow("reset|"+email, 2) {
-		return web.Errors{"email": "Too many requests. Try again in a minute."}
+		// Two links are already on their way to this address, whoever asked for them.
+		c.Session.SetStatus(resetSent)
+		return c.Back()
 	}
 	// The answer and the time it takes are the same whether or not the address has an account.
 	base := c.BaseURL()
@@ -344,15 +359,17 @@ func (p *Pages) sendReset(c *web.Ctx) error {
 	} else if !errors.Is(err, database.ErrNotFound) {
 		return err
 	}
-	c.Session.SetStatus("If that address has an account, a reset link is on its way.")
+	c.Session.SetStatus(resetSent)
 	return c.Back()
 }
+
+const resetSent = "If that address has an account, a reset link is on its way."
 
 func (p *Pages) reset(c *web.Ctx) error {
 	u, err := p.store.PasswordReset(c.Context(), c.PathValue("token"))
 	if errors.Is(err, database.ErrNotFound) {
-		c.Session.SetStatus("That reset link has expired. Ask for a new one.")
-		return c.Redirect("/login")
+		// No session: anyone can ask for this page as often as they like.
+		return c.Redirect("/login?expired=1")
 	}
 	if err != nil {
 		return err
@@ -382,6 +399,10 @@ func (p *Pages) saveReset(c *web.Ctx) error {
 	if err := p.store.SetPassword(c.Context(), u.ID, password, ""); err != nil {
 		return err
 	}
+	if u, err = p.store.User(c.Context(), u.ID); err != nil {
+		return err
+	}
+	p.rememberDevice(c, u)
 	c.Session.SetStatus("Your password was changed. Sign in with the new one.")
 	return c.Redirect("/login")
 }

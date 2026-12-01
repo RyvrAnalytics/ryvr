@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -104,7 +105,7 @@ func TestDemotionSticks(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
-	if _, err := a.s.Identity.Invite(ctx, "x@example.com", identity.Admin, admin, time.Hour); err != identity.ErrChanged {
+	if _, err := a.s.Identity.Invite(ctx, "x@example.com", identity.Admin, admin, time.Hour); !errors.Is(err, identity.ErrChanged) {
 		t.Errorf("invite: %v", err)
 	}
 }
@@ -262,6 +263,10 @@ func TestOneBadEventDoesNotStopTheOthers(t *testing.T) {
 	}
 	if n, _ := a.s.Ingestion.QueueLength(ctx); n != 0 {
 		t.Errorf("%d entries are stuck", n)
+	}
+	var kept string
+	if err := a.s.DB.Row(ctx, "SELECT data FROM rejected_events").Scan(&kept); err != nil || !strings.Contains(kept, "not a uuid") {
+		t.Errorf("the bad event is not kept: %q %v", kept, err)
 	}
 }
 

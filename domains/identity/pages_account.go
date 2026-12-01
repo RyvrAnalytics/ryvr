@@ -31,7 +31,7 @@ func (p *Pages) saveProfile(c *web.Ctx, u User) error {
 		return err
 	}
 	// The address can reset the password, so changing it asks for the password.
-	moved := !strings.EqualFold(email, u.Email)
+	moved := email != strings.ToLower(u.Email)
 	if moved {
 		if err := p.verify(u, f.Raw("current_password"), "current_password"); err != nil {
 			return err
@@ -83,6 +83,10 @@ func (p *Pages) savePassword(c *web.Ctx, u User) error {
 	if err := p.store.SetPassword(c.Context(), u.ID, password, c.Session.Token); err != nil {
 		return err
 	}
+	if u, err = p.store.User(c.Context(), u.ID); err != nil {
+		return err
+	}
+	p.rememberDevice(c, u)
 	c.Session.Toast("Password updated. Other devices were signed out.")
 	return c.Redirect("/settings/security")
 }
@@ -416,10 +420,11 @@ func (p *Pages) passkeyLogin(c *web.Ctx) error {
 		return err
 	}
 	to := c.Intended("/sites")
-	if err := c.SignIn(u.ID, false); err != nil {
+	if err := c.SignIn(u.ID, u.Fingerprint(), false); err != nil {
 		return err
 	}
 	confirm(c)
+	p.rememberDevice(c, u)
 	if err := c.SaveSession(); err != nil {
 		return err
 	}

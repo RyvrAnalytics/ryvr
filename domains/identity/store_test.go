@@ -44,7 +44,7 @@ func TestPasswords(t *testing.T) {
 		t.Fatal("password check")
 	}
 	for _, token := range []string{"this", "other"} {
-		if err := s.CreateLogin(ctx, token, u.ID, "{}", time.Now().Add(time.Hour)); err != nil {
+		if err := s.CreateLogin(ctx, token, u.ID, u.Fingerprint(), "{}", time.Now().Add(time.Hour)); err != nil {
 			t.Fatal(err)
 		}
 	}

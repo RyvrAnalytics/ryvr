@@ -4,6 +4,7 @@ package identity
 import (
 	"errors"
 	"net/mail"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -90,8 +91,13 @@ func (u User) CheckPassword(p string) bool {
 	if hash == "" {
 		hash = dummyHash
 	}
+	slow <- struct{}{}
+	defer func() { <-slow }()
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(p)) == nil && u.password != ""
 }
+
+// slow bounds how many passwords are checked at once, so that sign-ins leave the processor to the rest.
+var slow = make(chan struct{}, max(1, runtime.NumCPU()-1))
 
 // PasswordCost is the work of one password check. Tests lower it.
 var PasswordCost = 12
@@ -99,6 +105,8 @@ var PasswordCost = 12
 var dummyHash, _ = hashPassword("ryvr")
 
 func hashPassword(p string) (string, error) {
+	slow <- struct{}{}
+	defer func() { <-slow }()
 	h, err := bcrypt.GenerateFromPassword([]byte(p), PasswordCost)
 	return string(h), err
 }
@@ -127,6 +135,7 @@ func CleanEmail(v string) string {
 type Invitation struct {
 	ID, Email, Inviter string
 	Role               Role
+	inviterID          int64
 	ExpiresAt          time.Time
 }
 

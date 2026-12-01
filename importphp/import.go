@@ -2,6 +2,7 @@ package importphp
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -29,7 +30,7 @@ func Run(ctx context.Context, s *server.Server, dsn, appKey, slug string, out io
 		return err
 	}
 	if used {
-		return errors.New("this install already has accounts; import into an empty one")
+		return errUsed
 	}
 	pg, err := pgx.Connect(ctx, dsn)
 	if err != nil {
@@ -48,12 +49,35 @@ func Run(ctx context.Context, s *server.Server, dsn, appKey, slug string, out io
 	}
 	for _, step := range []func() error{m.members, m.sites, m.goals, m.rules, m.apiKeys, m.secretKeys, m.embedKeys, m.salts} {
 		if err := step(); err != nil {
-			return fmt.Errorf("%w (the data file is incomplete: delete it before trying again)", err)
+			return err
 		}
 	}
 	// Old keys were stored with the app key mixed in.
-	return s.DB.AcceptLegacyTokens(ctx, appKey)
+	m.setting("legacy_tokens", s.DB.Seal(appKey))
+	// All or nothing, and only while the install is still empty.
+	err = s.DB.Tx(ctx, func(tx *sql.Tx) error {
+		var used bool
+		if err := tx.QueryRowContext(ctx, "SELECT EXISTS (SELECT 1 FROM users)").Scan(&used); err != nil {
+			return err
+		}
+		if used {
+			return errUsed
+		}
+		for _, x := range m.writes {
+			if _, err := tx.ExecContext(ctx, x.sql, x.args...); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("nothing was imported: %w", err)
+	}
+	m.say("Done. Start the server now; if it is running, restart it.")
+	return nil
 }
+
+var errUsed = errors.New("this install already has accounts; import into an empty one")
 
 type move struct {
 	ctx   context.Context
@@ -63,11 +87,25 @@ type move struct {
 	out   io.Writer
 	org   string
 	users map[int64]int64
+	// writes are applied together at the end.
+	writes []write
+}
+
+type write struct {
+	sql  string
+	args []any
 }
 
 func (m *move) say(format string, args ...any) { fmt.Fprintf(m.out, format+"\n", args...) }
 
-func (m *move) exec(sql string, args ...any) error { return m.s.DB.Exec(m.ctx, sql, args...) }
+func (m *move) exec(sql string, args ...any) error {
+	m.writes = append(m.writes, write{sql, args})
+	return nil
+}
+
+func (m *move) setting(key, value string) {
+	m.writes = append(m.writes, write{"INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", []any{"setting." + key, value}})
+}
 
 // each calls fn for every row of a query about the organization.
 func (m *move) each(sql string, fn func(scan func(...any) error) error) error {
@@ -114,7 +152,14 @@ func (m *move) organization(slug string) error {
 		if o.slug == slug {
 			m.org = o.id
 			m.say("Organization: %s", o.set.Name)
-			return m.s.Installation.Save(m.ctx, o.set)
+			mcp := "off"
+			if o.set.MCP {
+				mcp = "on"
+			}
+			m.setting("name", o.set.Name)
+			m.setting("timezone", o.set.Timezone)
+			m.setting("mcp", mcp)
+			return nil
 		}
 	}
 	return fmt.Errorf("choose an organization: %v", names)
@@ -140,25 +185,27 @@ func (m *move) members() error {
 			m.say("Skipped %s: the role %s does not exist here", email, role)
 			return nil
 		}
-		u := identity.Imported{Name: name, Email: email, PasswordHash: password, Role: identity.Role(role)}
-		if confirmed != nil && secret != nil && codes != nil {
+		u := identity.Imported{ID: id, Name: name, Email: email, PasswordHash: password, Role: identity.Role(role)}
+		if confirmed != nil && secret != nil {
 			var err error
 			if u.TOTPSecret, err = decrypt(m.key, *secret); err != nil {
 				return fmt.Errorf("two-factor secret of %s: %w", email, err)
 			}
-			plain, err := decrypt(m.key, *codes)
-			if err == nil {
-				err = json.Unmarshal([]byte(plain), &u.RecoveryCodes)
-			}
-			if err != nil {
-				return fmt.Errorf("recovery codes of %s: %w", email, err)
+			if codes != nil {
+				plain, err := decrypt(m.key, *codes)
+				if err == nil {
+					err = json.Unmarshal([]byte(plain), &u.RecoveryCodes)
+				}
+				if err != nil {
+					return fmt.Errorf("recovery codes of %s: %w", email, err)
+				}
 			}
 		}
-		moved, err := m.s.Identity.Import(m.ctx, u)
-		if err != nil {
-			return fmt.Errorf("%s: %w", email, err)
+		sql, args := m.s.Identity.ImportSQL(u)
+		if err := m.exec(sql, args...); err != nil {
+			return err
 		}
-		m.users[id] = moved
+		m.users[id] = id
 		if role == "owner" {
 			owners++
 		}
