@@ -46,6 +46,8 @@ type Options struct {
 	SessionTimeout  time.Duration
 	RateLimit       int
 	MaxBuffered     int64
+	// Off leaves collecting to another server.
+	Off bool
 	// MaxBytes is how large the data file may grow before new hits are refused.
 	MaxBytes int64
 }

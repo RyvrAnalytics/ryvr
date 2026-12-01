@@ -84,12 +84,13 @@ func New(cfg config.Config, extra ...database.Schema) (*Server, error) {
 		Ingestion: ingestion.NewStore(db), Installation: installation.NewStore(db), Analytics: reporting.New(ch), Embedding: embedding.NewStore(db),
 		Geo: ingestion.NewGeo(cfg.GeoIPDatabase), mux: http.NewServeMux(),
 	}
+	s.Ingestion.Pepper = cfg.IngestPepper
 	s.Gate = identity.NewGate(s.Identity)
 	s.web = web.New(web.Options{URL: cfg.URL, ClientIPHeader: cfg.ClientIPHeader, Assets: assets, Sessions: s.Identity, Shared: s.shared})
 
 	collector := ingestion.NewCollector(s.Ingestion, s.Sites, s.Exclusions, s.Geo, organization, ingestion.Options{
 		ClientIPHeader: cfg.ClientIPHeader, TrustCDNCountry: cfg.TrustCDNCountry, SessionTimeout: cfg.SessionTimeout,
-		RateLimit: cfg.RateLimit, MaxBuffered: int64(cfg.MaxBuffered), MaxBytes: int64(cfg.MaxDataMB) << 20,
+		RateLimit: cfg.RateLimit, Off: !cfg.Collector, MaxBuffered: int64(cfg.MaxBuffered), MaxBytes: int64(cfg.MaxDataMB) << 20,
 	})
 	s.writer = ingestion.NewWriter(s.Ingestion, ch, collector)
 	reports, apiLimiter := reporting.NewReports(s.Analytics, s.Sites, s.zone), web.NewLimiter()
@@ -98,7 +99,7 @@ func New(cfg config.Config, extra ...database.Schema) (*Server, error) {
 		identity.NewPages(s.Identity, s.Gate, mailer, s.name),
 		identity.NewKeyPages(s.Identity, s.Gate, s.siteNames),
 		installation.NewPages(s.Installation, s.Sites, s.Gate),
-		settings.NewPages(s.Sites, s.Exclusions, s.Ingestion, ch, s.Gate),
+		settings.NewPages(s.Sites, s.Exclusions, s.Ingestion, ch, s.Gate, cfg.TrackerURL),
 		icons.New(s.Gate),
 		exclusions.NewPages(s.Exclusions, s.Gate, s.siteExists),
 		reporting.NewPages(s.Analytics, s.Sites, s.Gate, s.zone),

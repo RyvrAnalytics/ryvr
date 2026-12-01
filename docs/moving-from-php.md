@@ -55,6 +55,6 @@ Keep the old `clickhouse` container: your events are in it. Do not run `docker c
 
 ## Afterwards
 
-- If you had set `RYVR_INGEST_KEY_PEPPER`, create secret ingest keys again.
+- If you had set `RYVR_INGEST_KEY_PEPPER`, set it in the new `.env` too, or secret ingest keys stop working.
 - Embed tokens that you revoked in the old install, and that have not expired, work again until they do: at most an hour. Wait that long before you start the new install if it matters.
 - Old API keys keep working because the old app key is kept, sealed, in the new data file. Once you have replaced them, run `DELETE FROM meta WHERE key = 'setting.legacy_tokens'` in the data file while the server is stopped.

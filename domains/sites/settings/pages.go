@@ -2,6 +2,7 @@
 package settings
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"log/slog"
@@ -25,10 +26,12 @@ type Pages struct {
 	ingest *ingestion.Store
 	events EventEraser
 	gate   *identity.Gate
+	// tracker is another server that serves r.js, or "".
+	tracker string
 }
 
-func NewPages(s *sites.Store, rules *exclusions.Store, ingest *ingestion.Store, events EventEraser, gate *identity.Gate) *Pages {
-	return &Pages{s, rules, ingest, events, gate}
+func NewPages(s *sites.Store, rules *exclusions.Store, ingest *ingestion.Store, events EventEraser, gate *identity.Gate, tracker string) *Pages {
+	return &Pages{s, rules, ingest, events, gate, tracker}
 }
 
 type siteHandler func(*web.Ctx, identity.User, sites.Site) error
@@ -106,7 +109,7 @@ func (p *Pages) edit(c *web.Ctx, u identity.User, s sites.Site) error {
 	return c.Render("sites/Settings", web.Props{
 		"site": web.Props{"id": s.ID, "name": s.Name, "domain": s.Domain, "allowed_hostnames": s.AllowedHostnames, "timezone": s.Timezone,
 			"environment": s.Environment, "hash_routing": s.HashRouting, "ingest_key": key},
-		"scriptUrl": c.BaseURL() + "/r.js", "timezones": sites.Timezones(), "rules": exclusions.Show(own), "orgRules": exclusions.Show(everywhere),
+		"scriptUrl": cmp.Or(p.tracker, c.BaseURL()) + "/r.js", "timezones": sites.Timezones(), "rules": exclusions.Show(own), "orgRules": exclusions.Show(everywhere),
 		"goals": goals, "fields": exclusions.FieldOptions(), "canManage": manage, "canManageGoals": u.Can(identity.ManageGoals),
 		"canManageExclusions": u.Can(identity.ManageExclusions), "clientIp": c.ClientIP(), "secretKeys": list,
 	})

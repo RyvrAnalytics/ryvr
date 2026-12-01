@@ -2,8 +2,11 @@ package ingestion
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"time"
@@ -33,9 +36,22 @@ CREATE TABLE seen_events (id TEXT PRIMARY KEY, expires_at INTEGER NOT NULL) WITH
 CREATE TABLE rejected_events (id INTEGER PRIMARY KEY, data TEXT NOT NULL, reason TEXT NOT NULL, created_at INTEGER NOT NULL);
 `}}
 
-type Store struct{ db *database.DB }
+type Store struct {
+	db *database.DB
+	// Pepper is mixed into stored secret keys.
+	Pepper string
+}
 
-func NewStore(db *database.DB) *Store { return &Store{db} }
+func (s *Store) secretDigest(token string) string {
+	if s.Pepper == "" {
+		return database.Digest(token)
+	}
+	h := hmac.New(sha256.New, []byte(s.Pepper))
+	h.Write([]byte(token))
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func NewStore(db *database.DB) *Store { return &Store{db: db} }
 
 // salt returns the day's salt, creating it the first time.
 func (s *Store) salt(ctx context.Context, day string) (string, error) {
@@ -189,7 +205,7 @@ func (s *Store) AddSecretKey(ctx context.Context, siteID, replace string) (strin
 				return database.ErrNotFound
 			}
 		}
-		_, err := tx.ExecContext(ctx, "INSERT INTO secret_keys (site_id, token_hash, last_four) VALUES (?, ?, ?)", siteID, database.Digest(plain), plain[len(plain)-4:])
+		_, err := tx.ExecContext(ctx, "INSERT INTO secret_keys (site_id, token_hash, last_four) VALUES (?, ?, ?)", siteID, s.secretDigest(plain), plain[len(plain)-4:])
 		return err
 	})
 }
@@ -202,7 +218,7 @@ func (s *Store) DeleteSecretKey(ctx context.Context, siteID, id string) error {
 func (s *Store) siteForSecret(ctx context.Context, token string) (string, error) {
 	var id string
 	current, legacy := s.db.Digests(token)
-	err := s.db.Row(ctx, "SELECT site_id FROM secret_keys WHERE token_hash IN (?, ?)", current, legacy).Scan(&id)
+	err := s.db.Row(ctx, "SELECT site_id FROM secret_keys WHERE token_hash IN (?, ?, ?)", s.secretDigest(token), current, legacy).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}

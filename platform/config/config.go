@@ -31,8 +31,14 @@ type Config struct {
 	MaxDataMB int
 	// RetentionMonths deletes older events. Zero keeps them.
 	RetentionMonths int
-	SMTP            string
-	MailFrom        string
+	// TrackerURL is where snippets load r.js from, when another collector takes the hits.
+	TrackerURL string
+	// Collector says whether this server accepts hits itself.
+	Collector bool
+	// IngestPepper is mixed into stored secret ingest keys, so another collector can check them.
+	IngestPepper string
+	SMTP         string
+	MailFrom     string
 }
 
 type ClickHouse struct{ URL, Database, User, Password string }
@@ -63,6 +69,9 @@ func FromEnv() Config {
 		MaxBuffered:     num("RYVR_INGEST_MAX_BUFFERED", 2_000_000),
 		MaxDataMB:       num("RYVR_MAX_DATA_MB", 4096),
 		RetentionMonths: num("RYVR_RETENTION_MONTHS", 0),
+		TrackerURL:      strings.TrimRight(env("RYVR_TRACKER_URL", ""), "/"),
+		Collector:       env("RYVR_COLLECTOR_ENABLED", "true") != "false",
+		IngestPepper:    env("RYVR_INGEST_KEY_PEPPER", ""),
 		SMTP:            env("RYVR_SMTP_URL", ""),
 		MailFrom:        env("RYVR_MAIL_FROM", ""),
 	}

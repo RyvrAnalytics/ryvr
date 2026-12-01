@@ -45,6 +45,9 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 | `RYVR_SESSION_TIMEOUT`     | `30`      | Minutes without a hit that end a visit                                              |
 | `RYVR_INGEST_RATE_LIMIT`   | `300`     | Hits a minute from one address for one site                                         |
 | `RYVR_INGEST_MAX_BUFFERED` | `2000000` | Queued hits after which new ones are refused and counted                            |
+| `RYVR_TRACKER_URL`         |           | Another server that serves `r.js` and takes the hits                                |
+| `RYVR_COLLECTOR_ENABLED`   | `true`    | `false` refuses hits here, when another server takes them                           |
+| `RYVR_INGEST_KEY_PEPPER`   |           | Mixed into stored secret ingest keys, so another server can check them              |
 | `RYVR_MAX_DATA_MB`         | `4096`    | Size of the SQLite file after which new hits are refused and counted                |
 | `RYVR_HEALTH_TOKEN`        |           | A token that shows the details on `/health`                                         |
 | `RYVR_DATA_FILE`           | `ryvr.db` | The SQLite file. Its key and the certificates are kept beside it                    |

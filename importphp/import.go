@@ -156,6 +156,8 @@ func (m *move) organization(slug string) error {
 			if o.set.MCP {
 				mcp = "on"
 			}
+			// Events carry the organization's id, so it stays the same.
+			m.writes = append(m.writes, write{"INSERT INTO meta (key, value) VALUES ('organization_id', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", []any{o.id}})
 			m.setting("name", o.set.Name)
 			m.setting("timezone", o.set.Timezone)
 			m.setting("mcp", mcp)

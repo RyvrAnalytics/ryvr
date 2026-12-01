@@ -167,6 +167,10 @@ func TestRun(t *testing.T) {
 	if ok, _ := s.Identity.UseRecoveryCode(ctx, ada, "one-two"); !ok {
 		t.Error("an old recovery code does not work")
 	}
+	var id string
+	if err := s.DB.Row(ctx, "SELECT value FROM meta WHERE key = 'organization_id'").Scan(&id); err != nil || id != org {
+		t.Errorf("organization %s %v", id, err)
+	}
 	var scopes string
 	if err := s.DB.Row(ctx, "SELECT scopes FROM api_keys").Scan(&scopes); err != nil || scopes != `["analytics:read"]` {
 		t.Errorf("scopes %s %v", scopes, err)
