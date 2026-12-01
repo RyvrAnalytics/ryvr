@@ -1,0 +1,5924 @@
+[
+    {
+        "sites": [
+            "01960000-0000-7000-8000-000000000001"
+        ],
+        "zone": "UTC",
+        "from": "2026-03-31",
+        "to": "2026-04-29",
+        "filters": [],
+        "interval": "day",
+        "buckets": [
+            "2026-03-31",
+            "2026-04-01",
+            "2026-04-02",
+            "2026-04-03",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-04-08",
+            "2026-04-09",
+            "2026-04-10",
+            "2026-04-11",
+            "2026-04-12",
+            "2026-04-13",
+            "2026-04-14",
+            "2026-04-15",
+            "2026-04-16",
+            "2026-04-17",
+            "2026-04-18",
+            "2026-04-19",
+            "2026-04-20",
+            "2026-04-21",
+            "2026-04-22",
+            "2026-04-23",
+            "2026-04-24",
+            "2026-04-25",
+            "2026-04-26",
+            "2026-04-27",
+            "2026-04-28",
+            "2026-04-29"
+        ],
+        "from_date": "2026-03-31",
+        "summary": {
+            "visitors": 1898,
+            "visits": 1949,
+            "pageviews": 4908,
+            "bounce_rate": 0,
+            "avg_duration": 111,
+            "views_per_visit": 2.52,
+            "events": 939
+        },
+        "previous": {
+            "visitors": 1972,
+            "visits": 2043,
+            "pageviews": 5181,
+            "bounce_rate": 0,
+            "avg_duration": 111,
+            "views_per_visit": 2.54,
+            "events": 948
+        },
+        "series": [
+            {
+                "bucket": "2026-03-31",
+                "visitors": 66,
+                "visits": 69,
+                "pageviews": 176
+            },
+            {
+                "bucket": "2026-04-01",
+                "visitors": 68,
+                "visits": 68,
+                "pageviews": 176
+            },
+            {
+                "bucket": "2026-04-02",
+                "visitors": 66,
+                "visits": 68,
+                "pageviews": 171
+            },
+            {
+                "bucket": "2026-04-03",
+                "visitors": 64,
+                "visits": 68,
+                "pageviews": 169
+            },
+            {
+                "bucket": "2026-04-04",
+                "visitors": 68,
+                "visits": 72,
+                "pageviews": 180
+            },
+            {
+                "bucket": "2026-04-05",
+                "visitors": 46,
+                "visits": 46,
+                "pageviews": 118
+            },
+            {
+                "bucket": "2026-04-06",
+                "visitors": 51,
+                "visits": 51,
+                "pageviews": 127
+            },
+            {
+                "bucket": "2026-04-07",
+                "visitors": 77,
+                "visits": 79,
+                "pageviews": 196
+            },
+            {
+                "bucket": "2026-04-08",
+                "visitors": 62,
+                "visits": 63,
+                "pageviews": 155
+            },
+            {
+                "bucket": "2026-04-09",
+                "visitors": 74,
+                "visits": 76,
+                "pageviews": 190
+            },
+            {
+                "bucket": "2026-04-10",
+                "visitors": 54,
+                "visits": 55,
+                "pageviews": 136
+            },
+            {
+                "bucket": "2026-04-11",
+                "visitors": 67,
+                "visits": 67,
+                "pageviews": 169
+            },
+            {
+                "bucket": "2026-04-12",
+                "visitors": 48,
+                "visits": 48,
+                "pageviews": 119
+            },
+            {
+                "bucket": "2026-04-13",
+                "visitors": 68,
+                "visits": 71,
+                "pageviews": 182
+            },
+            {
+                "bucket": "2026-04-14",
+                "visitors": 57,
+                "visits": 60,
+                "pageviews": 153
+            },
+            {
+                "bucket": "2026-04-15",
+                "visitors": 73,
+                "visits": 77,
+                "pageviews": 193
+            },
+            {
+                "bucket": "2026-04-16",
+                "visitors": 58,
+                "visits": 60,
+                "pageviews": 153
+            },
+            {
+                "bucket": "2026-04-17",
+                "visitors": 60,
+                "visits": 62,
+                "pageviews": 158
+            },
+            {
+                "bucket": "2026-04-18",
+                "visitors": 56,
+                "visits": 60,
+                "pageviews": 153
+            },
+            {
+                "bucket": "2026-04-19",
+                "visitors": 66,
+                "visits": 66,
+                "pageviews": 172
+            },
+            {
+                "bucket": "2026-04-20",
+                "visitors": 57,
+                "visits": 57,
+                "pageviews": 145
+            },
+            {
+                "bucket": "2026-04-21",
+                "visitors": 60,
+                "visits": 62,
+                "pageviews": 158
+            },
+            {
+                "bucket": "2026-04-22",
+                "visitors": 72,
+                "visits": 72,
+                "pageviews": 182
+            },
+            {
+                "bucket": "2026-04-23",
+                "visitors": 69,
+                "visits": 69,
+                "pageviews": 161
+            },
+            {
+                "bucket": "2026-04-24",
+                "visitors": 74,
+                "visits": 77,
+                "pageviews": 196
+            },
+            {
+                "bucket": "2026-04-25",
+                "visitors": 58,
+                "visits": 58,
+                "pageviews": 144
+            },
+            {
+                "bucket": "2026-04-26",
+                "visitors": 76,
+                "visits": 79,
+                "pageviews": 197
+            },
+            {
+                "bucket": "2026-04-27",
+                "visitors": 63,
+                "visits": 65,
+                "pageviews": 169
+            },
+            {
+                "bucket": "2026-04-28",
+                "visitors": 60,
+                "visits": 63,
+                "pageviews": 158
+            },
+            {
+                "bucket": "2026-04-29",
+                "visitors": 61,
+                "visits": 62,
+                "pageviews": 152
+            }
+        ],
+        "channels": [
+            {
+                "name": "Social",
+                "visits": 405
+            },
+            {
+                "name": "Referral",
+                "visits": 402
+            },
+            {
+                "name": "AI assistants",
+                "visits": 388
+            },
+            {
+                "name": "Search",
+                "visits": 387
+            },
+            {
+                "name": "Direct",
+                "visits": 368
+            }
+        ],
+        "breakdowns": {
+            "page": [
+                {
+                    "value": "/x",
+                    "visitors": 734,
+                    "visits": 738,
+                    "pageviews": 841,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 729,
+                    "visits": 737,
+                    "pageviews": 833,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 714,
+                    "visits": 720,
+                    "pageviews": 818,
+                    "events": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 713,
+                    "visits": 722,
+                    "pageviews": 815,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 703,
+                    "visits": 706,
+                    "pageviews": 811,
+                    "events": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 700,
+                    "visits": 703,
+                    "pageviews": 790,
+                    "events": 0
+                }
+            ],
+            "channel": [
+                {
+                    "value": "Referral",
+                    "visitors": 401,
+                    "visits": 402,
+                    "pageviews": 1005,
+                    "events": 201
+                },
+                {
+                    "value": "Social",
+                    "visitors": 400,
+                    "visits": 405,
+                    "pageviews": 1017,
+                    "events": 198
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 387,
+                    "visits": 388,
+                    "pageviews": 988,
+                    "events": 176
+                },
+                {
+                    "value": "Search",
+                    "visitors": 386,
+                    "visits": 387,
+                    "pageviews": 959,
+                    "events": 202
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 366,
+                    "visits": 367,
+                    "pageviews": 939,
+                    "events": 162
+                }
+            ],
+            "referrer": [
+                {
+                    "value": "example.org",
+                    "visitors": 401,
+                    "visits": 402,
+                    "pageviews": 1005,
+                    "events": 201
+                },
+                {
+                    "value": "t.co",
+                    "visitors": 400,
+                    "visits": 405,
+                    "pageviews": 1017,
+                    "events": 198
+                },
+                {
+                    "value": "chatgpt.com",
+                    "visitors": 387,
+                    "visits": 388,
+                    "pageviews": 988,
+                    "events": 176
+                },
+                {
+                    "value": "google.com",
+                    "visitors": 386,
+                    "visits": 387,
+                    "pageviews": 959,
+                    "events": 202
+                },
+                {
+                    "value": "",
+                    "visitors": 366,
+                    "visits": 367,
+                    "pageviews": 939,
+                    "events": 162
+                }
+            ],
+            "country": [
+                {
+                    "value": "DE",
+                    "visitors": 516,
+                    "visits": 517,
+                    "pageviews": 1298,
+                    "events": 253
+                },
+                {
+                    "value": "",
+                    "visitors": 502,
+                    "visits": 503,
+                    "pageviews": 1278,
+                    "events": 231
+                },
+                {
+                    "value": "US",
+                    "visitors": 466,
+                    "visits": 468,
+                    "pageviews": 1171,
+                    "events": 233
+                },
+                {
+                    "value": "CA",
+                    "visitors": 458,
+                    "visits": 461,
+                    "pageviews": 1161,
+                    "events": 222
+                }
+            ],
+            "city": [
+                {
+                    "value": "Calgary",
+                    "visitors": 662,
+                    "visits": 664,
+                    "pageviews": 1659,
+                    "events": 333
+                },
+                {
+                    "value": "",
+                    "visitors": 641,
+                    "visits": 648,
+                    "pageviews": 1645,
+                    "events": 299
+                },
+                {
+                    "value": "Berlin",
+                    "visitors": 629,
+                    "visits": 637,
+                    "pageviews": 1604,
+                    "events": 307
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 640,
+                    "visits": 657,
+                    "pageviews": 0,
+                    "events": 657
+                },
+                {
+                    "value": "Download",
+                    "visitors": 277,
+                    "visits": 282,
+                    "pageviews": 0,
+                    "events": 282
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c1",
+                    "visitors": 53,
+                    "visits": 53,
+                    "pageviews": 145,
+                    "events": 14
+                },
+                {
+                    "value": "c0",
+                    "visitors": 53,
+                    "visits": 53,
+                    "pageviews": 106,
+                    "events": 53
+                },
+                {
+                    "value": "c2",
+                    "visitors": 47,
+                    "visits": 47,
+                    "pageviews": 131,
+                    "events": 10
+                }
+            ],
+            "browser": [
+                {
+                    "value": "Chrome",
+                    "visitors": 640,
+                    "visits": 657,
+                    "pageviews": 1314,
+                    "events": 657
+                },
+                {
+                    "value": "Safari",
+                    "visitors": 630,
+                    "visits": 650,
+                    "pageviews": 1810,
+                    "events": 140
+                },
+                {
+                    "value": "Firefox",
+                    "visitors": 628,
+                    "visits": 642,
+                    "pageviews": 1784,
+                    "events": 142
+                }
+            ],
+            "entry_page": [
+                {
+                    "value": "/",
+                    "visitors": 341,
+                    "visits": 342,
+                    "pageviews": 857,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 338,
+                    "visits": 340,
+                    "pageviews": 853,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 323,
+                    "visits": 323,
+                    "pageviews": 823,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 320,
+                    "visits": 321,
+                    "pageviews": 796,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 313,
+                    "visits": 314,
+                    "pageviews": 803,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 309,
+                    "visits": 309,
+                    "pageviews": 776,
+                    "bounce_rate": 0
+                }
+            ],
+            "exit_page": [
+                {
+                    "value": "/x",
+                    "visitors": 356,
+                    "visits": 356,
+                    "pageviews": 900,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 338,
+                    "visits": 338,
+                    "pageviews": 841,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 320,
+                    "visits": 320,
+                    "pageviews": 815,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 314,
+                    "visits": 316,
+                    "pageviews": 800,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 314,
+                    "visits": 315,
+                    "pageviews": 787,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 302,
+                    "visits": 304,
+                    "pageviews": 765,
+                    "bounce_rate": 0
+                }
+            ]
+        },
+        "batched": {
+            "channel": [
+                {
+                    "value": "Referral",
+                    "visitors": 401,
+                    "visits": 402,
+                    "pageviews": 1005,
+                    "events": 201
+                },
+                {
+                    "value": "Social",
+                    "visitors": 400,
+                    "visits": 405,
+                    "pageviews": 1017,
+                    "events": 198
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 387,
+                    "visits": 388,
+                    "pageviews": 988,
+                    "events": 176
+                },
+                {
+                    "value": "Search",
+                    "visitors": 386,
+                    "visits": 387,
+                    "pageviews": 959,
+                    "events": 202
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 366,
+                    "visits": 367,
+                    "pageviews": 939,
+                    "events": 162
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 640,
+                    "visits": 657,
+                    "pageviews": 0,
+                    "events": 657
+                },
+                {
+                    "value": "Download",
+                    "visitors": 277,
+                    "visits": 282,
+                    "pageviews": 0,
+                    "events": 282
+                }
+            ],
+            "page": [
+                {
+                    "value": "/x",
+                    "visitors": 734,
+                    "visits": 738,
+                    "pageviews": 841,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 729,
+                    "visits": 737,
+                    "pageviews": 833,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 714,
+                    "visits": 720,
+                    "pageviews": 818,
+                    "events": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 713,
+                    "visits": 722,
+                    "pageviews": 815,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 703,
+                    "visits": 706,
+                    "pageviews": 811,
+                    "events": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 700,
+                    "visits": 703,
+                    "pageviews": 790,
+                    "events": 0
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c1",
+                    "visitors": 53,
+                    "visits": 53,
+                    "pageviews": 145,
+                    "events": 14
+                },
+                {
+                    "value": "c0",
+                    "visitors": 53,
+                    "visits": 53,
+                    "pageviews": 106,
+                    "events": 53
+                },
+                {
+                    "value": "c2",
+                    "visitors": 47,
+                    "visits": 47,
+                    "pageviews": 131,
+                    "events": 10
+                }
+            ]
+        },
+        "per_site": {
+            "01960000-0000-7000-8000-000000000001": {
+                "visitors": 1898,
+                "visits": 1949,
+                "pageviews": 4908,
+                "bounce_rate": 0,
+                "avg_duration": 111,
+                "previous_visitors": 1972,
+                "sparkline": [
+                    66,
+                    68,
+                    66,
+                    64,
+                    68,
+                    46,
+                    51,
+                    77,
+                    62,
+                    74,
+                    54,
+                    67,
+                    48,
+                    68,
+                    57,
+                    73,
+                    58,
+                    60,
+                    56,
+                    66,
+                    57,
+                    60,
+                    72,
+                    69,
+                    74,
+                    58,
+                    76,
+                    63,
+                    60,
+                    61
+                ]
+            }
+        },
+        "drops": {
+            "ai_agent": 455,
+            "bot": 445,
+            "rule": 465
+        },
+        "goals": [
+            {
+                "id": "g0",
+                "name": "g0",
+                "type": "pageview",
+                "value": "/blog/*",
+                "visitors": 1223,
+                "events": 1644,
+                "rate": 64.44
+            },
+            {
+                "id": "g1",
+                "name": "g1",
+                "type": "event",
+                "value": "Signup",
+                "visitors": 640,
+                "events": 657,
+                "rate": 33.72
+            },
+            {
+                "id": "g2",
+                "name": "g2",
+                "type": "pageview",
+                "value": "/pricing",
+                "visitors": 714,
+                "events": 818,
+                "rate": 37.62
+            }
+        ],
+        "flow_total": 1949,
+        "flow_sources": [
+            {
+                "name": "Social",
+                "visits": 405
+            },
+            {
+                "name": "Referral",
+                "visits": 402
+            },
+            {
+                "name": "AI assistants",
+                "visits": 388
+            },
+            {
+                "name": "Search",
+                "visits": 387
+            },
+            {
+                "name": "Direct",
+                "visits": 367
+            }
+        ],
+        "keys": [
+            "n",
+            "plan"
+        ],
+        "plan": [
+            {
+                "value": "free",
+                "visitors": 215,
+                "events": 223
+            },
+            {
+                "value": "pro",
+                "visitors": 215,
+                "events": 219
+            },
+            {
+                "value": "",
+                "visitors": 210,
+                "events": 215
+            }
+        ],
+        "changes": []
+    },
+    {
+        "sites": [
+            "01960000-0000-7000-8000-000000000001",
+            "01960000-0000-7000-8000-000000000002"
+        ],
+        "zone": "America/Edmonton",
+        "from": "2026-03-31",
+        "to": "2026-04-29",
+        "filters": [],
+        "interval": "day",
+        "buckets": [
+            "2026-03-31",
+            "2026-04-01",
+            "2026-04-02",
+            "2026-04-03",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-04-08",
+            "2026-04-09",
+            "2026-04-10",
+            "2026-04-11",
+            "2026-04-12",
+            "2026-04-13",
+            "2026-04-14",
+            "2026-04-15",
+            "2026-04-16",
+            "2026-04-17",
+            "2026-04-18",
+            "2026-04-19",
+            "2026-04-20",
+            "2026-04-21",
+            "2026-04-22",
+            "2026-04-23",
+            "2026-04-24",
+            "2026-04-25",
+            "2026-04-26",
+            "2026-04-27",
+            "2026-04-28",
+            "2026-04-29"
+        ],
+        "from_date": "2026-03-31",
+        "summary": {
+            "visitors": 2775,
+            "visits": 2923,
+            "pageviews": 7383,
+            "bounce_rate": 0,
+            "avg_duration": 111,
+            "views_per_visit": 2.53,
+            "events": 1386
+        },
+        "previous": {
+            "visitors": 2907,
+            "visits": 3050,
+            "pageviews": 7745,
+            "bounce_rate": 0,
+            "avg_duration": 111,
+            "views_per_visit": 2.54,
+            "events": 1405
+        },
+        "series": [
+            {
+                "bucket": "2026-03-31",
+                "visitors": 113,
+                "visits": 117,
+                "pageviews": 295
+            },
+            {
+                "bucket": "2026-04-01",
+                "visitors": 86,
+                "visits": 89,
+                "pageviews": 232
+            },
+            {
+                "bucket": "2026-04-02",
+                "visitors": 98,
+                "visits": 102,
+                "pageviews": 257
+            },
+            {
+                "bucket": "2026-04-03",
+                "visitors": 100,
+                "visits": 111,
+                "pageviews": 283
+            },
+            {
+                "bucket": "2026-04-04",
+                "visitors": 97,
+                "visits": 100,
+                "pageviews": 253
+            },
+            {
+                "bucket": "2026-04-05",
+                "visitors": 79,
+                "visits": 81,
+                "pageviews": 206
+            },
+            {
+                "bucket": "2026-04-06",
+                "visitors": 93,
+                "visits": 93,
+                "pageviews": 230
+            },
+            {
+                "bucket": "2026-04-07",
+                "visitors": 111,
+                "visits": 113,
+                "pageviews": 273
+            },
+            {
+                "bucket": "2026-04-08",
+                "visitors": 102,
+                "visits": 106,
+                "pageviews": 265
+            },
+            {
+                "bucket": "2026-04-09",
+                "visitors": 107,
+                "visits": 110,
+                "pageviews": 273
+            },
+            {
+                "bucket": "2026-04-10",
+                "visitors": 87,
+                "visits": 88,
+                "pageviews": 226
+            },
+            {
+                "bucket": "2026-04-11",
+                "visitors": 100,
+                "visits": 101,
+                "pageviews": 259
+            },
+            {
+                "bucket": "2026-04-12",
+                "visitors": 71,
+                "visits": 72,
+                "pageviews": 176
+            },
+            {
+                "bucket": "2026-04-13",
+                "visitors": 96,
+                "visits": 98,
+                "pageviews": 247
+            },
+            {
+                "bucket": "2026-04-14",
+                "visitors": 91,
+                "visits": 95,
+                "pageviews": 246
+            },
+            {
+                "bucket": "2026-04-15",
+                "visitors": 99,
+                "visits": 104,
+                "pageviews": 262
+            },
+            {
+                "bucket": "2026-04-16",
+                "visitors": 92,
+                "visits": 95,
+                "pageviews": 239
+            },
+            {
+                "bucket": "2026-04-17",
+                "visitors": 96,
+                "visits": 100,
+                "pageviews": 257
+            },
+            {
+                "bucket": "2026-04-18",
+                "visitors": 83,
+                "visits": 86,
+                "pageviews": 224
+            },
+            {
+                "bucket": "2026-04-19",
+                "visitors": 97,
+                "visits": 98,
+                "pageviews": 254
+            },
+            {
+                "bucket": "2026-04-20",
+                "visitors": 83,
+                "visits": 84,
+                "pageviews": 210
+            },
+            {
+                "bucket": "2026-04-21",
+                "visitors": 92,
+                "visits": 96,
+                "pageviews": 247
+            },
+            {
+                "bucket": "2026-04-22",
+                "visitors": 98,
+                "visits": 101,
+                "pageviews": 252
+            },
+            {
+                "bucket": "2026-04-23",
+                "visitors": 100,
+                "visits": 101,
+                "pageviews": 245
+            },
+            {
+                "bucket": "2026-04-24",
+                "visitors": 116,
+                "visits": 122,
+                "pageviews": 311
+            },
+            {
+                "bucket": "2026-04-25",
+                "visitors": 89,
+                "visits": 93,
+                "pageviews": 239
+            },
+            {
+                "bucket": "2026-04-26",
+                "visitors": 108,
+                "visits": 113,
+                "pageviews": 277
+            },
+            {
+                "bucket": "2026-04-27",
+                "visitors": 88,
+                "visits": 91,
+                "pageviews": 233
+            },
+            {
+                "bucket": "2026-04-28",
+                "visitors": 86,
+                "visits": 91,
+                "pageviews": 227
+            },
+            {
+                "bucket": "2026-04-29",
+                "visitors": 72,
+                "visits": 75,
+                "pageviews": 185
+            }
+        ],
+        "channels": [
+            {
+                "name": "Social",
+                "visits": 618
+            },
+            {
+                "name": "AI assistants",
+                "visits": 593
+            },
+            {
+                "name": "Referral",
+                "visits": 592
+            },
+            {
+                "name": "Search",
+                "visits": 581
+            },
+            {
+                "name": "Direct",
+                "visits": 542
+            }
+        ],
+        "breakdowns": {
+            "page": [
+                {
+                    "value": "/",
+                    "visitors": 1070,
+                    "visits": 1095,
+                    "pageviews": 1243,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 1069,
+                    "visits": 1094,
+                    "pageviews": 1242,
+                    "events": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 1061,
+                    "visits": 1078,
+                    "pageviews": 1235,
+                    "events": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 1073,
+                    "visits": 1087,
+                    "pageviews": 1230,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 1046,
+                    "visits": 1060,
+                    "pageviews": 1217,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 1055,
+                    "visits": 1072,
+                    "pageviews": 1216,
+                    "events": 0
+                }
+            ],
+            "channel": [
+                {
+                    "value": "Social",
+                    "visitors": 609,
+                    "visits": 618,
+                    "pageviews": 1573,
+                    "events": 281
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 591,
+                    "visits": 593,
+                    "pageviews": 1499,
+                    "events": 280
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 580,
+                    "visits": 591,
+                    "pageviews": 1482,
+                    "events": 291
+                },
+                {
+                    "value": "Search",
+                    "visitors": 576,
+                    "visits": 580,
+                    "pageviews": 1443,
+                    "events": 297
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 535,
+                    "visits": 541,
+                    "pageviews": 1386,
+                    "events": 237
+                }
+            ],
+            "referrer": [
+                {
+                    "value": "t.co",
+                    "visitors": 609,
+                    "visits": 618,
+                    "pageviews": 1573,
+                    "events": 281
+                },
+                {
+                    "value": "chatgpt.com",
+                    "visitors": 591,
+                    "visits": 593,
+                    "pageviews": 1499,
+                    "events": 280
+                },
+                {
+                    "value": "example.org",
+                    "visitors": 580,
+                    "visits": 591,
+                    "pageviews": 1482,
+                    "events": 291
+                },
+                {
+                    "value": "google.com",
+                    "visitors": 576,
+                    "visits": 580,
+                    "pageviews": 1443,
+                    "events": 297
+                },
+                {
+                    "value": "",
+                    "visitors": 535,
+                    "visits": 541,
+                    "pageviews": 1386,
+                    "events": 237
+                }
+            ],
+            "country": [
+                {
+                    "value": "DE",
+                    "visitors": 751,
+                    "visits": 760,
+                    "pageviews": 1920,
+                    "events": 360
+                },
+                {
+                    "value": "",
+                    "visitors": 720,
+                    "visits": 728,
+                    "pageviews": 1850,
+                    "events": 334
+                },
+                {
+                    "value": "US",
+                    "visitors": 718,
+                    "visits": 723,
+                    "pageviews": 1818,
+                    "events": 351
+                },
+                {
+                    "value": "CA",
+                    "visitors": 703,
+                    "visits": 712,
+                    "pageviews": 1795,
+                    "events": 341
+                }
+            ],
+            "city": [
+                {
+                    "value": "Calgary",
+                    "visitors": 963,
+                    "visits": 972,
+                    "pageviews": 2433,
+                    "events": 483
+                },
+                {
+                    "value": "Berlin",
+                    "visitors": 959,
+                    "visits": 980,
+                    "pageviews": 2479,
+                    "events": 461
+                },
+                {
+                    "value": "",
+                    "visitors": 951,
+                    "visits": 971,
+                    "pageviews": 2471,
+                    "events": 442
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 938,
+                    "visits": 986,
+                    "pageviews": 0,
+                    "events": 986
+                },
+                {
+                    "value": "Download",
+                    "visitors": 382,
+                    "visits": 400,
+                    "pageviews": 0,
+                    "events": 400
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c1",
+                    "visitors": 78,
+                    "visits": 78,
+                    "pageviews": 220,
+                    "events": 14
+                },
+                {
+                    "value": "c2",
+                    "visitors": 77,
+                    "visits": 77,
+                    "pageviews": 216,
+                    "events": 15
+                },
+                {
+                    "value": "c0",
+                    "visitors": 76,
+                    "visits": 76,
+                    "pageviews": 152,
+                    "events": 76
+                }
+            ],
+            "browser": [
+                {
+                    "value": "Chrome",
+                    "visitors": 938,
+                    "visits": 986,
+                    "pageviews": 1972,
+                    "events": 986
+                },
+                {
+                    "value": "Safari",
+                    "visitors": 926,
+                    "visits": 983,
+                    "pageviews": 2746,
+                    "events": 203
+                },
+                {
+                    "value": "Firefox",
+                    "visitors": 911,
+                    "visits": 954,
+                    "pageviews": 2665,
+                    "events": 197
+                }
+            ],
+            "entry_page": [
+                {
+                    "value": "/",
+                    "visitors": 525,
+                    "visits": 528,
+                    "pageviews": 1334,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 484,
+                    "visits": 487,
+                    "pageviews": 1239,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 484,
+                    "visits": 487,
+                    "pageviews": 1220,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 483,
+                    "visits": 485,
+                    "pageviews": 1202,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 479,
+                    "visits": 481,
+                    "pageviews": 1214,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 452,
+                    "visits": 455,
+                    "pageviews": 1174,
+                    "bounce_rate": 0
+                }
+            ],
+            "exit_page": [
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 509,
+                    "visits": 513,
+                    "pageviews": 1286,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 504,
+                    "visits": 506,
+                    "pageviews": 1281,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 493,
+                    "visits": 496,
+                    "pageviews": 1261,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 478,
+                    "visits": 482,
+                    "pageviews": 1228,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 458,
+                    "visits": 464,
+                    "pageviews": 1169,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 459,
+                    "visits": 462,
+                    "pageviews": 1158,
+                    "bounce_rate": 0
+                }
+            ]
+        },
+        "batched": {
+            "channel": [
+                {
+                    "value": "Social",
+                    "visitors": 609,
+                    "visits": 618,
+                    "pageviews": 1573,
+                    "events": 281
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 591,
+                    "visits": 593,
+                    "pageviews": 1499,
+                    "events": 280
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 580,
+                    "visits": 591,
+                    "pageviews": 1482,
+                    "events": 291
+                },
+                {
+                    "value": "Search",
+                    "visitors": 576,
+                    "visits": 580,
+                    "pageviews": 1443,
+                    "events": 297
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 535,
+                    "visits": 541,
+                    "pageviews": 1386,
+                    "events": 237
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 938,
+                    "visits": 986,
+                    "pageviews": 0,
+                    "events": 986
+                },
+                {
+                    "value": "Download",
+                    "visitors": 382,
+                    "visits": 400,
+                    "pageviews": 0,
+                    "events": 400
+                }
+            ],
+            "page": [
+                {
+                    "value": "/",
+                    "visitors": 1070,
+                    "visits": 1095,
+                    "pageviews": 1243,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 1069,
+                    "visits": 1094,
+                    "pageviews": 1242,
+                    "events": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 1061,
+                    "visits": 1078,
+                    "pageviews": 1235,
+                    "events": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 1073,
+                    "visits": 1087,
+                    "pageviews": 1230,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 1046,
+                    "visits": 1060,
+                    "pageviews": 1217,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 1055,
+                    "visits": 1072,
+                    "pageviews": 1216,
+                    "events": 0
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c1",
+                    "visitors": 78,
+                    "visits": 78,
+                    "pageviews": 220,
+                    "events": 14
+                },
+                {
+                    "value": "c2",
+                    "visitors": 77,
+                    "visits": 77,
+                    "pageviews": 216,
+                    "events": 15
+                },
+                {
+                    "value": "c0",
+                    "visitors": 76,
+                    "visits": 76,
+                    "pageviews": 152,
+                    "events": 76
+                }
+            ]
+        },
+        "per_site": {
+            "01960000-0000-7000-8000-000000000001": {
+                "visitors": 1890,
+                "visits": 1941,
+                "pageviews": 4890,
+                "bounce_rate": 0,
+                "avg_duration": 111,
+                "previous_visitors": 1963,
+                "sparkline": [
+                    79,
+                    61,
+                    69,
+                    74,
+                    56,
+                    45,
+                    61,
+                    74,
+                    65,
+                    73,
+                    56,
+                    63,
+                    50,
+                    63,
+                    65,
+                    70,
+                    58,
+                    62,
+                    55,
+                    75,
+                    53,
+                    64,
+                    65,
+                    70,
+                    79,
+                    59,
+                    75,
+                    62,
+                    59,
+                    49
+                ]
+            },
+            "01960000-0000-7000-8000-000000000002": {
+                "visitors": 957,
+                "visits": 982,
+                "pageviews": 2493,
+                "bounce_rate": 0,
+                "avg_duration": 111,
+                "previous_visitors": 1002,
+                "sparkline": [
+                    35,
+                    28,
+                    31,
+                    31,
+                    43,
+                    35,
+                    32,
+                    39,
+                    39,
+                    35,
+                    31,
+                    38,
+                    22,
+                    33,
+                    28,
+                    31,
+                    35,
+                    37,
+                    28,
+                    23,
+                    30,
+                    30,
+                    34,
+                    30,
+                    40,
+                    34,
+                    33,
+                    28,
+                    30,
+                    25
+                ]
+            }
+        },
+        "drops": {
+            "ai_agent": 455,
+            "bot": 445,
+            "rule": 465
+        },
+        "goals": [
+            {
+                "id": "g0",
+                "name": "g0",
+                "type": "pageview",
+                "value": "/blog/*",
+                "visitors": 1217,
+                "events": 1635,
+                "rate": 43.86
+            },
+            {
+                "id": "g1",
+                "name": "g1",
+                "type": "event",
+                "value": "Signup",
+                "visitors": 636,
+                "events": 653,
+                "rate": 22.92
+            },
+            {
+                "id": "g2",
+                "name": "g2",
+                "type": "pageview",
+                "value": "/pricing",
+                "visitors": 710,
+                "events": 814,
+                "rate": 25.59
+            }
+        ],
+        "flow_total": 2923,
+        "flow_sources": [
+            {
+                "name": "Social",
+                "visits": 618
+            },
+            {
+                "name": "AI assistants",
+                "visits": 593
+            },
+            {
+                "name": "Referral",
+                "visits": 591
+            },
+            {
+                "name": "Search",
+                "visits": 580
+            },
+            {
+                "name": "Direct",
+                "visits": 541
+            }
+        ],
+        "keys": [
+            "n",
+            "plan"
+        ],
+        "plan": [
+            {
+                "value": "free",
+                "visitors": 318,
+                "events": 335
+            },
+            {
+                "value": "pro",
+                "visitors": 312,
+                "events": 326
+            },
+            {
+                "value": "",
+                "visitors": 308,
+                "events": 325
+            }
+        ],
+        "changes": []
+    },
+    {
+        "sites": [
+            "01960000-0000-7000-8000-000000000001"
+        ],
+        "zone": "America/Edmonton",
+        "from": "2026-03-08",
+        "to": "2026-03-08",
+        "filters": [],
+        "interval": "hour",
+        "buckets": [
+            "2026-03-08 00:00",
+            "2026-03-08 01:00",
+            "2026-03-08 03:00",
+            "2026-03-08 04:00",
+            "2026-03-08 05:00",
+            "2026-03-08 06:00",
+            "2026-03-08 07:00",
+            "2026-03-08 08:00",
+            "2026-03-08 09:00",
+            "2026-03-08 10:00",
+            "2026-03-08 11:00",
+            "2026-03-08 12:00",
+            "2026-03-08 13:00",
+            "2026-03-08 14:00",
+            "2026-03-08 15:00",
+            "2026-03-08 16:00",
+            "2026-03-08 17:00",
+            "2026-03-08 18:00",
+            "2026-03-08 19:00",
+            "2026-03-08 20:00",
+            "2026-03-08 21:00",
+            "2026-03-08 22:00",
+            "2026-03-08 23:00"
+        ],
+        "from_date": "2026-03-08",
+        "summary": {
+            "visitors": 55,
+            "visits": 57,
+            "pageviews": 144,
+            "bounce_rate": 0,
+            "avg_duration": 110,
+            "views_per_visit": 2.53,
+            "events": 26
+        },
+        "previous": {
+            "visitors": 58,
+            "visits": 61,
+            "pageviews": 153,
+            "bounce_rate": 0,
+            "avg_duration": 111,
+            "views_per_visit": 2.51,
+            "events": 30
+        },
+        "series": [
+            {
+                "bucket": "2026-03-08 00:00",
+                "visitors": 3,
+                "visits": 3,
+                "pageviews": 6
+            },
+            {
+                "bucket": "2026-03-08 01:00",
+                "visitors": 2,
+                "visits": 2,
+                "pageviews": 5
+            },
+            {
+                "bucket": "2026-03-08 03:00",
+                "visitors": 3,
+                "visits": 3,
+                "pageviews": 7
+            },
+            {
+                "bucket": "2026-03-08 04:00",
+                "visitors": 4,
+                "visits": 4,
+                "pageviews": 11
+            },
+            {
+                "bucket": "2026-03-08 05:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-03-08 06:00",
+                "visitors": 6,
+                "visits": 6,
+                "pageviews": 16
+            },
+            {
+                "bucket": "2026-03-08 07:00",
+                "visitors": 3,
+                "visits": 3,
+                "pageviews": 8
+            },
+            {
+                "bucket": "2026-03-08 08:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 2
+            },
+            {
+                "bucket": "2026-03-08 09:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 2
+            },
+            {
+                "bucket": "2026-03-08 10:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-03-08 11:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-03-08 12:00",
+                "visitors": 2,
+                "visits": 2,
+                "pageviews": 6
+            },
+            {
+                "bucket": "2026-03-08 13:00",
+                "visitors": 2,
+                "visits": 2,
+                "pageviews": 6
+            },
+            {
+                "bucket": "2026-03-08 14:00",
+                "visitors": 2,
+                "visits": 2,
+                "pageviews": 5
+            },
+            {
+                "bucket": "2026-03-08 15:00",
+                "visitors": 4,
+                "visits": 4,
+                "pageviews": 8
+            },
+            {
+                "bucket": "2026-03-08 16:00",
+                "visitors": 4,
+                "visits": 4,
+                "pageviews": 10
+            },
+            {
+                "bucket": "2026-03-08 17:00",
+                "visitors": 4,
+                "visits": 4,
+                "pageviews": 9
+            },
+            {
+                "bucket": "2026-03-08 18:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-03-08 19:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-03-08 20:00",
+                "visitors": 6,
+                "visits": 6,
+                "pageviews": 15
+            },
+            {
+                "bucket": "2026-03-08 21:00",
+                "visitors": 2,
+                "visits": 2,
+                "pageviews": 6
+            },
+            {
+                "bucket": "2026-03-08 22:00",
+                "visitors": 3,
+                "visits": 3,
+                "pageviews": 8
+            },
+            {
+                "bucket": "2026-03-08 23:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 2
+            }
+        ],
+        "channels": [
+            {
+                "name": "Social",
+                "visits": 18
+            },
+            {
+                "name": "Referral",
+                "visits": 12
+            },
+            {
+                "name": "Direct",
+                "visits": 11
+            },
+            {
+                "name": "Search",
+                "visits": 10
+            },
+            {
+                "name": "AI assistants",
+                "visits": 6
+            }
+        ],
+        "breakdowns": {
+            "page": [
+                {
+                    "value": "/blog/100%",
+                    "visitors": 25,
+                    "visits": 25,
+                    "pageviews": 28,
+                    "events": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 24,
+                    "visits": 24,
+                    "pageviews": 27,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 22,
+                    "visits": 22,
+                    "pageviews": 25,
+                    "events": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 21,
+                    "visits": 21,
+                    "pageviews": 22,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 19,
+                    "visits": 19,
+                    "pageviews": 22,
+                    "events": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 18,
+                    "visits": 19,
+                    "pageviews": 20,
+                    "events": 0
+                }
+            ],
+            "channel": [
+                {
+                    "value": "Social",
+                    "visitors": 18,
+                    "visits": 18,
+                    "pageviews": 42,
+                    "events": 11
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 12,
+                    "visits": 12,
+                    "pageviews": 32,
+                    "events": 4
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 11,
+                    "visits": 11,
+                    "pageviews": 30,
+                    "events": 3
+                },
+                {
+                    "value": "Search",
+                    "visitors": 10,
+                    "visits": 10,
+                    "pageviews": 25,
+                    "events": 5
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 6,
+                    "visits": 6,
+                    "pageviews": 15,
+                    "events": 3
+                }
+            ],
+            "referrer": [
+                {
+                    "value": "t.co",
+                    "visitors": 18,
+                    "visits": 18,
+                    "pageviews": 42,
+                    "events": 11
+                },
+                {
+                    "value": "example.org",
+                    "visitors": 12,
+                    "visits": 12,
+                    "pageviews": 32,
+                    "events": 4
+                },
+                {
+                    "value": "",
+                    "visitors": 11,
+                    "visits": 11,
+                    "pageviews": 30,
+                    "events": 3
+                },
+                {
+                    "value": "google.com",
+                    "visitors": 10,
+                    "visits": 10,
+                    "pageviews": 25,
+                    "events": 5
+                },
+                {
+                    "value": "chatgpt.com",
+                    "visitors": 6,
+                    "visits": 6,
+                    "pageviews": 15,
+                    "events": 3
+                }
+            ],
+            "country": [
+                {
+                    "value": "DE",
+                    "visitors": 17,
+                    "visits": 17,
+                    "pageviews": 46,
+                    "events": 5
+                },
+                {
+                    "value": "US",
+                    "visitors": 15,
+                    "visits": 15,
+                    "pageviews": 35,
+                    "events": 10
+                },
+                {
+                    "value": "",
+                    "visitors": 14,
+                    "visits": 14,
+                    "pageviews": 37,
+                    "events": 5
+                },
+                {
+                    "value": "CA",
+                    "visitors": 11,
+                    "visits": 11,
+                    "pageviews": 26,
+                    "events": 6
+                }
+            ],
+            "city": [
+                {
+                    "value": "",
+                    "visitors": 22,
+                    "visits": 22,
+                    "pageviews": 54,
+                    "events": 11
+                },
+                {
+                    "value": "Calgary",
+                    "visitors": 18,
+                    "visits": 18,
+                    "pageviews": 47,
+                    "events": 7
+                },
+                {
+                    "value": "Berlin",
+                    "visitors": 17,
+                    "visits": 17,
+                    "pageviews": 43,
+                    "events": 8
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 17,
+                    "visits": 18,
+                    "pageviews": 0,
+                    "events": 18
+                },
+                {
+                    "value": "Download",
+                    "visitors": 7,
+                    "visits": 8,
+                    "pageviews": 0,
+                    "events": 8
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c1",
+                    "visitors": 1,
+                    "visits": 1,
+                    "pageviews": 3,
+                    "events": 0
+                },
+                {
+                    "value": "c0",
+                    "visitors": 1,
+                    "visits": 1,
+                    "pageviews": 2,
+                    "events": 1
+                },
+                {
+                    "value": "c2",
+                    "visitors": 1,
+                    "visits": 1,
+                    "pageviews": 2,
+                    "events": 1
+                }
+            ],
+            "browser": [
+                {
+                    "value": "Firefox",
+                    "visitors": 21,
+                    "visits": 21,
+                    "pageviews": 58,
+                    "events": 4
+                },
+                {
+                    "value": "Safari",
+                    "visitors": 17,
+                    "visits": 18,
+                    "pageviews": 50,
+                    "events": 4
+                },
+                {
+                    "value": "Chrome",
+                    "visitors": 17,
+                    "visits": 18,
+                    "pageviews": 36,
+                    "events": 18
+                }
+            ],
+            "entry_page": [
+                {
+                    "value": "/blog/100%",
+                    "visitors": 12,
+                    "visits": 12,
+                    "pageviews": 32,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 11,
+                    "visits": 11,
+                    "pageviews": 26,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 10,
+                    "visits": 10,
+                    "pageviews": 26,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 10,
+                    "visits": 10,
+                    "pageviews": 26,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 8,
+                    "visits": 8,
+                    "pageviews": 19,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 6,
+                    "visits": 6,
+                    "pageviews": 15,
+                    "bounce_rate": 0
+                }
+            ],
+            "exit_page": [
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 14,
+                    "visits": 14,
+                    "pageviews": 36,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 12,
+                    "visits": 12,
+                    "pageviews": 31,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 11,
+                    "visits": 11,
+                    "pageviews": 27,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 9,
+                    "visits": 9,
+                    "pageviews": 24,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 6,
+                    "visits": 6,
+                    "pageviews": 15,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 5,
+                    "visits": 5,
+                    "pageviews": 11,
+                    "bounce_rate": 0
+                }
+            ]
+        },
+        "batched": {
+            "channel": [
+                {
+                    "value": "Social",
+                    "visitors": 18,
+                    "visits": 18,
+                    "pageviews": 42,
+                    "events": 11
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 12,
+                    "visits": 12,
+                    "pageviews": 32,
+                    "events": 4
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 11,
+                    "visits": 11,
+                    "pageviews": 30,
+                    "events": 3
+                },
+                {
+                    "value": "Search",
+                    "visitors": 10,
+                    "visits": 10,
+                    "pageviews": 25,
+                    "events": 5
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 6,
+                    "visits": 6,
+                    "pageviews": 15,
+                    "events": 3
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 17,
+                    "visits": 18,
+                    "pageviews": 0,
+                    "events": 18
+                },
+                {
+                    "value": "Download",
+                    "visitors": 7,
+                    "visits": 8,
+                    "pageviews": 0,
+                    "events": 8
+                }
+            ],
+            "page": [
+                {
+                    "value": "/blog/100%",
+                    "visitors": 25,
+                    "visits": 25,
+                    "pageviews": 28,
+                    "events": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 24,
+                    "visits": 24,
+                    "pageviews": 27,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 22,
+                    "visits": 22,
+                    "pageviews": 25,
+                    "events": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 21,
+                    "visits": 21,
+                    "pageviews": 22,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 19,
+                    "visits": 19,
+                    "pageviews": 22,
+                    "events": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 18,
+                    "visits": 19,
+                    "pageviews": 20,
+                    "events": 0
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c1",
+                    "visitors": 1,
+                    "visits": 1,
+                    "pageviews": 3,
+                    "events": 0
+                },
+                {
+                    "value": "c0",
+                    "visitors": 1,
+                    "visits": 1,
+                    "pageviews": 2,
+                    "events": 1
+                },
+                {
+                    "value": "c2",
+                    "visitors": 1,
+                    "visits": 1,
+                    "pageviews": 2,
+                    "events": 1
+                }
+            ]
+        },
+        "per_site": {
+            "01960000-0000-7000-8000-000000000001": {
+                "visitors": 55,
+                "visits": 57,
+                "pageviews": 144,
+                "bounce_rate": 0,
+                "avg_duration": 110,
+                "previous_visitors": 58,
+                "sparkline": [
+                    3,
+                    2,
+                    3,
+                    4,
+                    0,
+                    6,
+                    3,
+                    1,
+                    1,
+                    1,
+                    1,
+                    2,
+                    2,
+                    2,
+                    4,
+                    4,
+                    4,
+                    1,
+                    1,
+                    6,
+                    2,
+                    3,
+                    1
+                ]
+            }
+        },
+        "drops": {
+            "ai_agent": 8,
+            "rule": 9
+        },
+        "goals": [
+            {
+                "id": "g0",
+                "name": "g0",
+                "type": "pageview",
+                "value": "/blog/*",
+                "visitors": 38,
+                "events": 53,
+                "rate": 69.09
+            },
+            {
+                "id": "g1",
+                "name": "g1",
+                "type": "event",
+                "value": "Signup",
+                "visitors": 17,
+                "events": 18,
+                "rate": 30.91
+            },
+            {
+                "id": "g2",
+                "name": "g2",
+                "type": "pageview",
+                "value": "/pricing",
+                "visitors": 19,
+                "events": 22,
+                "rate": 34.55
+            }
+        ],
+        "flow_total": 57,
+        "flow_sources": [
+            {
+                "name": "Social",
+                "visits": 18
+            },
+            {
+                "name": "Referral",
+                "visits": 12
+            },
+            {
+                "name": "Direct",
+                "visits": 11
+            },
+            {
+                "name": "Search",
+                "visits": 10
+            },
+            {
+                "name": "AI assistants",
+                "visits": 6
+            }
+        ],
+        "keys": [
+            "n",
+            "plan"
+        ],
+        "plan": [
+            {
+                "value": "free",
+                "visitors": 8,
+                "events": 9
+            },
+            {
+                "value": "pro",
+                "visitors": 7,
+                "events": 7
+            },
+            {
+                "value": "",
+                "visitors": 2,
+                "events": 2
+            }
+        ],
+        "changes": []
+    },
+    {
+        "sites": [
+            "01960000-0000-7000-8000-000000000001"
+        ],
+        "zone": "Asia/Kolkata",
+        "from": "2026-04-10",
+        "to": "2026-04-11",
+        "filters": {
+            "country": "CA"
+        },
+        "interval": "hour",
+        "buckets": [
+            "2026-04-10 00:00",
+            "2026-04-10 01:00",
+            "2026-04-10 02:00",
+            "2026-04-10 03:00",
+            "2026-04-10 04:00",
+            "2026-04-10 05:00",
+            "2026-04-10 06:00",
+            "2026-04-10 07:00",
+            "2026-04-10 08:00",
+            "2026-04-10 09:00",
+            "2026-04-10 10:00",
+            "2026-04-10 11:00",
+            "2026-04-10 12:00",
+            "2026-04-10 13:00",
+            "2026-04-10 14:00",
+            "2026-04-10 15:00",
+            "2026-04-10 16:00",
+            "2026-04-10 17:00",
+            "2026-04-10 18:00",
+            "2026-04-10 19:00",
+            "2026-04-10 20:00",
+            "2026-04-10 21:00",
+            "2026-04-10 22:00",
+            "2026-04-10 23:00",
+            "2026-04-11 00:00",
+            "2026-04-11 01:00",
+            "2026-04-11 02:00",
+            "2026-04-11 03:00",
+            "2026-04-11 04:00",
+            "2026-04-11 05:00",
+            "2026-04-11 06:00",
+            "2026-04-11 07:00",
+            "2026-04-11 08:00",
+            "2026-04-11 09:00",
+            "2026-04-11 10:00",
+            "2026-04-11 11:00",
+            "2026-04-11 12:00",
+            "2026-04-11 13:00",
+            "2026-04-11 14:00",
+            "2026-04-11 15:00",
+            "2026-04-11 16:00",
+            "2026-04-11 17:00",
+            "2026-04-11 18:00",
+            "2026-04-11 19:00",
+            "2026-04-11 20:00",
+            "2026-04-11 21:00",
+            "2026-04-11 22:00",
+            "2026-04-11 23:00"
+        ],
+        "from_date": "2026-04-10",
+        "summary": {
+            "visitors": 25,
+            "visits": 25,
+            "pageviews": 62,
+            "bounce_rate": 0,
+            "avg_duration": 111,
+            "views_per_visit": 2.48,
+            "events": 13
+        },
+        "previous": {
+            "visitors": 35,
+            "visits": 35,
+            "pageviews": 89,
+            "bounce_rate": 0,
+            "avg_duration": 111,
+            "views_per_visit": 2.54,
+            "events": 16
+        },
+        "series": [
+            {
+                "bucket": "2026-04-10 00:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 2
+            },
+            {
+                "bucket": "2026-04-10 01:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 02:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 2
+            },
+            {
+                "bucket": "2026-04-10 03:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 04:00",
+                "visitors": 2,
+                "visits": 2,
+                "pageviews": 4
+            },
+            {
+                "bucket": "2026-04-10 05:00",
+                "visitors": 2,
+                "visits": 2,
+                "pageviews": 5
+            },
+            {
+                "bucket": "2026-04-10 06:00",
+                "visitors": 2,
+                "visits": 2,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-04-10 07:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 08:00",
+                "visitors": 2,
+                "visits": 2,
+                "pageviews": 5
+            },
+            {
+                "bucket": "2026-04-10 09:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 2
+            },
+            {
+                "bucket": "2026-04-10 10:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 2
+            },
+            {
+                "bucket": "2026-04-10 11:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 12:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 13:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-04-10 14:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 15:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 16:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 17:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 18:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 19:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 20:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 21:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 2
+            },
+            {
+                "bucket": "2026-04-10 22:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-10 23:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 00:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 2
+            },
+            {
+                "bucket": "2026-04-11 01:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 02:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 03:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 04:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 2
+            },
+            {
+                "bucket": "2026-04-11 05:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 06:00",
+                "visitors": 2,
+                "visits": 2,
+                "pageviews": 5
+            },
+            {
+                "bucket": "2026-04-11 07:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 08:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 09:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 10:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-04-11 11:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 12:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 13:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-04-11 14:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-04-11 15:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 2
+            },
+            {
+                "bucket": "2026-04-11 16:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-04-11 17:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 18:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-04-11 19:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-04-11 20:00",
+                "visitors": 1,
+                "visits": 1,
+                "pageviews": 3
+            },
+            {
+                "bucket": "2026-04-11 21:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 22:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-04-11 23:00",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            }
+        ],
+        "channels": [
+            {
+                "name": "AI assistants",
+                "visits": 9
+            },
+            {
+                "name": "Direct",
+                "visits": 7
+            },
+            {
+                "name": "Referral",
+                "visits": 5
+            },
+            {
+                "name": "Social",
+                "visits": 4
+            },
+            {
+                "name": "Search",
+                "visits": 2
+            }
+        ],
+        "breakdowns": {
+            "page": [
+                {
+                    "value": "/docs/é",
+                    "visitors": 11,
+                    "visits": 11,
+                    "pageviews": 14,
+                    "events": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 11,
+                    "visits": 11,
+                    "pageviews": 13,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 10,
+                    "visits": 10,
+                    "pageviews": 11,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 9,
+                    "visits": 9,
+                    "pageviews": 9,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 7,
+                    "visits": 7,
+                    "pageviews": 8,
+                    "events": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 7,
+                    "visits": 7,
+                    "pageviews": 7,
+                    "events": 0
+                }
+            ],
+            "channel": [
+                {
+                    "value": "AI assistants",
+                    "visitors": 8,
+                    "visits": 8,
+                    "pageviews": 18,
+                    "events": 6
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 7,
+                    "visits": 7,
+                    "pageviews": 18,
+                    "events": 3
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 5,
+                    "visits": 5,
+                    "pageviews": 14,
+                    "events": 1
+                },
+                {
+                    "value": "Social",
+                    "visitors": 3,
+                    "visits": 3,
+                    "pageviews": 8,
+                    "events": 1
+                },
+                {
+                    "value": "Search",
+                    "visitors": 2,
+                    "visits": 2,
+                    "pageviews": 4,
+                    "events": 2
+                }
+            ],
+            "referrer": [
+                {
+                    "value": "chatgpt.com",
+                    "visitors": 8,
+                    "visits": 8,
+                    "pageviews": 18,
+                    "events": 6
+                },
+                {
+                    "value": "",
+                    "visitors": 7,
+                    "visits": 7,
+                    "pageviews": 18,
+                    "events": 3
+                },
+                {
+                    "value": "example.org",
+                    "visitors": 5,
+                    "visits": 5,
+                    "pageviews": 14,
+                    "events": 1
+                },
+                {
+                    "value": "t.co",
+                    "visitors": 3,
+                    "visits": 3,
+                    "pageviews": 8,
+                    "events": 1
+                },
+                {
+                    "value": "google.com",
+                    "visitors": 2,
+                    "visits": 2,
+                    "pageviews": 4,
+                    "events": 2
+                }
+            ],
+            "country": [
+                {
+                    "value": "CA",
+                    "visitors": 25,
+                    "visits": 25,
+                    "pageviews": 62,
+                    "events": 13
+                }
+            ],
+            "city": [
+                {
+                    "value": "",
+                    "visitors": 10,
+                    "visits": 10,
+                    "pageviews": 24,
+                    "events": 6
+                },
+                {
+                    "value": "Calgary",
+                    "visitors": 8,
+                    "visits": 8,
+                    "pageviews": 19,
+                    "events": 5
+                },
+                {
+                    "value": "Berlin",
+                    "visitors": 7,
+                    "visits": 7,
+                    "pageviews": 19,
+                    "events": 2
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 8,
+                    "visits": 8,
+                    "pageviews": 0,
+                    "events": 8
+                },
+                {
+                    "value": "Download",
+                    "visitors": 5,
+                    "visits": 5,
+                    "pageviews": 0,
+                    "events": 5
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c2",
+                    "visitors": 2,
+                    "visits": 2,
+                    "pageviews": 5,
+                    "events": 1
+                },
+                {
+                    "value": "c0",
+                    "visitors": 1,
+                    "visits": 1,
+                    "pageviews": 2,
+                    "events": 1
+                }
+            ],
+            "browser": [
+                {
+                    "value": "Firefox",
+                    "visitors": 10,
+                    "visits": 10,
+                    "pageviews": 27,
+                    "events": 3
+                },
+                {
+                    "value": "Chrome",
+                    "visitors": 8,
+                    "visits": 8,
+                    "pageviews": 16,
+                    "events": 8
+                },
+                {
+                    "value": "Safari",
+                    "visitors": 7,
+                    "visits": 7,
+                    "pageviews": 19,
+                    "events": 2
+                }
+            ],
+            "entry_page": [
+                {
+                    "value": "/",
+                    "visitors": 7,
+                    "visits": 7,
+                    "pageviews": 16,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 5,
+                    "visits": 5,
+                    "pageviews": 13,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 5,
+                    "visits": 5,
+                    "pageviews": 14,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 4,
+                    "visits": 4,
+                    "pageviews": 9,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 2,
+                    "visits": 2,
+                    "pageviews": 4,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 2,
+                    "visits": 2,
+                    "pageviews": 6,
+                    "bounce_rate": 0
+                }
+            ],
+            "exit_page": [
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 6,
+                    "visits": 6,
+                    "pageviews": 16,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 5,
+                    "visits": 5,
+                    "pageviews": 12,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 4,
+                    "visits": 4,
+                    "pageviews": 10,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 4,
+                    "visits": 4,
+                    "pageviews": 9,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 3,
+                    "visits": 3,
+                    "pageviews": 7,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 3,
+                    "visits": 3,
+                    "pageviews": 8,
+                    "bounce_rate": 0
+                }
+            ]
+        },
+        "batched": {
+            "channel": [
+                {
+                    "value": "AI assistants",
+                    "visitors": 8,
+                    "visits": 8,
+                    "pageviews": 18,
+                    "events": 6
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 7,
+                    "visits": 7,
+                    "pageviews": 18,
+                    "events": 3
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 5,
+                    "visits": 5,
+                    "pageviews": 14,
+                    "events": 1
+                },
+                {
+                    "value": "Social",
+                    "visitors": 3,
+                    "visits": 3,
+                    "pageviews": 8,
+                    "events": 1
+                },
+                {
+                    "value": "Search",
+                    "visitors": 2,
+                    "visits": 2,
+                    "pageviews": 4,
+                    "events": 2
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 8,
+                    "visits": 8,
+                    "pageviews": 0,
+                    "events": 8
+                },
+                {
+                    "value": "Download",
+                    "visitors": 5,
+                    "visits": 5,
+                    "pageviews": 0,
+                    "events": 5
+                }
+            ],
+            "page": [
+                {
+                    "value": "/docs/é",
+                    "visitors": 11,
+                    "visits": 11,
+                    "pageviews": 14,
+                    "events": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 11,
+                    "visits": 11,
+                    "pageviews": 13,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 10,
+                    "visits": 10,
+                    "pageviews": 11,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 9,
+                    "visits": 9,
+                    "pageviews": 9,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 7,
+                    "visits": 7,
+                    "pageviews": 8,
+                    "events": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 7,
+                    "visits": 7,
+                    "pageviews": 7,
+                    "events": 0
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c2",
+                    "visitors": 2,
+                    "visits": 2,
+                    "pageviews": 5,
+                    "events": 1
+                },
+                {
+                    "value": "c0",
+                    "visitors": 1,
+                    "visits": 1,
+                    "pageviews": 2,
+                    "events": 1
+                }
+            ]
+        },
+        "per_site": {
+            "01960000-0000-7000-8000-000000000001": {
+                "visitors": 25,
+                "visits": 25,
+                "pageviews": 62,
+                "bounce_rate": 0,
+                "avg_duration": 111,
+                "previous_visitors": 35,
+                "sparkline": [
+                    1,
+                    0,
+                    1,
+                    1,
+                    2,
+                    2,
+                    2,
+                    0,
+                    2,
+                    1,
+                    1,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0
+                ]
+            }
+        },
+        "drops": {
+            "ai_agent": 41,
+            "bot": 40,
+            "rule": 42
+        },
+        "goals": [
+            {
+                "id": "g0",
+                "name": "g0",
+                "type": "pageview",
+                "value": "/blog/*",
+                "visitors": 15,
+                "events": 20,
+                "rate": 60
+            },
+            {
+                "id": "g1",
+                "name": "g1",
+                "type": "event",
+                "value": "Signup",
+                "visitors": 8,
+                "events": 8,
+                "rate": 32
+            },
+            {
+                "id": "g2",
+                "name": "g2",
+                "type": "pageview",
+                "value": "/pricing",
+                "visitors": 7,
+                "events": 8,
+                "rate": 28
+            }
+        ],
+        "flow_total": 25,
+        "flow_sources": [
+            {
+                "name": "AI assistants",
+                "visits": 8
+            },
+            {
+                "name": "Direct",
+                "visits": 7
+            },
+            {
+                "name": "Referral",
+                "visits": 5
+            },
+            {
+                "name": "Social",
+                "visits": 3
+            },
+            {
+                "name": "Search",
+                "visits": 2
+            }
+        ],
+        "keys": [
+            "n",
+            "plan"
+        ],
+        "plan": [
+            {
+                "value": "pro",
+                "visitors": 4,
+                "events": 4
+            },
+            {
+                "value": "free",
+                "visitors": 3,
+                "events": 3
+            },
+            {
+                "value": "",
+                "visitors": 1,
+                "events": 1
+            }
+        ],
+        "changes": [
+            {
+                "kind": "falling",
+                "dimension": null,
+                "value": null,
+                "current": 25,
+                "previous": 35,
+                "change": -28.6,
+                "metric": "visitors"
+            },
+            {
+                "kind": "falling",
+                "dimension": "page",
+                "value": "/blog/100%",
+                "current": 9,
+                "previous": 22,
+                "change": -59.1,
+                "metric": "pageviews"
+            }
+        ]
+    },
+    {
+        "sites": [
+            "01960000-0000-7000-8000-000000000002"
+        ],
+        "zone": "UTC",
+        "from": "2025-11-01",
+        "to": "2026-04-29",
+        "filters": {
+            "browser": "!Chrome"
+        },
+        "interval": "month",
+        "buckets": [
+            "2025-11",
+            "2025-12",
+            "2026-01",
+            "2026-02",
+            "2026-03",
+            "2026-04"
+        ],
+        "from_date": "2025-11-01",
+        "summary": {
+            "visitors": 1317,
+            "visits": 1346,
+            "pageviews": 3787,
+            "bounce_rate": 0,
+            "avg_duration": 111,
+            "views_per_visit": 2.81,
+            "events": 251
+        },
+        "previous": {
+            "visitors": 0,
+            "visits": 0,
+            "pageviews": 0,
+            "bounce_rate": 0,
+            "avg_duration": 0,
+            "views_per_visit": 0,
+            "events": 0
+        },
+        "series": [
+            {
+                "bucket": "2025-11",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2025-12",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-01",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-02",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2026-03",
+                "visitors": 703,
+                "visits": 713,
+                "pageviews": 2003
+            },
+            {
+                "bucket": "2026-04",
+                "visitors": 614,
+                "visits": 633,
+                "pageviews": 1784
+            }
+        ],
+        "channels": [
+            {
+                "name": "Social",
+                "visits": 299
+            },
+            {
+                "name": "AI assistants",
+                "visits": 289
+            },
+            {
+                "name": "Search",
+                "visits": 271
+            },
+            {
+                "name": "Direct",
+                "visits": 244
+            },
+            {
+                "name": "Referral",
+                "visits": 243
+            }
+        ],
+        "breakdowns": {
+            "page": [
+                {
+                    "value": "/",
+                    "visitors": 554,
+                    "visits": 558,
+                    "pageviews": 660,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 555,
+                    "visits": 561,
+                    "pageviews": 651,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 535,
+                    "visits": 542,
+                    "pageviews": 637,
+                    "events": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 528,
+                    "visits": 532,
+                    "pageviews": 633,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 538,
+                    "visits": 545,
+                    "pageviews": 632,
+                    "events": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 498,
+                    "visits": 504,
+                    "pageviews": 574,
+                    "events": 0
+                }
+            ],
+            "channel": [
+                {
+                    "value": "Social",
+                    "visitors": 297,
+                    "visits": 299,
+                    "pageviews": 847,
+                    "events": 50
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 288,
+                    "visits": 289,
+                    "pageviews": 804,
+                    "events": 63
+                },
+                {
+                    "value": "Search",
+                    "visitors": 271,
+                    "visits": 271,
+                    "pageviews": 752,
+                    "events": 61
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 244,
+                    "visits": 244,
+                    "pageviews": 697,
+                    "events": 35
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 240,
+                    "visits": 243,
+                    "pageviews": 687,
+                    "events": 42
+                }
+            ],
+            "referrer": [
+                {
+                    "value": "t.co",
+                    "visitors": 297,
+                    "visits": 299,
+                    "pageviews": 847,
+                    "events": 50
+                },
+                {
+                    "value": "chatgpt.com",
+                    "visitors": 288,
+                    "visits": 289,
+                    "pageviews": 804,
+                    "events": 63
+                },
+                {
+                    "value": "google.com",
+                    "visitors": 271,
+                    "visits": 271,
+                    "pageviews": 752,
+                    "events": 61
+                },
+                {
+                    "value": "",
+                    "visitors": 244,
+                    "visits": 244,
+                    "pageviews": 697,
+                    "events": 35
+                },
+                {
+                    "value": "example.org",
+                    "visitors": 240,
+                    "visits": 243,
+                    "pageviews": 687,
+                    "events": 42
+                }
+            ],
+            "country": [
+                {
+                    "value": "US",
+                    "visitors": 345,
+                    "visits": 345,
+                    "pageviews": 972,
+                    "events": 63
+                },
+                {
+                    "value": "CA",
+                    "visitors": 340,
+                    "visits": 341,
+                    "pageviews": 964,
+                    "events": 59
+                },
+                {
+                    "value": "",
+                    "visitors": 334,
+                    "visits": 335,
+                    "pageviews": 949,
+                    "events": 56
+                },
+                {
+                    "value": "DE",
+                    "visitors": 321,
+                    "visits": 325,
+                    "pageviews": 902,
+                    "events": 73
+                }
+            ],
+            "city": [
+                {
+                    "value": "Calgary",
+                    "visitors": 452,
+                    "visits": 454,
+                    "pageviews": 1266,
+                    "events": 96
+                },
+                {
+                    "value": "Berlin",
+                    "visitors": 451,
+                    "visits": 456,
+                    "pageviews": 1292,
+                    "events": 76
+                },
+                {
+                    "value": "",
+                    "visitors": 434,
+                    "visits": 436,
+                    "pageviews": 1229,
+                    "events": 79
+                }
+            ],
+            "event": [
+                {
+                    "value": "Download",
+                    "visitors": 246,
+                    "visits": 251,
+                    "pageviews": 0,
+                    "events": 251
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c2",
+                    "visitors": 52,
+                    "visits": 52,
+                    "pageviews": 146,
+                    "events": 10
+                },
+                {
+                    "value": "c1",
+                    "visitors": 51,
+                    "visits": 51,
+                    "pageviews": 146,
+                    "events": 7
+                }
+            ],
+            "browser": [
+                {
+                    "value": "Safari",
+                    "visitors": 675,
+                    "visits": 688,
+                    "pageviews": 1935,
+                    "events": 129
+                },
+                {
+                    "value": "Firefox",
+                    "visitors": 642,
+                    "visits": 658,
+                    "pageviews": 1852,
+                    "events": 122
+                }
+            ],
+            "entry_page": [
+                {
+                    "value": "/",
+                    "visitors": 250,
+                    "visits": 250,
+                    "pageviews": 705,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 239,
+                    "visits": 241,
+                    "pageviews": 679,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 240,
+                    "visits": 241,
+                    "pageviews": 671,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 226,
+                    "visits": 227,
+                    "pageviews": 633,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 206,
+                    "visits": 206,
+                    "pageviews": 587,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 180,
+                    "visits": 181,
+                    "pageviews": 512,
+                    "bounce_rate": 0
+                }
+            ],
+            "exit_page": [
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 236,
+                    "visits": 238,
+                    "pageviews": 669,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 229,
+                    "visits": 231,
+                    "pageviews": 652,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 228,
+                    "visits": 228,
+                    "pageviews": 642,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 223,
+                    "visits": 223,
+                    "pageviews": 623,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 216,
+                    "visits": 218,
+                    "pageviews": 606,
+                    "bounce_rate": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 208,
+                    "visits": 208,
+                    "pageviews": 595,
+                    "bounce_rate": 0
+                }
+            ]
+        },
+        "batched": {
+            "channel": [
+                {
+                    "value": "Social",
+                    "visitors": 297,
+                    "visits": 299,
+                    "pageviews": 847,
+                    "events": 50
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 288,
+                    "visits": 289,
+                    "pageviews": 804,
+                    "events": 63
+                },
+                {
+                    "value": "Search",
+                    "visitors": 271,
+                    "visits": 271,
+                    "pageviews": 752,
+                    "events": 61
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 244,
+                    "visits": 244,
+                    "pageviews": 697,
+                    "events": 35
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 240,
+                    "visits": 243,
+                    "pageviews": 687,
+                    "events": 42
+                }
+            ],
+            "event": [
+                {
+                    "value": "Download",
+                    "visitors": 246,
+                    "visits": 251,
+                    "pageviews": 0,
+                    "events": 251
+                }
+            ],
+            "page": [
+                {
+                    "value": "/",
+                    "visitors": 554,
+                    "visits": 558,
+                    "pageviews": 660,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 555,
+                    "visits": 561,
+                    "pageviews": 651,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/100%",
+                    "visitors": 535,
+                    "visits": 542,
+                    "pageviews": 637,
+                    "events": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 528,
+                    "visits": 532,
+                    "pageviews": 633,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 538,
+                    "visits": 545,
+                    "pageviews": 632,
+                    "events": 0
+                },
+                {
+                    "value": "/x",
+                    "visitors": 498,
+                    "visits": 504,
+                    "pageviews": 574,
+                    "events": 0
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c2",
+                    "visitors": 52,
+                    "visits": 52,
+                    "pageviews": 146,
+                    "events": 10
+                },
+                {
+                    "value": "c1",
+                    "visitors": 51,
+                    "visits": 51,
+                    "pageviews": 146,
+                    "events": 7
+                }
+            ]
+        },
+        "per_site": {
+            "01960000-0000-7000-8000-000000000002": {
+                "visitors": 1317,
+                "visits": 1346,
+                "pageviews": 3787,
+                "bounce_rate": 0,
+                "avg_duration": 111,
+                "previous_visitors": 0,
+                "sparkline": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    703,
+                    614
+                ]
+            }
+        },
+        "drops": {},
+        "goals": [],
+        "flow_total": 1346,
+        "flow_sources": [
+            {
+                "name": "Social",
+                "visits": 299
+            },
+            {
+                "name": "AI assistants",
+                "visits": 289
+            },
+            {
+                "name": "Search",
+                "visits": 271
+            },
+            {
+                "name": "Direct",
+                "visits": 244
+            },
+            {
+                "name": "Referral",
+                "visits": 243
+            }
+        ],
+        "keys": [],
+        "plan": [],
+        "changes": [
+            {
+                "kind": "new",
+                "dimension": "page",
+                "value": "/",
+                "current": 660,
+                "previous": 0,
+                "change": null,
+                "metric": "pageviews"
+            },
+            {
+                "kind": "new",
+                "dimension": "page",
+                "value": "/pricing",
+                "current": 651,
+                "previous": 0,
+                "change": null,
+                "metric": "pageviews"
+            },
+            {
+                "kind": "new",
+                "dimension": "page",
+                "value": "/blog/100%",
+                "current": 637,
+                "previous": 0,
+                "change": null,
+                "metric": "pageviews"
+            },
+            {
+                "kind": "new",
+                "dimension": "page",
+                "value": "/docs/é",
+                "current": 633,
+                "previous": 0,
+                "change": null,
+                "metric": "pageviews"
+            },
+            {
+                "kind": "new",
+                "dimension": "page",
+                "value": "/blog/a_b",
+                "current": 632,
+                "previous": 0,
+                "change": null,
+                "metric": "pageviews"
+            },
+            {
+                "kind": "new",
+                "dimension": "page",
+                "value": "/x",
+                "current": 574,
+                "previous": 0,
+                "change": null,
+                "metric": "pageviews"
+            }
+        ]
+    },
+    {
+        "sites": [
+            "01960000-0000-7000-8000-000000000001"
+        ],
+        "zone": "UTC",
+        "from": "2026-03-31",
+        "to": "2026-04-29",
+        "filters": {
+            "page": "/blog/*",
+            "device": "mobile"
+        },
+        "interval": "day",
+        "buckets": [
+            "2026-03-31",
+            "2026-04-01",
+            "2026-04-02",
+            "2026-04-03",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-04-08",
+            "2026-04-09",
+            "2026-04-10",
+            "2026-04-11",
+            "2026-04-12",
+            "2026-04-13",
+            "2026-04-14",
+            "2026-04-15",
+            "2026-04-16",
+            "2026-04-17",
+            "2026-04-18",
+            "2026-04-19",
+            "2026-04-20",
+            "2026-04-21",
+            "2026-04-22",
+            "2026-04-23",
+            "2026-04-24",
+            "2026-04-25",
+            "2026-04-26",
+            "2026-04-27",
+            "2026-04-28",
+            "2026-04-29"
+        ],
+        "from_date": "2026-03-31",
+        "summary": {
+            "visitors": 673,
+            "visits": 682,
+            "pageviews": 812,
+            "bounce_rate": 65.8,
+            "avg_duration": 39,
+            "views_per_visit": 1.19,
+            "events": 135
+        },
+        "previous": {
+            "visitors": 682,
+            "visits": 701,
+            "pageviews": 836,
+            "bounce_rate": 65.9,
+            "avg_duration": 41,
+            "views_per_visit": 1.19,
+            "events": 146
+        },
+        "series": [
+            {
+                "bucket": "2026-03-31",
+                "visitors": 24,
+                "visits": 24,
+                "pageviews": 35
+            },
+            {
+                "bucket": "2026-04-01",
+                "visitors": 25,
+                "visits": 25,
+                "pageviews": 28
+            },
+            {
+                "bucket": "2026-04-02",
+                "visitors": 25,
+                "visits": 26,
+                "pageviews": 33
+            },
+            {
+                "bucket": "2026-04-03",
+                "visitors": 26,
+                "visits": 26,
+                "pageviews": 29
+            },
+            {
+                "bucket": "2026-04-04",
+                "visitors": 27,
+                "visits": 29,
+                "pageviews": 39
+            },
+            {
+                "bucket": "2026-04-05",
+                "visitors": 15,
+                "visits": 15,
+                "pageviews": 21
+            },
+            {
+                "bucket": "2026-04-06",
+                "visitors": 13,
+                "visits": 13,
+                "pageviews": 15
+            },
+            {
+                "bucket": "2026-04-07",
+                "visitors": 30,
+                "visits": 31,
+                "pageviews": 34
+            },
+            {
+                "bucket": "2026-04-08",
+                "visitors": 20,
+                "visits": 20,
+                "pageviews": 21
+            },
+            {
+                "bucket": "2026-04-09",
+                "visitors": 23,
+                "visits": 24,
+                "pageviews": 29
+            },
+            {
+                "bucket": "2026-04-10",
+                "visitors": 17,
+                "visits": 17,
+                "pageviews": 22
+            },
+            {
+                "bucket": "2026-04-11",
+                "visitors": 20,
+                "visits": 20,
+                "pageviews": 23
+            },
+            {
+                "bucket": "2026-04-12",
+                "visitors": 15,
+                "visits": 15,
+                "pageviews": 17
+            },
+            {
+                "bucket": "2026-04-13",
+                "visitors": 17,
+                "visits": 17,
+                "pageviews": 23
+            },
+            {
+                "bucket": "2026-04-14",
+                "visitors": 23,
+                "visits": 24,
+                "pageviews": 29
+            },
+            {
+                "bucket": "2026-04-15",
+                "visitors": 23,
+                "visits": 23,
+                "pageviews": 25
+            },
+            {
+                "bucket": "2026-04-16",
+                "visitors": 21,
+                "visits": 21,
+                "pageviews": 26
+            },
+            {
+                "bucket": "2026-04-17",
+                "visitors": 28,
+                "visits": 28,
+                "pageviews": 32
+            },
+            {
+                "bucket": "2026-04-18",
+                "visitors": 22,
+                "visits": 24,
+                "pageviews": 31
+            },
+            {
+                "bucket": "2026-04-19",
+                "visitors": 18,
+                "visits": 18,
+                "pageviews": 21
+            },
+            {
+                "bucket": "2026-04-20",
+                "visitors": 20,
+                "visits": 20,
+                "pageviews": 25
+            },
+            {
+                "bucket": "2026-04-21",
+                "visitors": 22,
+                "visits": 22,
+                "pageviews": 25
+            },
+            {
+                "bucket": "2026-04-22",
+                "visitors": 36,
+                "visits": 36,
+                "pageviews": 42
+            },
+            {
+                "bucket": "2026-04-23",
+                "visitors": 27,
+                "visits": 27,
+                "pageviews": 29
+            },
+            {
+                "bucket": "2026-04-24",
+                "visitors": 26,
+                "visits": 27,
+                "pageviews": 32
+            },
+            {
+                "bucket": "2026-04-25",
+                "visitors": 24,
+                "visits": 24,
+                "pageviews": 31
+            },
+            {
+                "bucket": "2026-04-26",
+                "visitors": 24,
+                "visits": 24,
+                "pageviews": 31
+            },
+            {
+                "bucket": "2026-04-27",
+                "visitors": 23,
+                "visits": 23,
+                "pageviews": 24
+            },
+            {
+                "bucket": "2026-04-28",
+                "visitors": 26,
+                "visits": 26,
+                "pageviews": 26
+            },
+            {
+                "bucket": "2026-04-29",
+                "visitors": 13,
+                "visits": 13,
+                "pageviews": 14
+            }
+        ],
+        "channels": [
+            {
+                "name": "Search",
+                "visits": 152
+            },
+            {
+                "name": "Referral",
+                "visits": 142
+            },
+            {
+                "name": "Social",
+                "visits": 138
+            },
+            {
+                "name": "AI assistants",
+                "visits": 126
+            },
+            {
+                "name": "Direct",
+                "visits": 124
+            }
+        ],
+        "breakdowns": {
+            "page": [
+                {
+                    "value": "/blog/100%",
+                    "visitors": 362,
+                    "visits": 363,
+                    "pageviews": 418,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 346,
+                    "visits": 348,
+                    "pageviews": 394,
+                    "events": 0
+                }
+            ],
+            "channel": [
+                {
+                    "value": "Search",
+                    "visitors": 152,
+                    "visits": 152,
+                    "pageviews": 186,
+                    "events": 30
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 142,
+                    "visits": 142,
+                    "pageviews": 165,
+                    "events": 31
+                },
+                {
+                    "value": "Social",
+                    "visitors": 138,
+                    "visits": 138,
+                    "pageviews": 159,
+                    "events": 29
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 126,
+                    "visits": 126,
+                    "pageviews": 153,
+                    "events": 20
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 124,
+                    "visits": 124,
+                    "pageviews": 149,
+                    "events": 25
+                }
+            ],
+            "referrer": [
+                {
+                    "value": "google.com",
+                    "visitors": 152,
+                    "visits": 152,
+                    "pageviews": 186,
+                    "events": 30
+                },
+                {
+                    "value": "example.org",
+                    "visitors": 142,
+                    "visits": 142,
+                    "pageviews": 165,
+                    "events": 31
+                },
+                {
+                    "value": "t.co",
+                    "visitors": 138,
+                    "visits": 138,
+                    "pageviews": 159,
+                    "events": 29
+                },
+                {
+                    "value": "chatgpt.com",
+                    "visitors": 126,
+                    "visits": 126,
+                    "pageviews": 153,
+                    "events": 20
+                },
+                {
+                    "value": "",
+                    "visitors": 124,
+                    "visits": 124,
+                    "pageviews": 149,
+                    "events": 25
+                }
+            ],
+            "country": [
+                {
+                    "value": "DE",
+                    "visitors": 188,
+                    "visits": 189,
+                    "pageviews": 225,
+                    "events": 42
+                },
+                {
+                    "value": "",
+                    "visitors": 172,
+                    "visits": 172,
+                    "pageviews": 202,
+                    "events": 29
+                },
+                {
+                    "value": "US",
+                    "visitors": 167,
+                    "visits": 168,
+                    "pageviews": 196,
+                    "events": 36
+                },
+                {
+                    "value": "CA",
+                    "visitors": 153,
+                    "visits": 153,
+                    "pageviews": 189,
+                    "events": 28
+                }
+            ],
+            "city": [
+                {
+                    "value": "Calgary",
+                    "visitors": 229,
+                    "visits": 229,
+                    "pageviews": 271,
+                    "events": 40
+                },
+                {
+                    "value": "Berlin",
+                    "visitors": 227,
+                    "visits": 229,
+                    "pageviews": 279,
+                    "events": 52
+                },
+                {
+                    "value": "",
+                    "visitors": 223,
+                    "visits": 224,
+                    "pageviews": 262,
+                    "events": 43
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 95,
+                    "visits": 96,
+                    "pageviews": 0,
+                    "events": 96
+                },
+                {
+                    "value": "Download",
+                    "visitors": 39,
+                    "visits": 39,
+                    "pageviews": 0,
+                    "events": 39
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c1",
+                    "visitors": 19,
+                    "visits": 19,
+                    "pageviews": 21,
+                    "events": 4
+                },
+                {
+                    "value": "c2",
+                    "visitors": 16,
+                    "visits": 16,
+                    "pageviews": 25,
+                    "events": 1
+                },
+                {
+                    "value": "c0",
+                    "visitors": 16,
+                    "visits": 16,
+                    "pageviews": 17,
+                    "events": 7
+                }
+            ],
+            "browser": [
+                {
+                    "value": "Safari",
+                    "visitors": 234,
+                    "visits": 240,
+                    "pageviews": 310,
+                    "events": 17
+                },
+                {
+                    "value": "Firefox",
+                    "visitors": 228,
+                    "visits": 229,
+                    "pageviews": 293,
+                    "events": 22
+                },
+                {
+                    "value": "Chrome",
+                    "visitors": 211,
+                    "visits": 213,
+                    "pageviews": 209,
+                    "events": 96
+                }
+            ],
+            "entry_page": [
+                {
+                    "value": "/blog/100%",
+                    "visitors": 320,
+                    "visits": 321,
+                    "pageviews": 428,
+                    "bounce_rate": 62
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 296,
+                    "visits": 297,
+                    "pageviews": 384,
+                    "bounce_rate": 62.6
+                }
+            ],
+            "exit_page": [
+                {
+                    "value": "/blog/100%",
+                    "visitors": 310,
+                    "visits": 311,
+                    "pageviews": 408,
+                    "bounce_rate": 64
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 305,
+                    "visits": 307,
+                    "pageviews": 404,
+                    "bounce_rate": 60.6
+                }
+            ]
+        },
+        "batched": {
+            "channel": [
+                {
+                    "value": "Search",
+                    "visitors": 152,
+                    "visits": 152,
+                    "pageviews": 186,
+                    "events": 30
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 142,
+                    "visits": 142,
+                    "pageviews": 165,
+                    "events": 31
+                },
+                {
+                    "value": "Social",
+                    "visitors": 138,
+                    "visits": 138,
+                    "pageviews": 159,
+                    "events": 29
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 126,
+                    "visits": 126,
+                    "pageviews": 153,
+                    "events": 20
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 124,
+                    "visits": 124,
+                    "pageviews": 149,
+                    "events": 25
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 95,
+                    "visits": 96,
+                    "pageviews": 0,
+                    "events": 96
+                },
+                {
+                    "value": "Download",
+                    "visitors": 39,
+                    "visits": 39,
+                    "pageviews": 0,
+                    "events": 39
+                }
+            ],
+            "page": [
+                {
+                    "value": "/blog/100%",
+                    "visitors": 362,
+                    "visits": 363,
+                    "pageviews": 418,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 346,
+                    "visits": 348,
+                    "pageviews": 394,
+                    "events": 0
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c1",
+                    "visitors": 19,
+                    "visits": 19,
+                    "pageviews": 21,
+                    "events": 4
+                },
+                {
+                    "value": "c2",
+                    "visitors": 16,
+                    "visits": 16,
+                    "pageviews": 25,
+                    "events": 1
+                },
+                {
+                    "value": "c0",
+                    "visitors": 16,
+                    "visits": 16,
+                    "pageviews": 17,
+                    "events": 7
+                }
+            ]
+        },
+        "per_site": {
+            "01960000-0000-7000-8000-000000000001": {
+                "visitors": 673,
+                "visits": 682,
+                "pageviews": 812,
+                "bounce_rate": 65.8,
+                "avg_duration": 39,
+                "previous_visitors": 682,
+                "sparkline": [
+                    24,
+                    25,
+                    25,
+                    26,
+                    27,
+                    15,
+                    13,
+                    30,
+                    20,
+                    23,
+                    17,
+                    20,
+                    15,
+                    17,
+                    23,
+                    23,
+                    21,
+                    28,
+                    22,
+                    18,
+                    20,
+                    22,
+                    36,
+                    27,
+                    26,
+                    24,
+                    24,
+                    23,
+                    26,
+                    13
+                ]
+            }
+        },
+        "drops": {
+            "ai_agent": 455,
+            "bot": 445,
+            "rule": 465
+        },
+        "goals": [
+            {
+                "id": "g0",
+                "name": "g0",
+                "type": "pageview",
+                "value": "/blog/*",
+                "visitors": 609,
+                "events": 812,
+                "rate": 90.49
+            },
+            {
+                "id": "g1",
+                "name": "g1",
+                "type": "event",
+                "value": "Signup",
+                "visitors": 95,
+                "events": 96,
+                "rate": 14.12
+            },
+            {
+                "id": "g2",
+                "name": "g2",
+                "type": "pageview",
+                "value": "/pricing",
+                "visitors": 0,
+                "events": 0,
+                "rate": 0
+            }
+        ],
+        "flow_total": 618,
+        "flow_sources": [
+            {
+                "name": "Search",
+                "visits": 144
+            },
+            {
+                "name": "Referral",
+                "visits": 129
+            },
+            {
+                "name": "Social",
+                "visits": 122
+            },
+            {
+                "name": "AI assistants",
+                "visits": 112
+            },
+            {
+                "name": "Direct",
+                "visits": 111
+            }
+        ],
+        "keys": [
+            "n",
+            "plan"
+        ],
+        "plan": [
+            {
+                "value": "",
+                "visitors": 35,
+                "events": 35
+            },
+            {
+                "value": "free",
+                "visitors": 30,
+                "events": 31
+            },
+            {
+                "value": "pro",
+                "visitors": 30,
+                "events": 30
+            }
+        ],
+        "changes": []
+    },
+    {
+        "sites": [
+            "01960000-0000-7000-8000-000000000001"
+        ],
+        "zone": "UTC",
+        "from": "2026-03-31",
+        "to": "2026-04-29",
+        "filters": {
+            "page": "!/blog/100%*"
+        },
+        "interval": "day",
+        "buckets": [
+            "2026-03-31",
+            "2026-04-01",
+            "2026-04-02",
+            "2026-04-03",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-04-08",
+            "2026-04-09",
+            "2026-04-10",
+            "2026-04-11",
+            "2026-04-12",
+            "2026-04-13",
+            "2026-04-14",
+            "2026-04-15",
+            "2026-04-16",
+            "2026-04-17",
+            "2026-04-18",
+            "2026-04-19",
+            "2026-04-20",
+            "2026-04-21",
+            "2026-04-22",
+            "2026-04-23",
+            "2026-04-24",
+            "2026-04-25",
+            "2026-04-26",
+            "2026-04-27",
+            "2026-04-28",
+            "2026-04-29"
+        ],
+        "from_date": "2026-03-31",
+        "summary": {
+            "visitors": 1888,
+            "visits": 1938,
+            "pageviews": 4097,
+            "bounce_rate": 5.9,
+            "avg_duration": 98,
+            "views_per_visit": 2.11,
+            "events": 803
+        },
+        "previous": {
+            "visitors": 1957,
+            "visits": 2028,
+            "pageviews": 4286,
+            "bounce_rate": 7.1,
+            "avg_duration": 97,
+            "views_per_visit": 2.11,
+            "events": 791
+        },
+        "series": [
+            {
+                "bucket": "2026-03-31",
+                "visitors": 66,
+                "visits": 69,
+                "pageviews": 145
+            },
+            {
+                "bucket": "2026-04-01",
+                "visitors": 67,
+                "visits": 67,
+                "pageviews": 153
+            },
+            {
+                "bucket": "2026-04-02",
+                "visitors": 65,
+                "visits": 67,
+                "pageviews": 138
+            },
+            {
+                "bucket": "2026-04-03",
+                "visitors": 64,
+                "visits": 68,
+                "pageviews": 148
+            },
+            {
+                "bucket": "2026-04-04",
+                "visitors": 68,
+                "visits": 72,
+                "pageviews": 150
+            },
+            {
+                "bucket": "2026-04-05",
+                "visitors": 46,
+                "visits": 46,
+                "pageviews": 96
+            },
+            {
+                "bucket": "2026-04-06",
+                "visitors": 51,
+                "visits": 51,
+                "pageviews": 111
+            },
+            {
+                "bucket": "2026-04-07",
+                "visitors": 74,
+                "visits": 76,
+                "pageviews": 156
+            },
+            {
+                "bucket": "2026-04-08",
+                "visitors": 61,
+                "visits": 62,
+                "pageviews": 127
+            },
+            {
+                "bucket": "2026-04-09",
+                "visitors": 74,
+                "visits": 76,
+                "pageviews": 161
+            },
+            {
+                "bucket": "2026-04-10",
+                "visitors": 54,
+                "visits": 55,
+                "pageviews": 107
+            },
+            {
+                "bucket": "2026-04-11",
+                "visitors": 67,
+                "visits": 67,
+                "pageviews": 150
+            },
+            {
+                "bucket": "2026-04-12",
+                "visitors": 47,
+                "visits": 47,
+                "pageviews": 98
+            },
+            {
+                "bucket": "2026-04-13",
+                "visitors": 68,
+                "visits": 71,
+                "pageviews": 145
+            },
+            {
+                "bucket": "2026-04-14",
+                "visitors": 57,
+                "visits": 59,
+                "pageviews": 127
+            },
+            {
+                "bucket": "2026-04-15",
+                "visitors": 72,
+                "visits": 76,
+                "pageviews": 165
+            },
+            {
+                "bucket": "2026-04-16",
+                "visitors": 57,
+                "visits": 59,
+                "pageviews": 127
+            },
+            {
+                "bucket": "2026-04-17",
+                "visitors": 60,
+                "visits": 62,
+                "pageviews": 131
+            },
+            {
+                "bucket": "2026-04-18",
+                "visitors": 56,
+                "visits": 60,
+                "pageviews": 127
+            },
+            {
+                "bucket": "2026-04-19",
+                "visitors": 66,
+                "visits": 66,
+                "pageviews": 147
+            },
+            {
+                "bucket": "2026-04-20",
+                "visitors": 57,
+                "visits": 57,
+                "pageviews": 123
+            },
+            {
+                "bucket": "2026-04-21",
+                "visitors": 60,
+                "visits": 62,
+                "pageviews": 138
+            },
+            {
+                "bucket": "2026-04-22",
+                "visitors": 72,
+                "visits": 72,
+                "pageviews": 144
+            },
+            {
+                "bucket": "2026-04-23",
+                "visitors": 69,
+                "visits": 69,
+                "pageviews": 133
+            },
+            {
+                "bucket": "2026-04-24",
+                "visitors": 74,
+                "visits": 77,
+                "pageviews": 161
+            },
+            {
+                "bucket": "2026-04-25",
+                "visitors": 58,
+                "visits": 58,
+                "pageviews": 120
+            },
+            {
+                "bucket": "2026-04-26",
+                "visitors": 76,
+                "visits": 79,
+                "pageviews": 170
+            },
+            {
+                "bucket": "2026-04-27",
+                "visitors": 62,
+                "visits": 64,
+                "pageviews": 140
+            },
+            {
+                "bucket": "2026-04-28",
+                "visitors": 60,
+                "visits": 63,
+                "pageviews": 132
+            },
+            {
+                "bucket": "2026-04-29",
+                "visitors": 60,
+                "visits": 61,
+                "pageviews": 127
+            }
+        ],
+        "channels": [
+            {
+                "name": "Social",
+                "visits": 404
+            },
+            {
+                "name": "Referral",
+                "visits": 400
+            },
+            {
+                "name": "AI assistants",
+                "visits": 386
+            },
+            {
+                "name": "Search",
+                "visits": 385
+            },
+            {
+                "name": "Direct",
+                "visits": 363
+            }
+        ],
+        "breakdowns": {
+            "page": [
+                {
+                    "value": "/x",
+                    "visitors": 734,
+                    "visits": 738,
+                    "pageviews": 841,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 729,
+                    "visits": 737,
+                    "pageviews": 833,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 714,
+                    "visits": 720,
+                    "pageviews": 818,
+                    "events": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 713,
+                    "visits": 722,
+                    "pageviews": 815,
+                    "events": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 700,
+                    "visits": 703,
+                    "pageviews": 790,
+                    "events": 0
+                }
+            ],
+            "channel": [
+                {
+                    "value": "Social",
+                    "visitors": 399,
+                    "visits": 404,
+                    "pageviews": 862,
+                    "events": 171
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 399,
+                    "visits": 400,
+                    "pageviews": 857,
+                    "events": 178
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 385,
+                    "visits": 386,
+                    "pageviews": 820,
+                    "events": 147
+                },
+                {
+                    "value": "Search",
+                    "visitors": 384,
+                    "visits": 385,
+                    "pageviews": 788,
+                    "events": 170
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 362,
+                    "visits": 363,
+                    "pageviews": 770,
+                    "events": 137
+                }
+            ],
+            "referrer": [
+                {
+                    "value": "t.co",
+                    "visitors": 399,
+                    "visits": 404,
+                    "pageviews": 862,
+                    "events": 171
+                },
+                {
+                    "value": "example.org",
+                    "visitors": 399,
+                    "visits": 400,
+                    "pageviews": 857,
+                    "events": 178
+                },
+                {
+                    "value": "chatgpt.com",
+                    "visitors": 385,
+                    "visits": 386,
+                    "pageviews": 820,
+                    "events": 147
+                },
+                {
+                    "value": "google.com",
+                    "visitors": 384,
+                    "visits": 385,
+                    "pageviews": 788,
+                    "events": 170
+                },
+                {
+                    "value": "",
+                    "visitors": 362,
+                    "visits": 363,
+                    "pageviews": 770,
+                    "events": 137
+                }
+            ],
+            "country": [
+                {
+                    "value": "DE",
+                    "visitors": 512,
+                    "visits": 513,
+                    "pageviews": 1082,
+                    "events": 204
+                },
+                {
+                    "value": "",
+                    "visitors": 500,
+                    "visits": 501,
+                    "pageviews": 1075,
+                    "events": 204
+                },
+                {
+                    "value": "US",
+                    "visitors": 463,
+                    "visits": 465,
+                    "pageviews": 983,
+                    "events": 197
+                },
+                {
+                    "value": "CA",
+                    "visitors": 456,
+                    "visits": 459,
+                    "pageviews": 957,
+                    "events": 198
+                }
+            ],
+            "city": [
+                {
+                    "value": "Calgary",
+                    "visitors": 659,
+                    "visits": 661,
+                    "pageviews": 1380,
+                    "events": 294
+                },
+                {
+                    "value": "",
+                    "visitors": 637,
+                    "visits": 644,
+                    "pageviews": 1388,
+                    "events": 256
+                },
+                {
+                    "value": "Berlin",
+                    "visitors": 625,
+                    "visits": 633,
+                    "pageviews": 1329,
+                    "events": 253
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 550,
+                    "visits": 561,
+                    "pageviews": 0,
+                    "events": 561
+                },
+                {
+                    "value": "Download",
+                    "visitors": 238,
+                    "visits": 242,
+                    "pageviews": 0,
+                    "events": 242
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c1",
+                    "visitors": 53,
+                    "visits": 53,
+                    "pageviews": 121,
+                    "events": 11
+                },
+                {
+                    "value": "c0",
+                    "visitors": 52,
+                    "visits": 52,
+                    "pageviews": 82,
+                    "events": 46
+                },
+                {
+                    "value": "c2",
+                    "visitors": 46,
+                    "visits": 46,
+                    "pageviews": 112,
+                    "events": 8
+                }
+            ],
+            "browser": [
+                {
+                    "value": "Chrome",
+                    "visitors": 637,
+                    "visits": 654,
+                    "pageviews": 1100,
+                    "events": 561
+                },
+                {
+                    "value": "Safari",
+                    "visitors": 627,
+                    "visits": 646,
+                    "pageviews": 1512,
+                    "events": 119
+                },
+                {
+                    "value": "Firefox",
+                    "visitors": 624,
+                    "visits": 638,
+                    "pageviews": 1485,
+                    "events": 123
+                }
+            ],
+            "entry_page": [
+                {
+                    "value": "/",
+                    "visitors": 399,
+                    "visits": 400,
+                    "pageviews": 869,
+                    "bounce_rate": 4.5
+                },
+                {
+                    "value": "/x",
+                    "visitors": 397,
+                    "visits": 399,
+                    "pageviews": 847,
+                    "bounce_rate": 4.3
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 380,
+                    "visits": 382,
+                    "pageviews": 809,
+                    "bounce_rate": 5
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 373,
+                    "visits": 375,
+                    "pageviews": 809,
+                    "bounce_rate": 3.7
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 364,
+                    "visits": 364,
+                    "pageviews": 763,
+                    "bounce_rate": 7.7
+                }
+            ],
+            "exit_page": [
+                {
+                    "value": "/x",
+                    "visitors": 407,
+                    "visits": 407,
+                    "pageviews": 885,
+                    "bounce_rate": 4.2
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 385,
+                    "visits": 387,
+                    "pageviews": 821,
+                    "bounce_rate": 4.9
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 383,
+                    "visits": 383,
+                    "pageviews": 810,
+                    "bounce_rate": 7.3
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 380,
+                    "visits": 380,
+                    "pageviews": 811,
+                    "bounce_rate": 3.7
+                },
+                {
+                    "value": "/",
+                    "visitors": 361,
+                    "visits": 363,
+                    "pageviews": 770,
+                    "bounce_rate": 5
+                }
+            ]
+        },
+        "batched": {
+            "channel": [
+                {
+                    "value": "Social",
+                    "visitors": 399,
+                    "visits": 404,
+                    "pageviews": 862,
+                    "events": 171
+                },
+                {
+                    "value": "Referral",
+                    "visitors": 399,
+                    "visits": 400,
+                    "pageviews": 857,
+                    "events": 178
+                },
+                {
+                    "value": "AI assistants",
+                    "visitors": 385,
+                    "visits": 386,
+                    "pageviews": 820,
+                    "events": 147
+                },
+                {
+                    "value": "Search",
+                    "visitors": 384,
+                    "visits": 385,
+                    "pageviews": 788,
+                    "events": 170
+                },
+                {
+                    "value": "Direct",
+                    "visitors": 362,
+                    "visits": 363,
+                    "pageviews": 770,
+                    "events": 137
+                }
+            ],
+            "event": [
+                {
+                    "value": "Signup",
+                    "visitors": 550,
+                    "visits": 561,
+                    "pageviews": 0,
+                    "events": 561
+                },
+                {
+                    "value": "Download",
+                    "visitors": 238,
+                    "visits": 242,
+                    "pageviews": 0,
+                    "events": 242
+                }
+            ],
+            "page": [
+                {
+                    "value": "/x",
+                    "visitors": 734,
+                    "visits": 738,
+                    "pageviews": 841,
+                    "events": 0
+                },
+                {
+                    "value": "/blog/a_b",
+                    "visitors": 729,
+                    "visits": 737,
+                    "pageviews": 833,
+                    "events": 0
+                },
+                {
+                    "value": "/pricing",
+                    "visitors": 714,
+                    "visits": 720,
+                    "pageviews": 818,
+                    "events": 0
+                },
+                {
+                    "value": "/",
+                    "visitors": 713,
+                    "visits": 722,
+                    "pageviews": 815,
+                    "events": 0
+                },
+                {
+                    "value": "/docs/é",
+                    "visitors": 700,
+                    "visits": 703,
+                    "pageviews": 790,
+                    "events": 0
+                }
+            ],
+            "utm_campaign": [
+                {
+                    "value": "c1",
+                    "visitors": 53,
+                    "visits": 53,
+                    "pageviews": 121,
+                    "events": 11
+                },
+                {
+                    "value": "c0",
+                    "visitors": 52,
+                    "visits": 52,
+                    "pageviews": 82,
+                    "events": 46
+                },
+                {
+                    "value": "c2",
+                    "visitors": 46,
+                    "visits": 46,
+                    "pageviews": 112,
+                    "events": 8
+                }
+            ]
+        },
+        "per_site": {
+            "01960000-0000-7000-8000-000000000001": {
+                "visitors": 1888,
+                "visits": 1938,
+                "pageviews": 4097,
+                "bounce_rate": 5.9,
+                "avg_duration": 98,
+                "previous_visitors": 1957,
+                "sparkline": [
+                    66,
+                    67,
+                    65,
+                    64,
+                    68,
+                    46,
+                    51,
+                    74,
+                    61,
+                    74,
+                    54,
+                    67,
+                    47,
+                    68,
+                    57,
+                    72,
+                    57,
+                    60,
+                    56,
+                    66,
+                    57,
+                    60,
+                    72,
+                    69,
+                    74,
+                    58,
+                    76,
+                    62,
+                    60,
+                    60
+                ]
+            }
+        },
+        "drops": {
+            "ai_agent": 455,
+            "bot": 445,
+            "rule": 465
+        },
+        "goals": [
+            {
+                "id": "g0",
+                "name": "g0",
+                "type": "pageview",
+                "value": "/blog/*",
+                "visitors": 729,
+                "events": 833,
+                "rate": 38.61
+            },
+            {
+                "id": "g1",
+                "name": "g1",
+                "type": "event",
+                "value": "Signup",
+                "visitors": 550,
+                "events": 561,
+                "rate": 29.13
+            },
+            {
+                "id": "g2",
+                "name": "g2",
+                "type": "pageview",
+                "value": "/pricing",
+                "visitors": 714,
+                "events": 818,
+                "rate": 37.82
+            }
+        ],
+        "flow_total": 1920,
+        "flow_sources": [
+            {
+                "name": "Social",
+                "visits": 401
+            },
+            {
+                "name": "Referral",
+                "visits": 398
+            },
+            {
+                "name": "AI assistants",
+                "visits": 383
+            },
+            {
+                "name": "Search",
+                "visits": 381
+            },
+            {
+                "name": "Direct",
+                "visits": 357
+            }
+        ],
+        "keys": [
+            "n",
+            "plan"
+        ],
+        "plan": [
+            {
+                "value": "free",
+                "visitors": 187,
+                "events": 193
+            },
+            {
+                "value": "pro",
+                "visitors": 186,
+                "events": 188
+            },
+            {
+                "value": "",
+                "visitors": 177,
+                "events": 180
+            }
+        ],
+        "changes": []
+    },
+    {
+        "sites": [
+            "01960000-0000-7000-8000-000000000001"
+        ],
+        "zone": "UTC",
+        "from": "2020-01-01",
+        "to": "2020-01-31",
+        "filters": [],
+        "interval": "day",
+        "buckets": [
+            "2020-01-01",
+            "2020-01-02",
+            "2020-01-03",
+            "2020-01-04",
+            "2020-01-05",
+            "2020-01-06",
+            "2020-01-07",
+            "2020-01-08",
+            "2020-01-09",
+            "2020-01-10",
+            "2020-01-11",
+            "2020-01-12",
+            "2020-01-13",
+            "2020-01-14",
+            "2020-01-15",
+            "2020-01-16",
+            "2020-01-17",
+            "2020-01-18",
+            "2020-01-19",
+            "2020-01-20",
+            "2020-01-21",
+            "2020-01-22",
+            "2020-01-23",
+            "2020-01-24",
+            "2020-01-25",
+            "2020-01-26",
+            "2020-01-27",
+            "2020-01-28",
+            "2020-01-29",
+            "2020-01-30",
+            "2020-01-31"
+        ],
+        "from_date": "2020-01-01",
+        "summary": {
+            "visitors": 0,
+            "visits": 0,
+            "pageviews": 0,
+            "bounce_rate": 0,
+            "avg_duration": 0,
+            "views_per_visit": 0,
+            "events": 0
+        },
+        "previous": {
+            "visitors": 0,
+            "visits": 0,
+            "pageviews": 0,
+            "bounce_rate": 0,
+            "avg_duration": 0,
+            "views_per_visit": 0,
+            "events": 0
+        },
+        "series": [
+            {
+                "bucket": "2020-01-01",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-02",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-03",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-04",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-05",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-06",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-07",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-08",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-09",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-10",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-11",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-12",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-13",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-14",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-15",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-16",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-17",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-18",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-19",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-20",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-21",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-22",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-23",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-24",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-25",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-26",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-27",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-28",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-29",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-30",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            },
+            {
+                "bucket": "2020-01-31",
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0
+            }
+        ],
+        "channels": [],
+        "breakdowns": {
+            "page": [],
+            "channel": [],
+            "referrer": [],
+            "country": [],
+            "city": [],
+            "event": [],
+            "utm_campaign": [],
+            "browser": [],
+            "entry_page": [],
+            "exit_page": []
+        },
+        "batched": {
+            "channel": [],
+            "event": [],
+            "page": [],
+            "utm_campaign": []
+        },
+        "per_site": {
+            "01960000-0000-7000-8000-000000000001": {
+                "visitors": 0,
+                "visits": 0,
+                "pageviews": 0,
+                "bounce_rate": 0,
+                "avg_duration": 0,
+                "previous_visitors": 0,
+                "sparkline": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ]
+            }
+        },
+        "drops": {},
+        "goals": [
+            {
+                "id": "g0",
+                "name": "g0",
+                "type": "pageview",
+                "value": "/blog/*",
+                "visitors": 0,
+                "events": 0,
+                "rate": 0
+            },
+            {
+                "id": "g1",
+                "name": "g1",
+                "type": "event",
+                "value": "Signup",
+                "visitors": 0,
+                "events": 0,
+                "rate": 0
+            },
+            {
+                "id": "g2",
+                "name": "g2",
+                "type": "pageview",
+                "value": "/pricing",
+                "visitors": 0,
+                "events": 0,
+                "rate": 0
+            }
+        ],
+        "flow_total": 0,
+        "flow_sources": [],
+        "keys": [],
+        "plan": [],
+        "changes": []
+    }
+]
