@@ -8,12 +8,20 @@ use crate::shell::{HandleInertiaRequests, content_security_policy};
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_services(ingestion::services)
+        .with_ticks(|ticks, _| ingestion::ticks(ticks))
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })
-        .with_routing(|routing, _| {
+        .with_routing(|routing, config| {
             // Hits come from other sites, without cookies, so they are outside the web group.
-            routing.web(identity::routes).routes(ingestion::routes).health("/up");
+            routing
+                .web(identity::routes)
+                .routes(ingestion::tracker_routes)
+                .health("/up");
+            if config.section::<crate::config::Ryvr>().collector_enabled {
+                routing.routes(ingestion::routes);
+            }
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
