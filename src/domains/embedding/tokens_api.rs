@@ -42,7 +42,9 @@ struct Asked {
     sites: Option<Vec<String>>,
     widgets: Option<Vec<String>>,
     origins: Option<Vec<String>>,
+    #[serde(deserialize_with = "token::object")]
     period: Option<PeriodScope>,
+    #[serde(deserialize_with = "token::object")]
     filters: Option<FilterScope>,
     timezone: Option<String>,
     theme: Option<String>,
@@ -62,7 +64,7 @@ async fn mint(raw: RawRequest) -> Response {
     let asked = to_bytes(body, BODY_LIMIT)
         .await
         .ok()
-        .and_then(|bytes| serde_json::from_slice::<Asked>(&bytes).ok());
+        .and_then(|bytes| token::read_object::<Asked>(&bytes));
     let Some(asked) = asked else {
         return refuse(422, "invalid_parameter", "The request could not be read.");
     };

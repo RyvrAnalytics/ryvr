@@ -101,7 +101,7 @@ async fn answer(analytics: &Analytics, key: &Key, id: &Value, method: &str, para
                 #[serde(default)]
                 arguments: Value,
             }
-            let Some(call) = params.and_then(|p| Call::deserialize(p).ok()) else {
+            let Some(call) = params.filter(|p| p.is_object()).and_then(|p| Call::deserialize(p).ok()) else {
                 return rpc_error(id, -32602, "Invalid parameters.");
             };
             if !TOOLS.contains(&call.name.as_str()) {
@@ -158,7 +158,13 @@ impl Arguments {
 
 async fn use_tool(analytics: &Analytics, key: &Key, name: &str, arguments: Value) -> Value {
     let content = |text: &str, failed: bool| json!({"content": [{"type": "text", "text": text}], "isError": failed});
-    let Ok(arguments) = Option::<Arguments>::deserialize(arguments) else {
+    // A list would be read as the fields in order.
+    let arguments = if arguments.is_array() {
+        None
+    } else {
+        Option::<Arguments>::deserialize(arguments).ok()
+    };
+    let Some(arguments) = arguments else {
         return content("The arguments do not match the tool's schema.", true);
     };
     let reports = Reports { analytics, key };

@@ -9,8 +9,9 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use chrono_tz::Tz;
 use hmac::{Hmac, Mac};
 use regex::Regex;
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde::de::{DeserializeOwned, Error as _};
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::{Map, Value};
 use sha2::Sha256;
 use uuid::Uuid;
 
@@ -99,6 +100,18 @@ fn invalid(reason: impl Into<String>) -> Refusal {
     unauthorized("invalid_claims", reason)
 }
 
+/// Reads an object. Without this, a list of the fields' values would do too.
+pub fn object<'de, T: DeserializeOwned, D: Deserializer<'de>>(from: D) -> Result<Option<T>, D::Error> {
+    Option::<Map<String, Value>>::deserialize(from)?
+        .map(|fields| T::deserialize(Value::Object(fields)).map_err(D::Error::custom))
+        .transpose()
+}
+
+pub fn read_object<T: DeserializeOwned>(raw: &[u8]) -> Option<T> {
+    let fields: Map<String, Value> = serde_json::from_slice(raw).ok()?;
+    T::deserialize(Value::Object(fields)).ok()
+}
+
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Header {
@@ -129,9 +142,9 @@ pub struct Scope {
     pub sites: Option<Vec<String>>,
     pub widgets: Option<Vec<String>>,
     pub origins: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "object")]
     pub period: Option<PeriodScope>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "object")]
     pub filters: Option<FilterScope>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
@@ -224,8 +237,7 @@ pub async fn verify(token: &str, expected_key: &str) -> Result<Grant, Failure> {
     if parts.next().is_some() {
         return Err(malformed().into());
     }
-    let head = serde_json::from_slice::<Header>(&head)
-        .ok()
+    let head = read_object::<Header>(&head)
         .filter(|h| h.alg == "HS256" && h.typ == "JWT" && store::is_public_id(&h.kid))
         .ok_or_else(|| {
             unauthorized(
@@ -245,11 +257,11 @@ pub async fn verify(token: &str, expected_key: &str) -> Result<Grant, Failure> {
     {
         return Err(unauthorized("signature_invalid", "The embed token signature is not valid.").into());
     }
-    let claims: Claims = serde_json::from_slice(&body).map_err(|_| invalid("The embed token payload is not valid."))?;
+    let claims: Claims = read_object(&body).ok_or_else(|| invalid("The embed token payload is not valid."))?;
     let (token_id, expires_at) = check_times(&claims, &key).await?;
     let scope = claims
         .ryvr
-        .and_then(|scope| Scope::deserialize(scope).ok())
+        .and_then(|scope| object::<Scope, _>(scope).ok().flatten())
         .ok_or_else(|| {
             invalid(
                 r#"The "ryvr" claim is required, with only: sites, widgets, origins, period, filters, timezone, theme."#,

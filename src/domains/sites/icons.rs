@@ -7,8 +7,8 @@ use std::sync::{LazyLock, Mutex, MutexGuard};
 
 use chrono::{DateTime, Duration, Utc};
 use ipnet::{Ipv4Net, Ipv6Net};
-use laravel::http::client::reqwest;
 use laravel::http::client::reqwest::dns::{Addrs, Name, Resolve, Resolving};
+use laravel::http::client::{self, reqwest};
 use laravel::prelude::*;
 use laravel::stream::TryStreamExt;
 use regex::Regex;
@@ -49,8 +49,6 @@ pub struct Icons {
     client: client::Client,
     kept: Mutex<HashMap<String, Kept>>,
 }
-
-use laravel::http::client;
 
 impl Default for Icons {
     fn default() -> Self {
@@ -266,6 +264,12 @@ mod tests {
         ] {
             assert!(is_public(ip.parse().unwrap()), "{ip}");
         }
+    }
+
+    #[tokio::test]
+    async fn names_of_internal_services_lead_nowhere() {
+        let name = "localhost".parse().unwrap();
+        assert!(PublicOnly.resolve(name).await.is_err());
     }
 
     #[test]
