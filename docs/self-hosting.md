@@ -2,9 +2,9 @@
 
 ## What you need
 
-- A Linux server with Docker and Docker Compose. 2 GB of memory is a sensible start for small sites.
+- A Linux server with Docker and Docker Compose. 2 GB of memory is enough to run RYVR for small sites. Building it takes more: 4 GB, or add swap.
 - A hostname for RYVR (for example `analytics.example.com`) whose DNS points at the server.
-- Ports 80 and 443 open. RYVR gets and renews its own TLS certificate from Let's Encrypt.
+- Ports 80 and 443 open. Caddy gets and renews a TLS certificate from Let's Encrypt.
 
 ## Install
 
@@ -13,14 +13,15 @@ git clone https://github.com/RyvrAnalytics/ryvr.git && cd ryvr
 cp .env.example .env
 ```
 
-Edit `.env`. Two settings are required:
+Edit `.env`. Three settings are required:
 
-| Setting               | What to put                                                   |
-| --------------------- | ------------------------------------------------------------- |
-| `RYVR_TLS_DOMAIN`     | Your RYVR hostname. Starting RYVR accepts the Let's Encrypt terms |
-| `CLICKHOUSE_PASSWORD` | A long random string: `openssl rand -hex 32`                  |
+| Setting               | What to put                                                                    |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `RYVR_DOMAIN`         | Your RYVR hostname. Starting RYVR accepts the Let's Encrypt terms               |
+| `APP_KEY`             | `echo "base64:$(openssl rand -base64 32)"`. Keep it: it seals sessions and secrets |
+| `CLICKHOUSE_PASSWORD` | A long random string: `openssl rand -hex 32`                                   |
 
-Then start it:
+Then start it. The first build takes several minutes.
 
 ```bash
 docker compose up -d --build
@@ -32,56 +33,43 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 
 | Variable                   | Default   | Meaning                                                                             |
 | -------------------------- | --------- | ----------------------------------------------------------------------------------- |
-| `RYVR_TLS_DOMAIN`          |           | Hostnames to get certificates for, separated by commas                              |
-| `RYVR_ACME_DIRECTORY`      |           | Another certificate authority, or the Let's Encrypt staging one                     |
-| `RYVR_URL`                 |           | The public address, when a reverse proxy handles TLS                                |
-| `RYVR_LISTEN`              | `:8080`   | Where to listen without `RYVR_TLS_DOMAIN` (`:80` in the compose file)               |
-| `RYVR_CLIENT_IP_HEADER`    |           | The header that holds the visitor's address, behind a proxy you control             |
+| `RYVR_DOMAIN`              |           | The public hostname                                                                 |
+| `APP_URL`                  | `https://` and the hostname | The public address. Other hostnames are refused                   |
+| `RYVR_TRUSTED_PROXIES`     | the compose network | Addresses or networks of proxies that may say who the visitor is, separated by commas |
 | `RYVR_TRUST_CDN_COUNTRY`   | `false`   | Use the CDN's country header when the location database has no answer               |
-| `RYVR_GEOIP_AUTO_UPDATE`   | `false`   | Download the free [DB-IP](https://db-ip.com) city database every month (CC BY 4.0)   |
-| `RYVR_SMTP_URL`            |           | `smtp://user:password@host:587`. Without it, invitation links are shown in the app  |
-| `RYVR_MAIL_FROM`           |           | The sender, such as `RYVR <analytics@example.com>`                                  |
-| `RYVR_RETENTION_MONTHS`    | keep all  | Delete events older than this many months                                           |
+| `RYVR_GEOIP_DATABASE`      |           | Path of a city database in MaxMind format, such as `/data/city.mmdb`. It is read again when it changes |
+| `MAIL_MAILER`              | `log`     | `resend` or `ses` to send email. Otherwise links are shown in the app               |
 | `RYVR_SESSION_TIMEOUT`     | `30`      | Minutes without a hit that end a visit                                              |
-| `RYVR_INGEST_RATE_LIMIT`   | `300`     | Hits a minute from one address for one site                                         |
+| `RYVR_INGEST_RATE_LIMIT`   | `300`     | Hits a minute from one network for one site                                         |
 | `RYVR_INGEST_MAX_BUFFERED` | `2000000` | Queued hits after which new ones are refused and counted                            |
-| `CLICKHOUSE_READ_USERNAME` |           | A ClickHouse user that may only read, for the reports; with `CLICKHOUSE_READ_PASSWORD` |
+| `RYVR_MAX_DATA_MB`         | `4096`    | Size of the SQLite file after which new hits are refused and counted                |
 | `RYVR_TRACKER_URL`         |           | Another server that serves `r.js` and takes the hits                                |
 | `RYVR_COLLECTOR_ENABLED`   | `true`    | `false` refuses hits here, when another server takes them                           |
 | `RYVR_INGEST_KEY_PEPPER`   |           | Mixed into stored secret ingest keys, so another server can check them              |
-| `RYVR_MAX_DATA_MB`         | `4096`    | Size of the SQLite file after which new hits are refused and counted                |
 | `RYVR_HEALTH_TOKEN`        |           | A token that shows the details on `/health`                                         |
-| `RYVR_DATA_FILE`           | `ryvr.db` | The SQLite file. Its key and the certificates are kept beside it                    |
 | `CLICKHOUSE_URL`, `CLICKHOUSE_DATABASE`, `CLICKHOUSE_USERNAME`, `CLICKHOUSE_PASSWORD` | | The event store, version 24.8 or newer |
 
-## Behind a reverse proxy or CDN
+## Behind another proxy or CDN
 
-Leave `RYVR_TLS_DOMAIN` empty, set `RYVR_URL` to the public `https://` address, and point the proxy at the container's port 80. Set `RYVR_CLIENT_IP_HEADER` to the header your proxy fills in, for example `X-Forwarded-For`, or `CF-Connecting-IP` behind Cloudflare. RYVR reads the last address in it, which is the one your proxy saw.
-
-Only do this when the proxy is the only way to reach RYVR. Otherwise the header can be forged.
+Put your proxy in front of Caddy, or in place of it on port 8000 of the `ryvr` container, and add its address to `RYVR_TRUSTED_PROXIES`. RYVR ignores `X-Forwarded-For` from anyone else.
 
 ## Commands
 
 Run them with `docker compose run --rm ryvr <command>`.
 
-| Command                       | What it does                                           |
-| ----------------------------- | ------------------------------------------------------ |
-| `import-php [organization]`   | Move an organization from ryvr-php ([how](moving-from-php.md)) |
-| `demo`                        | Fill an empty install with example sites and traffic   |
-| `site add <domain>`           | Add a site and print its tracking key                  |
-| `user reset-password <email>` | Print a link that sets a new password, for one hour    |
-| `user disable-2fa <email>`    | Turn off someone's two-factor authentication           |
-| `geoip update`                | Download the location database now                     |
-| `prune`                       | Delete events past the retention period now            |
-| `migrate`                     | Update the ClickHouse schema (done on start as well)   |
+| Command        | What it does                                         |
+| -------------- | ---------------------------------------------------- |
+| `ryvr:demo`    | Fill an empty install with example sites and traffic |
+| `ryvr:migrate` | Update the ClickHouse schema (done on start as well) |
+| `migrate`      | Update the SQLite tables (done on start as well)     |
 
 ## Health
 
-`GET /health` returns `{"status":"ok"}` with HTTP 200, or `{"status":"error"}` with HTTP 503 when a dependency fails. Requests from the machine itself also receive the database, ClickHouse and queue checks. To see them from elsewhere, set `RYVR_HEALTH_TOKEN` and send it as `Authorization: Bearer <token>`.
+`GET /health` returns `{"status":"ok"}` with HTTP 200, or `{"status":"error"}` with HTTP 503 when a dependency fails. To see the database, ClickHouse and queue checks as well, set `RYVR_HEALTH_TOKEN` and send it as `Authorization: Bearer <token>`.
 
 ## Capacity
 
-On a laptop running the compose stack, RYVR accepted between 1,170 and 2,050 hits a second in four runs of 60,000 (p95 between 56 and 256 ms) and stored every one, using about 50 MB of memory (about 130 MB with the location database loaded). ClickHouse used about 240 MB. Your server will differ.
+On a laptop, RYVR accepted between 1,160 and 2,050 hits a second in two runs of 30,000 and stored every one, using about 75 MB of memory. ClickHouse used about 240 MB. Your server will differ.
 
 Accepted hits go into a queue on disk before RYVR answers, and from there to ClickHouse about once a second. If ClickHouse stops, hits wait in the queue, also across a restart of RYVR. After a sudden power loss the last moments can be missing. A batch that is retried after a crash is not counted twice. When the queue reaches `RYVR_INGEST_MAX_BUFFERED`, new hits are refused rather than old ones discarded, and each one is counted as "shed" on the dashboard.
 
@@ -98,9 +86,9 @@ RYVR updates its SQLite and ClickHouse tables before it starts serving. Make a b
 
 Back up three things:
 
-1. The `data` volume: the SQLite file, its `.key` file and the certificates. Without the key file, two-factor and embed secrets cannot be read. Stop RYVR while you copy it: `docker compose stop ryvr`.
+1. The `data` volume: the SQLite file. Stop RYVR while you copy it: `docker compose stop ryvr`.
 2. ClickHouse: `docker compose exec clickhouse clickhouse-client --query "BACKUP DATABASE ryvr TO File('backup.zip')"` (needs a `backups` disk), or snapshot the `events` volume while the stack is stopped.
-3. Your `.env` file.
+3. Your `.env` file. Without its `APP_KEY`, two-factor and embed secrets cannot be read.
 
 ## Privacy
 

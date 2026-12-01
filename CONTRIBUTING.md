@@ -8,53 +8,67 @@ Code contributions are not open yet, because the contributor agreement is still 
 
 ## Develop
 
-You need Go 1.26, Node 22 and Docker.
+You need Rust 1.99, Node 22 and Docker.
 
 ```bash
 docker run -d --name ryvr-clickhouse -p 127.0.0.1:8123:8123 \
   -e CLICKHOUSE_DB=ryvr -e CLICKHOUSE_USER=ryvr -e CLICKHOUSE_PASSWORD=dev \
   -e CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1 clickhouse/clickhouse-server:25.8
-export CLICKHOUSE_USERNAME=ryvr CLICKHOUSE_PASSWORD=dev RYVR_URL=http://localhost:8080
 
-(cd web && npm ci && npm run build)
-go run ./cmd/ryvr demo    # example data; prints the sign-in
-go run ./cmd/ryvr         # http://localhost:8080
+cat > .env <<ENV
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+APP_KEY=base64:$(openssl rand -base64 32)
+DB_CONNECTION=sqlite
+DATABASE_URL=sqlite://storage/app/ryvr.db?mode=rwc
+CACHE_STORE=memory
+QUEUE_CONNECTION=sync
+CLICKHOUSE_USERNAME=ryvr
+CLICKHOUSE_PASSWORD=dev
+ENV
+
+npm ci && npm run build
+cargo run -- migrate
+cargo run -- ryvr:demo    # example data; prints the sign-in
+cargo run                 # http://localhost:8000
 ```
 
-`npm run dev` in `web` rebuilds the dashboard as you edit. Go embeds the build, so restart the server to see it. Commit `web/dist` with the change that made it: programs that import RYVR use it, and CI checks that it is current.
+`npm run dev` serves the dashboard with hot reload. Laravel Rust cannot open SQLite files on Windows yet, so run and test the server on Linux, macOS or in a container there.
 
 ## Test
 
 ```bash
-go test ./...
-(cd web && npm test && npm run check)
+cargo test
+cargo clippy --all-targets && cargo fmt --check
+npm test && npm run check
 ```
 
-Tests that need ClickHouse run when these are set. They drop and recreate databases named `ryvr_go_*`.
+Tests that need ClickHouse run when these are set. They drop and recreate databases named `ryvr_rust_*`.
 
 ```bash
 export RYVR_TEST_CLICKHOUSE_URL=http://127.0.0.1:8123
 export RYVR_TEST_CLICKHOUSE_USER=ryvr RYVR_TEST_CLICKHOUSE_PASSWORD=dev
 ```
 
-The browser tests drive a running server that was filled with `demo`:
+The browser tests drive a running server that was filled with `ryvr:demo`:
 
 ```bash
-cd web && npx playwright install chromium
-APP_URL=http://localhost:8080 npx playwright test -c e2e flows
+npx playwright install chromium
+APP_URL=http://localhost:8000 npx playwright test -c e2e flows
 ```
 
-The expected numbers in `testdata/php.json` come from ryvr-php. `generate.php` beside each one makes it again.
+The expected numbers in `tests/data` come from ryvr-php. The `.php` file beside each one makes it again.
 
 ## Screenshots
 
 The README images are captured from the running app, never mocked up:
 
 ```bash
-cd web && APP_URL=http://localhost:8080 npm run screenshots
+APP_URL=http://localhost:8000 npm run screenshots
 ```
 
-Run the capture soon after `demo`, so the realtime screens still have visitors. `e2e/screenshots.spec.ts` captures each screen in light and dark and fails on any console error, and `e2e/frame.mjs` frames them into `.github/screenshots/`.
+Run the capture soon after `ryvr:demo`, so the realtime screens still have visitors. `e2e/screenshots.spec.ts` captures each screen in light and dark and fails on any console error, and `e2e/frame.mjs` frames them into `.github/screenshots/`.
 
 ## Rules
 

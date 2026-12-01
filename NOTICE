@@ -1,4 +1,4 @@
-domains/ingestion/r.js and packages/tracker are the RYVR tracker, web/public/embed.js and
+src/domains/ingestion/r.js and packages/tracker are the RYVR tracker, public/embed.js and
 packages/embed are the RYVR embed library. Both are licensed under MIT:
 
 MIT License
@@ -23,7 +23,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-domains/ingestion/useragent.go follows PhpUserAgent (https://github.com/donatj/PhpUserAgent), licensed under MIT:
+src/domains/ingestion/useragent.rs follows PhpUserAgent (https://github.com/donatj/PhpUserAgent), licensed under MIT:
 
 The MIT License
 ===============

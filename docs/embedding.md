@@ -324,6 +324,6 @@ Errors look like `{ "error": { "code": "token_expired", "message": "..." } }`. C
 
 ## Self-hosting notes
 
-- Set `RYVR_URL` (or `RYVR_TLS_DOMAIN`) so the embed page knows its own address.
+- Set `APP_URL` (or `RYVR_DOMAIN`) so the embed page knows its own address.
 - A reverse proxy must pass the `Authorization` and `Origin` headers through, and must not add its
   own `X-Frame-Options` or `Content-Security-Policy` to `/embed/`.

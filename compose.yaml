@@ -2,18 +2,34 @@
 #   docker compose up -d --build
 name: ryvr-server
 services:
-  ryvr:
-    build: .
-    image: ryvr/server:local
+  # Gets and renews the TLS certificate.
+  caddy:
+    image: caddy:2-alpine
     restart: unless-stopped
     ports:
       - "${RYVR_HTTP_PORT:-80}:80"
       - "${RYVR_HTTPS_PORT:-443}:443"
+    environment:
+      RYVR_SITE_ADDRESS: ${RYVR_SITE_ADDRESS:-${RYVR_DOMAIN:?Set RYVR_DOMAIN in .env}}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on: [ryvr]
+  ryvr:
+    build: .
+    image: ryvr/server:local
+    restart: unless-stopped
     env_file: .env
     environment:
-      RYVR_LISTEN: ":80"
-      RYVR_DATA_FILE: /data/ryvr.db
-      RYVR_GEOIP_DATABASE: /data/city.mmdb
+      APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
+      APP_URL: ${APP_URL:-https://${RYVR_DOMAIN}}
+      APP_DEBUG: "false"
+      DB_CONNECTION: sqlite
+      DATABASE_URL: sqlite:///data/ryvr.db?mode=rwc
+      CACHE_STORE: memory
+      QUEUE_CONNECTION: sync
+      RYVR_TRUSTED_PROXIES: 172.31.77.0/24
+      RYVR_GEOIP_DATABASE: ${RYVR_GEOIP_DATABASE:-}
       CLICKHOUSE_URL: ${CLICKHOUSE_URL:-http://clickhouse:8123}
       CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-ryvr}
       CLICKHOUSE_USERNAME: ${CLICKHOUSE_USERNAME:-ryvr}
@@ -22,6 +38,7 @@ services:
     depends_on:
       clickhouse: { condition: service_healthy }
     read_only: true
+    tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     stop_grace_period: 30s
@@ -42,6 +59,13 @@ services:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
       interval: 5s
       retries: 30
+networks:
+  default:
+    ipam:
+      config:
+        # Fixed, so that RYVR can trust what Caddy says about the visitor's address, and nobody else.
+        - subnet: 172.31.77.0/24
 volumes:
   data:
   events:
+  certificates:
