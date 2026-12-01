@@ -81,9 +81,12 @@ func (s *Store) enqueue(ctx context.Context, kind, data string) error {
 	return s.db.Exec(ctx, "INSERT INTO queue (kind, data) VALUES (?, ?)", kind, data)
 }
 
-// QueueLength counts the entries that are not written yet. Ids have no gaps, so it does not read them all.
+// Ids have no gaps, so counting does not read every entry.
+const queueLength = "SELECT ifnull((SELECT max(id) FROM queue) - (SELECT min(id) FROM queue) + 1, 0)"
+
+// QueueLength counts the entries that are not written yet.
 func (s *Store) QueueLength(ctx context.Context) (n int64, err error) {
-	return n, s.db.Row(ctx, "SELECT ifnull((SELECT max(id) FROM queue) - (SELECT min(id) FROM queue) + 1, 0)").Scan(&n)
+	return n, s.db.Row(ctx, queueLength).Scan(&n)
 }
 
 // Holds says whether the queue still has something for a site.
@@ -108,11 +111,7 @@ func (s *Store) nextBatch(ctx context.Context, limit int) (entries []entry, toke
 		return nil, "", err
 	}
 	// The token must be on disk before the batch is sent, even if the power fails.
-	if err := s.db.Exec(ctx, "PRAGMA synchronous = FULL"); err != nil {
-		return nil, "", err
-	}
-	defer func() { err = errors.Join(err, s.db.Exec(context.WithoutCancel(ctx), "PRAGMA synchronous = NORMAL")) }()
-	err = s.db.Tx(ctx, func(tx *sql.Tx) error {
+	err = s.db.DurableTx(ctx, func(tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx, "INSERT OR IGNORE INTO meta (key, value) SELECT 'batch_end', max(id) || '|' || ? FROM (SELECT id, sum(length(data)) OVER (ORDER BY id) - length(data) AS before FROM (SELECT id, data FROM queue ORDER BY id LIMIT ?)) WHERE before < ? HAVING max(id) IS NOT NULL", rand.Text(), limit, maxBatchBytes); err != nil {
 			return err
 		}

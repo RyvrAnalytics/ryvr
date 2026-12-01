@@ -137,6 +137,31 @@ func (db *DB) Tx(ctx context.Context, fn func(*sql.Tx) error) error {
 	return tx.Commit()
 }
 
+// DurableTx is on disk when it returns, with everything before it, even if the power fails then.
+func (db *DB) DurableTx(ctx context.Context, fn func(*sql.Tx) error) (err error) {
+	// Only this transaction waits for the disk: others run on this connection before or after it.
+	conn, err := db.sql.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, conn.Close()) }()
+	if _, err := conn.ExecContext(ctx, "PRAGMA synchronous = FULL"); err != nil {
+		return err
+	}
+	defer func() {
+		_, e := conn.ExecContext(context.WithoutCancel(ctx), "PRAGMA synchronous = NORMAL")
+		err = errors.Join(err, e)
+	}()
+	tx, err := conn.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	if err := fn(tx); err != nil {
+		return errors.Join(err, tx.Rollback())
+	}
+	return tx.Commit()
+}
+
 // Scanner is a row that can be read, from either a single-row or a list query.
 type Scanner interface{ Scan(...any) error }
 

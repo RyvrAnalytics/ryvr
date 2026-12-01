@@ -31,6 +31,10 @@ CREATE TABLE embed_keys (organization_id uuid, public_id varchar(40), name varch
 CREATE TABLE daily_salts (day date PRIMARY KEY, salt varchar(64));
 `
 
+type writerFunc func([]byte) (int, error)
+
+func (f writerFunc) Write(b []byte) (int, error) { return f(b) }
+
 func TestRun(t *testing.T) {
 	base := os.Getenv("RYVR_TEST_POSTGRES_URL")
 	if base == "" {
@@ -72,6 +76,9 @@ func TestRun(t *testing.T) {
 	put("INSERT INTO organizations VALUES ($1, 'Example', 'example', 'Europe/Paris', true), ($2, 'Other', 'other', 'UTC', true)", org, other)
 	put("INSERT INTO users VALUES (1, 'Ada', 'ada@example.com', $1, $2, $3, now())", old, vectors["GEZDGNBVGY3TQOJQ"], vectors[`["one-two","three-four"]`])
 	put("INSERT INTO users (id, name, email, password) VALUES (2, 'Limited', 'limited@example.com', $1), (3, 'Biller', 'biller@example.com', $1), (4, 'Stranger', 'stranger@example.com', $1)", old)
+	put("INSERT INTO organizations VALUES ('01900000-0000-7000-8000-000000000009', 'Clash', 'clash', 'UTC', true)")
+	put("INSERT INTO users VALUES (5, 'Codeless', 'codeless@example.com', $1, $2, NULL, now()), (6, 'Twin', 'twin@example.com', $1, NULL, NULL, NULL), (7, 'Twin', 'TWIN@example.com', $1, NULL, NULL, NULL)", old, vectors["GEZDGNBVGY3TQOJQ"])
+	put("INSERT INTO organization_user VALUES ($1, 5, 'viewer', 'all'), ('01900000-0000-7000-8000-000000000009', 6, 'owner', 'all'), ('01900000-0000-7000-8000-000000000009', 7, 'viewer', 'all')", org)
 	put("INSERT INTO organization_user VALUES ($1, 1, 'owner', 'all'), ($1, 2, 'viewer', 'granted_only'), ($1, 3, 'billing', 'all'), ($2, 4, 'owner', 'all')", org, other)
 	put(`INSERT INTO projects VALUES ($1, $2, 'Site', 'example.com', '["*.example.com"]', 'UTC', 'production', 'ryvr_ingest_x', '{"hash_routing":true}', NULL, now())`, site, org)
 	put(`INSERT INTO projects VALUES ($1, $2, 'Theirs', 'other.com', NULL, 'UTC', 'production', 'ryvr_ingest_y', '[]', NULL, now())`, theirs, other)
@@ -104,13 +111,45 @@ func TestRun(t *testing.T) {
 	if err := Run(ctx, fresh(), dsn, "base64:AQECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=", "example", &out); err == nil {
 		t.Error("the wrong app key was accepted")
 	}
+	// Two people who differ only by case cannot both move, so nobody does.
+	empty := func(s *server.Server, want int) {
+		t.Helper()
+		var users, meta int
+		e1 := s.DB.Row(ctx, "SELECT count(*) FROM users").Scan(&users)
+		e2 := s.DB.Row(ctx, "SELECT count(*) FROM meta WHERE key LIKE 'setting.%'").Scan(&meta)
+		if users != want || meta != 0 || e1 != nil || e2 != nil {
+			t.Errorf("left behind: %d users, %d settings %v %v", users, meta, e1, e2)
+		}
+	}
+	twins := fresh()
+	if err := Run(ctx, twins, dsn, testKey, "clash", &out); err == nil || !strings.Contains(err.Error(), "nothing was imported") {
+		t.Errorf("twins: %v", err)
+	}
+	empty(twins, 0)
+	// Someone claims the install while the import is reading.
+	claimed := fresh()
+	if err := Run(ctx, claimed, dsn, testKey, "example", writerFunc(func(b []byte) (int, error) {
+		if strings.HasPrefix(string(b), "Members") {
+			if _, err := claimed.Identity.AddFirstOwner(ctx, "Eve", "eve@example.com", "a long enough password"); err != nil {
+				t.Error(err)
+			}
+			// An id that no imported account has, so only the check itself can stop the import.
+			if err := claimed.DB.Exec(ctx, "UPDATE users SET id = 99"); err != nil {
+				t.Error(err)
+			}
+		}
+		return len(b), nil
+	})); err == nil {
+		t.Error("imported beside a stranger")
+	}
+	empty(claimed, 1)
 	out.Reset()
 	s := fresh()
 	if err := Run(ctx, s, dsn, testKey, "example", &out); err != nil {
 		t.Fatal(err)
 	}
 	for table, want := range map[string]int{
-		"users": 1, "sites": 1, "sites WHERE hash_routing": 1, "goals": 1, "exclusion_rules": 2, "exclusion_rules WHERE enabled": 1,
+		"users": 2, "sites": 1, "sites WHERE hash_routing": 1, "goals": 1, "exclusion_rules": 2, "exclusion_rules WHERE enabled": 1,
 		"api_keys": 1, "secret_keys": 1, "embed_keys": 1, "embed_keys WHERE name = 'whole'": 1, "daily_salts": 1,
 	} {
 		var got int
@@ -121,6 +160,9 @@ func TestRun(t *testing.T) {
 	ada, err := s.Identity.UserByEmail(ctx, "ADA@example.com")
 	if err != nil || !ada.CheckPassword("an old password") || ada.Role != identity.Owner || !ada.TOTPConfirmed || ada.TOTPSecret != "GEZDGNBVGY3TQOJQ" {
 		t.Errorf("%+v %v", ada, err)
+	}
+	if u, err := s.Identity.UserByEmail(ctx, "codeless@example.com"); err != nil || !u.TOTPConfirmed || u.TOTPSecret != "GEZDGNBVGY3TQOJQ" {
+		t.Errorf("two-factor was lost: %+v %v", u, err)
 	}
 	if ok, _ := s.Identity.UseRecoveryCode(ctx, ada, "one-two"); !ok {
 		t.Error("an old recovery code does not work")

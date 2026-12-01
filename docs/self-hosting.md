@@ -77,7 +77,7 @@ Run them with `docker compose run --rm ryvr <command>`.
 
 ## Capacity
 
-On a laptop running the compose stack, RYVR accepted about 2,100 hits a second (p95 under 60 ms) and stored every one, using under 30 MB of memory (about 130 MB with the location database loaded). ClickHouse used about 240 MB. Your server will differ.
+On a laptop running the compose stack, RYVR accepted between 1,170 and 2,050 hits a second in four runs of 60,000 (p95 between 56 and 256 ms) and stored every one, using about 50 MB of memory (about 130 MB with the location database loaded). ClickHouse used about 240 MB. Your server will differ.
 
 Accepted hits go into a queue on disk before RYVR answers, and from there to ClickHouse about once a second. If ClickHouse stops, hits wait in the queue, also across a restart of RYVR. After a sudden power loss the last moments can be missing. A batch that is retried after a crash is not counted twice. When the queue reaches `RYVR_INGEST_MAX_BUFFERED`, new hits are refused rather than old ones discarded, and each one is counted as "shed" on the dashboard.
 

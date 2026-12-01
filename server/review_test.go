@@ -21,6 +21,9 @@ func TestStrangersCannotLockAnOwnerOut(t *testing.T) {
 	a := newApp(t)
 	b := a.member("ada@example.com", identity.Owner)
 	b.visit("POST", "/logout", nil)
+	other := a.browser()
+	other.login("ada@example.com", password)
+	other.visit("POST", "/logout", nil)
 	guess := func() {
 		for i := range 30 {
 			req := httptest.NewRequest("POST", "/login", strings.NewReader(`{"email":"ada@example.com","password":"wrong"}`))
@@ -57,7 +60,7 @@ func TestStrangersCannotLockAnOwnerOut(t *testing.T) {
 		t.Fatal(err)
 	}
 	guess()
-	if e := b.login("ada@example.com", "a brand new password").errors(); e["email"] == nil {
+	if e := other.login("ada@example.com", "a brand new password").errors(); e["email"] == nil {
 		t.Error("the mark outlived the password")
 	}
 }
@@ -291,5 +294,37 @@ func TestAStoreFaultKeepsTheBatch(t *testing.T) {
 	}
 	if n, _ := a.s.Ingestion.QueueLength(ctx); n != 20 {
 		t.Errorf("%d of 20 entries are still queued", n)
+	}
+}
+
+func TestResetLinksCannotBeBlocked(t *testing.T) {
+	addr, messages := mailbox(t)
+	a := newAppWith(t, func(c *config.Config) {
+		c.URL, c.SMTP, c.MailFrom = "https://analytics.example.com", "smtp://"+addr, "ryvr@example.com"
+	})
+	if _, err := a.s.Identity.AddUser(context.Background(), "Ada", "ada@example.com", password, identity.Owner); err != nil {
+		t.Fatal(err)
+	}
+	b := a.browser()
+	b.visit("GET", "/forgot-password", nil)
+	for i := range 4 {
+		p := b.visit("POST", "/forgot-password", map[string]any{"email": "ada@example.com"})
+		if len(p.errors()) > 0 || !strings.Contains(fmt.Sprint(p.Props["status"]), "on its way") {
+			t.Errorf("request %d: %v %v", i+1, p.errors(), p.Props["status"])
+		}
+	}
+	// Two, or four in case the minute turned meanwhile: the rest are not sent.
+	time.Sleep(300 * time.Millisecond)
+	if n := len(messages); n < 2 || n > 4 {
+		t.Errorf("%d messages", n)
+	}
+}
+
+func TestGuestSessionsAreShort(t *testing.T) {
+	a := newApp(t)
+	a.browser().login("nobody@example.com", "wrong")
+	var left int64
+	if err := a.s.DB.Row(context.Background(), "SELECT max(expires_at) - unixepoch() FROM logins WHERE user_id IS NULL").Scan(&left); err != nil || left > 3700 {
+		t.Errorf("a guest session lasts %d seconds (%v)", left, err)
 	}
 }
