@@ -79,9 +79,13 @@ func New(cfg config.Config, extra ...database.Schema) (*Server, error) {
 	}
 
 	ch := clickhouse.New(cfg.ClickHouse.URL, cfg.ClickHouse.Database, cfg.ClickHouse.User, cfg.ClickHouse.Password)
+	reader := ch
+	if cfg.ClickHouse.ReadUser != "" {
+		reader = clickhouse.New(cfg.ClickHouse.URL, cfg.ClickHouse.Database, cfg.ClickHouse.ReadUser, cfg.ClickHouse.ReadPassword)
+	}
 	s := &Server{
 		Config: cfg, DB: db, ClickHouse: ch, Identity: identity.NewStore(db), Sites: sites.NewStore(db), Exclusions: exclusions.NewStore(db),
-		Ingestion: ingestion.NewStore(db), Installation: installation.NewStore(db), Analytics: reporting.New(ch), Embedding: embedding.NewStore(db),
+		Ingestion: ingestion.NewStore(db), Installation: installation.NewStore(db), Analytics: reporting.New(reader), Embedding: embedding.NewStore(db),
 		Geo: ingestion.NewGeo(cfg.GeoIPDatabase), mux: http.NewServeMux(),
 	}
 	s.Ingestion.Pepper = cfg.IngestPepper

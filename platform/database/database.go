@@ -145,19 +145,23 @@ func (db *DB) DurableTx(ctx context.Context, fn func(*sql.Tx) error) (err error)
 		return err
 	}
 	defer func() { err = errors.Join(err, conn.Close()) }()
-	if _, err := conn.ExecContext(ctx, "PRAGMA synchronous = FULL"); err != nil {
-		return err
-	}
+	// The connection is the only one, so it must be left as it was: not inside a transaction, and not
+	// waiting for the disk each time, whatever happens to the caller's context or in fn.
+	uncancelled := context.WithoutCancel(ctx)
 	defer func() {
-		_, e := conn.ExecContext(context.WithoutCancel(ctx), "PRAGMA synchronous = NORMAL")
+		_, e := conn.ExecContext(uncancelled, "PRAGMA synchronous = NORMAL")
 		err = errors.Join(err, e)
 	}()
-	tx, err := conn.BeginTx(ctx, nil)
+	if _, err := conn.ExecContext(uncancelled, "PRAGMA synchronous = FULL"); err != nil {
+		return err
+	}
+	tx, err := conn.BeginTx(uncancelled, nil)
 	if err != nil {
 		return err
 	}
+	defer func() { _ = tx.Rollback() }() // Does nothing after a commit.
 	if err := fn(tx); err != nil {
-		return errors.Join(err, tx.Rollback())
+		return err
 	}
 	return tx.Commit()
 }

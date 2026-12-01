@@ -41,7 +41,11 @@ type Config struct {
 	MailFrom     string
 }
 
-type ClickHouse struct{ URL, Database, User, Password string }
+type ClickHouse struct {
+	URL, Database, User, Password string
+	// ReadUser runs the reports. Empty means User does.
+	ReadUser, ReadPassword string
+}
 
 // FromEnv uses the PHP app's variable names and defaults where one exists.
 func FromEnv() Config {
@@ -53,13 +57,14 @@ func FromEnv() Config {
 		return def
 	}
 	c := Config{
-		URL:             strings.TrimRight(env("RYVR_URL", ""), "/"),
-		Listen:          env("RYVR_LISTEN", ":8080"),
-		TLSDomain:       env("RYVR_TLS_DOMAIN", ""),
-		ACMEDirectory:   env("RYVR_ACME_DIRECTORY", ""),
-		DataFile:        env("RYVR_DATA_FILE", "ryvr.db"),
-		HealthToken:     env("RYVR_HEALTH_TOKEN", ""),
-		ClickHouse:      ClickHouse{env("CLICKHOUSE_URL", "http://127.0.0.1:8123"), env("CLICKHOUSE_DATABASE", "ryvr"), env("CLICKHOUSE_USERNAME", "default"), env("CLICKHOUSE_PASSWORD", "")},
+		URL:           strings.TrimRight(env("RYVR_URL", ""), "/"),
+		Listen:        env("RYVR_LISTEN", ":8080"),
+		TLSDomain:     env("RYVR_TLS_DOMAIN", ""),
+		ACMEDirectory: env("RYVR_ACME_DIRECTORY", ""),
+		DataFile:      env("RYVR_DATA_FILE", "ryvr.db"),
+		HealthToken:   env("RYVR_HEALTH_TOKEN", ""),
+		ClickHouse: ClickHouse{URL: env("CLICKHOUSE_URL", "http://127.0.0.1:8123"), Database: env("CLICKHOUSE_DATABASE", "ryvr"), User: env("CLICKHOUSE_USERNAME", "default"), Password: env("CLICKHOUSE_PASSWORD", ""),
+			ReadUser: env("CLICKHOUSE_READ_USERNAME", ""), ReadPassword: env("CLICKHOUSE_READ_PASSWORD", "")},
 		ClientIPHeader:  env("RYVR_CLIENT_IP_HEADER", ""),
 		TrustCDNCountry: env("RYVR_TRUST_CDN_COUNTRY", "false") == "true",
 		GeoIPDatabase:   env("RYVR_GEOIP_DATABASE", ""),
