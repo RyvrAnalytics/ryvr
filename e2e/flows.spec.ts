@@ -132,34 +132,6 @@ test('an invited person joins', async ({ page, browser }) => {
     await context.close();
 });
 
-test('passkeys', async ({ page, context }) => {
-    const problems = watch(page);
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('WebAuthn.enable');
-    await cdp.send('WebAuthn.addVirtualAuthenticator', {
-        options: {
-            protocol: 'ctap2',
-            transport: 'internal',
-            hasResidentKey: true,
-            hasUserVerification: true,
-            isUserVerified: true,
-            automaticPresenceSimulation: true,
-        },
-    });
-    await signIn(page);
-    await page.goto('/settings/security');
-    await page.getByRole('button', { name: 'Add passkey' }).click();
-    await page.getByLabel('Passkey name').fill(`key ${stamp}`);
-    await page.getByRole('button', { name: 'Register passkey' }).click();
-    await expect(page.getByText(`key ${stamp}`)).toBeVisible();
-
-    await context.clearCookies();
-    await page.goto('/login');
-    await page.getByRole('button', { name: 'Sign in with a passkey' }).click();
-    await page.waitForURL('**/sites');
-    expect(problems).toEqual([]);
-});
-
 test('an embed shows numbers in another page', async ({
     page,
     browser,

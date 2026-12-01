@@ -1,5 +1,7 @@
 mod support;
 
+use app::domains::identity::keys::{self, ApiKey};
+use app::domains::identity::{Role, User};
 use app::domains::reporting::access::{Key, SCOPE_EMBED, SCOPE_READ};
 use app::domains::{installation, sites::store as sites};
 use laravel::{db, http::client, testing::prelude::*};
@@ -209,7 +211,7 @@ async fn each_key_has_a_limit_of_its_own(app: Application) -> laravel::Result<()
 }
 
 #[laravel::test]
-async fn no_key_opens_the_api_until_keys_are_stored(app: Application) {
+async fn unknown_keys_do_not_open_the_api(app: Application) {
     app.get("/api/v1/sites").token("anything").await.assert_unauthorized();
 }
 
@@ -397,7 +399,47 @@ async fn nothing_is_kept_about_callers(app: Application) -> laravel::Result<()> 
     let _http = client::fake();
     use_keys(&app, [key("all", SCOPE_READ)]);
     app.get("/api/v1/sites").token("all").await.assert_ok();
-    let sessions = db::query!("SELECT count(*) FROM sessions").scalar::<i64>().await?;
-    assert_eq!(sessions, Some(0));
+    let logins = db::query!("SELECT count(*) FROM logins").scalar::<i64>().await?;
+    assert_eq!(logins, Some(0));
+    Ok(())
+}
+
+#[laravel::test(app = unreachable)]
+async fn stored_keys_open_the_api_for_as_long_as_their_owner_may_use_it(app: Application) -> laravel::Result<()> {
+    let site = sites::add("One", "example.com", "UTC").await?;
+    sites::add("Two", "two.example", "UTC").await?;
+    let analyst = User::factory()
+        .state(|user, _| user.role(Role::Analyst))
+        .create()
+        .await?;
+    let stored = async |user_id, scopes: &[&str], site_ids: Option<Vec<String>>| {
+        keys::add(&ApiKey {
+            user_id,
+            name: "key".into(),
+            scopes: scopes.iter().map(|s| (*s).to_owned()).collect(),
+            site_ids,
+            ..ApiKey::default()
+        })
+        .await
+    };
+    let open = stored(None, &[SCOPE_READ], None).await?;
+    let one = stored(Some(analyst.id), &[SCOPE_READ], Some(vec![site.id.clone()])).await?;
+    let mint = stored(None, &[SCOPE_EMBED], None).await?;
+    let count = async |token: &str| {
+        let answer = app.get("/api/v1/sites").token(token).await;
+        answer.assert_ok();
+        answer.json()["data"].as_array().map_or(0, Vec::len)
+    };
+    assert_eq!(count(&open).await, 2);
+    assert_eq!(count(&one).await, 1);
+    app.get("/api/v1/sites").token(&mint).await.assert_forbidden();
+
+    // A personal key never does more than its owner may do now.
+    db::query!("UPDATE users SET role = 'viewer' WHERE id = {analyst.id}")
+        .update()
+        .await?;
+    app.get("/api/v1/sites").token(&one).await.assert_forbidden();
+    db::query!("UPDATE api_keys SET expires_at = 1").update().await?;
+    app.get("/api/v1/sites").token(&open).await.assert_unauthorized();
     Ok(())
 }
