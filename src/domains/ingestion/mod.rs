@@ -34,15 +34,7 @@ const TRACKER: &str = include_str!("r.js");
 
 pub fn services(app: &mut laravel::container::Registrar) {
     app.singleton(async |app| Collector::new(app.config().section::<Ryvr>().clone()).await);
-    app.singleton(async |app| {
-        let c = app.config().section::<Ryvr>();
-        Ok(Writer::new(Client::new(
-            &c.clickhouse_url,
-            &c.clickhouse_database,
-            &c.clickhouse_user,
-            &c.clickhouse_password,
-        )))
-    });
+    app.singleton(async |app| Ok(Writer::new((*app.resolve::<Client>().await?).clone())));
 }
 
 pub fn ticks(ticks: &mut laravel::task::Ticks) {
