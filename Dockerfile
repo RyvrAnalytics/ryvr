@@ -12,10 +12,11 @@ WORKDIR /src
 COPY Cargo.toml Cargo.lock build.rs ./
 COPY src src
 COPY database database
+COPY public/embed.js public/embed.js
 RUN cargo build --release --locked
 
 FROM debian:trixie-slim
-RUN useradd --system --uid 10001 ryvr && mkdir -p /data /app/storage/app /app/storage/logs && chown -R ryvr /data /app/storage
+RUN useradd --uid 10001 ryvr && mkdir -p /data /app/storage/app /app/storage/logs && chown -R ryvr /data /app/storage
 COPY --from=server /src/target/release/ryvr /usr/local/bin/ryvr
 COPY --from=web /src/public /app/public
 COPY resources/views /app/resources/views
