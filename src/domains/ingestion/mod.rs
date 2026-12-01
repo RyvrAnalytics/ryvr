@@ -1,5 +1,11 @@
 //! The tracker endpoint, filtering, the queue and the writer.
 
+pub mod bots;
+pub mod hit_url;
+pub mod source;
+pub mod useragent;
+pub mod visitor;
+
 use laravel::prelude::*;
 
 /// The tracker, as the packages/tracker build writes it.

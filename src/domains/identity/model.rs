@@ -2,8 +2,8 @@ use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::prelude::*;
-use serde::{Deserialize, Serialize};
 use laravel::time::Timestamp;
+use serde::{Deserialize, Serialize};
 
 /// What someone may do. Only `can` says what a role allows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Enum)]

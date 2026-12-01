@@ -13,10 +13,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_routing(|routing, _| {
             // Hits come from other sites, without cookies, so they are outside the web group.
-            routing
-                .web(identity::routes)
-                .routes(ingestion::routes)
-                .health("/up");
+            routing.web(identity::routes).routes(ingestion::routes).health("/up");
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
