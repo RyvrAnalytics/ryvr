@@ -5,15 +5,12 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
-	"github.com/RyvrAnalytics/ryvr/internal/clickhouse"
-	"github.com/RyvrAnalytics/ryvr/internal/config"
-	"github.com/RyvrAnalytics/ryvr/internal/httpapi"
+	"github.com/RyvrAnalytics/ryvr/config"
+	"github.com/RyvrAnalytics/ryvr/server"
 )
 
 func main() {
@@ -26,16 +23,14 @@ func main() {
 }
 
 func run(ctx context.Context, args []string) error {
-	cfg := config.FromEnv()
-	ch := clickhouse.New(cfg.ClickHouseURL, cfg.ClickHouseDatabase, cfg.ClickHouseUser, cfg.ClickHousePassword)
-
+	s := server.New(config.FromEnv())
 	cmd := "serve"
 	if len(args) > 0 {
 		cmd = args[0]
 	}
 	switch cmd {
 	case "migrate":
-		applied, err := ch.Migrate(ctx)
+		applied, err := s.ClickHouse.Migrate(ctx)
 		for _, name := range applied {
 			fmt.Println("applied", name)
 		}
@@ -44,29 +39,8 @@ func run(ctx context.Context, args []string) error {
 		}
 		return err
 	case "serve":
-		if _, err := ch.Migrate(ctx); err != nil {
-			return err
-		}
-		return serve(ctx, cfg, ch)
+		return s.Run(ctx)
 	default:
 		return fmt.Errorf("unknown command %q (use serve or migrate)", cmd)
 	}
-}
-
-func serve(ctx context.Context, cfg config.Config, ch *clickhouse.Client) error {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", httpapi.Health(cfg.HealthToken, map[string]httpapi.Probe{"clickhouse": ch.Ping}))
-	srv := &http.Server{Addr: cfg.Listen, Handler: mux, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
-
-	failed := make(chan error, 1)
-	go func() { failed <- srv.ListenAndServe() }()
-	slog.Info("listening", "addr", cfg.Listen)
-	select {
-	case err := <-failed:
-		return err
-	case <-ctx.Done():
-	}
-	shutdown, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	return srv.Shutdown(shutdown)
 }
