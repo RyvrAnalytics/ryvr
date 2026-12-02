@@ -2,6 +2,9 @@ use laravel::config::mail::MailerConfig;
 use laravel::mail::{self, Message};
 use laravel::task;
 
+use super::User;
+use crate::platform::lang;
+
 /// Without a mailer, links are shown instead. The log is not a mailer: addresses and tokens do not
 /// belong in it.
 pub(super) fn enabled() -> bool {
@@ -20,8 +23,16 @@ pub(super) async fn send(to: &str, subject: &str, body: String) -> laravel::Resu
 }
 
 /// Sends in the background, so the answer does not wait for the mail server.
-pub(super) fn notify(to: String, subject: &'static str, body: String) -> laravel::Result<()> {
-    task::background(async move { send(&to, subject, body).await })
+pub(super) fn notify(to: String, subject: String, body: String) -> laravel::Result<()> {
+    task::background(async move { send(&to, &subject, body).await })
+}
+
+/// The language of mail to someone: their own choice, or the request's.
+pub(super) fn locale_of(user: &User) -> &'static str {
+    user.locale
+        .as_deref()
+        .and_then(lang::supported)
+        .unwrap_or_else(lang::current)
 }
 
 /// Links in email do not depend on what a request claims.

@@ -30,6 +30,7 @@ use crate::domains::gate::{Capability::*, require};
 use access::confirmed;
 
 use crate::domains::reporting::index as home;
+use crate::platform::lang::t;
 
 pub use access::{intended, same_origin};
 pub use limits::{Limiter, network};
@@ -126,7 +127,7 @@ fn digest(token: &str) -> String {
 
 /// Someone's role changed while the request was running, or was never enough.
 fn changed() -> laravel::Error {
-    laravel::abort_with(403, "You do not have access to this.")
+    laravel::abort_with(403, t("You do not have access to this."))
 }
 
 /// Says whether someone still has the role a decision was based on.

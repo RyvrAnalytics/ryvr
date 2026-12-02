@@ -9,12 +9,14 @@ use laravel::validation::InvalidInput;
 use super::form::Form;
 use super::limits::Limiter;
 use super::{User, device, mail, members, password, session};
+use crate::platform::lang::{self, t, t_in};
 use crate::shell::toast;
 
 pub async fn edit() -> Page {
+    let locales: Vec<_> = lang::locales().collect();
     inertia::render(
         "settings/Profile",
-        props! { mustVerifyEmail => false, status => inertia::null() },
+        props! { mustVerifyEmail => false, status => inertia::null(), locales },
     )
 }
 
@@ -25,16 +27,16 @@ pub async fn appearance() -> Page {
 /// Checks the user's own password again, with a limit on guesses.
 pub(super) async fn verify(limits: &Limiter, user: &User, password: String, field: &str) -> laravel::Result<()> {
     let problem = if !limits.allow(&format!("verify|{}", user.id), 6) {
-        "Too many attempts. Try again in a minute."
+        t("Too many attempts. Try again in a minute.")
     } else if !password::check(Some(user), password).await? {
-        "The password is not correct."
+        t("The password is not correct.")
     } else {
         return Ok(());
     };
     Err(InvalidInput::new().with(field, problem).into())
 }
 
-fn invalid(field: &str, message: &str) -> laravel::Error {
+fn invalid(field: &str, message: String) -> laravel::Error {
     InvalidInput::new().with(field, message).into()
 }
 
@@ -45,36 +47,60 @@ pub async fn update(
 ) -> laravel::Result<Redirect> {
     let mut form = Form::read(&request)?;
     let (name, email, current) = (form.required("name", 100), form.email(), form.raw("current_password"));
+    let locale = form.text("locale");
+    // Empty follows the browser; anything else must be a shipped language, written as it is listed.
+    let locale = match lang::locales().find(|shipped| *shipped == locale) {
+        Some(shipped) => Some(shipped),
+        None if locale.is_empty() => None,
+        None => {
+            form.fail("locale", t("Choose one of the languages listed."));
+            None
+        }
+    };
     form.finish()?;
     // The address can reset the password, so changing it asks for the password.
     let moved = email != user.email.to_lowercase();
     if moved {
         verify(&limits, &user, current, "current_password").await?;
     }
-    if !save(user.id, &name, &email, moved).await? {
-        return Err(invalid("email", "This address already has an account."));
+    if !save(user.id, &name, &email, locale, moved).await? {
+        return Err(invalid("email", t("This address already has an account.")));
     }
     if moved && mail::enabled() {
-        let body = format!(
-            "The email address of your RYVR account was changed to {email}. If this was not you, ask an owner for help now.\n"
-        );
-        mail::notify(user.email, "Your RYVR email address was changed", body)?;
+        let locale = mail::locale_of(&user);
+        let body = t_in(
+            locale,
+            "The email address of your RYVR account was changed to :email. If this was not you, ask an owner for help now.",
+            &[("email", &email)],
+        ) + "\n";
+        mail::notify(
+            user.email,
+            t_in(locale, "Your RYVR email address was changed", &[]),
+            body,
+        )?;
     }
-    toast("Profile updated.")?;
+    // The page after the redirect is already in the new language, and so is this message.
+    if let Some(locale) = locale {
+        lang::set(locale);
+    }
+    toast(&t("Profile updated."))?;
     Ok(Redirect::to("/settings/profile").status(303))
 }
 
 /// Also ends open password resets when the address changes. Says no when it is taken.
-async fn save(id: i64, name: &str, email: &str, moved: bool) -> laravel::Result<bool> {
+async fn save(id: i64, name: &str, email: &str, locale: Option<&str>, moved: bool) -> laravel::Result<bool> {
     let saved = db::transaction(async |tx| {
         if moved {
             db::query!(tx, "DELETE FROM password_resets WHERE user_id = {id}")
                 .delete()
                 .await?;
         }
-        db::query!(tx, "UPDATE users SET name = {name}, email = {email} WHERE id = {id}")
-            .update()
-            .await
+        db::query!(
+            tx,
+            "UPDATE users SET name = {name}, email = {email}, locale = {locale} WHERE id = {id}"
+        )
+        .update()
+        .await
     })
     .await;
     match saved {
@@ -95,7 +121,7 @@ pub async fn destroy(
     if !members::delete(user.id).await? {
         return Err(invalid(
             "password",
-            "You are the only owner. Make someone else an owner first.",
+            t("You are the only owner. Make someone else an owner first."),
         ));
     }
     request.session()?.invalidate()?;
@@ -114,10 +140,10 @@ pub async fn save_password(
     let chosen = form.new_password();
     form.finish()?;
     let Some(user) = set_password(&user, chosen, async || Ok(true)).await? else {
-        laravel::abort!(401, "Your password changed. Sign in again.");
+        return Err(laravel::abort_with(401, t("Your password changed. Sign in again.")));
     };
     session::renew(&auth, request.session()?, &user).await?;
-    toast("Password updated. Other devices were signed out.")?;
+    toast(&t("Password updated. Other devices were signed out."))?;
     Ok(Redirect::to("/settings/security")
         .status(303)
         .with_cookie(device::remember(&user)))

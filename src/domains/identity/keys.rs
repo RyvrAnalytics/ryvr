@@ -12,6 +12,7 @@ use super::limits::Limiter;
 use super::{User, digest, now};
 use crate::domains::gate::Capability::{ManageApiKeys, ManageEmbeds, UseApi};
 use crate::domains::sites;
+use crate::platform::lang::t;
 use crate::shell::{once, toast};
 
 pub const SCOPE_READ: &str = "analytics:read";
@@ -231,17 +232,17 @@ pub async fn store(Authenticated(user): Authenticated<User>, request: Request) -
     }
     let allowed = scopes_for(&user);
     if key.scopes.is_empty() || key.scopes.iter().any(|scope| !allowed.contains(&scope.as_str())) {
-        form.fail("scopes", "Choose at least one permission.");
+        form.fail("scopes", t("Choose at least one permission."));
     }
     key.site_ids = site_limit(&mut form).await?;
     match form.text("expires_in_days").as_str() {
         "" => {}
         days @ ("30" | "90" | "365") => key.expires_at = days.parse::<i64>().ok().map(|days| now() + days * 24 * 3600),
-        _ => form.fail("expires_in_days", "Choose when the key expires."),
+        _ => form.fail("expires_in_days", t("Choose when the key expires.")),
     }
     form.finish()?;
     once(request.session()?, "newToken", add(&key).await?);
-    toast("Key created. Copy it now: it is shown only once.")?;
+    toast(&t("Key created. Copy it now: it is shown only once."))?;
     Ok(Redirect::back().status(303))
 }
 
@@ -255,7 +256,7 @@ async fn site_limit(form: &mut Form) -> laravel::Result<Option<Vec<String>>> {
     ids.dedup();
     let known = sites::store::active().await?;
     if ids.iter().any(|id| !known.iter().any(|site| site.id == *id)) {
-        form.fail("project_ids", "One of the chosen sites does not exist.");
+        form.fail("project_ids", t("One of the chosen sites does not exist."));
     }
     Ok(Some(ids))
 }
@@ -269,6 +270,6 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, request: Request)
     .await?;
     let key = key.filter(|key| may_revoke(&user, key)).or_abort(404)?;
     db::query!("DELETE FROM api_keys WHERE id = {key.id}").delete().await?;
-    toast("Key revoked. Requests using it now fail.")?;
+    toast(&t("Key revoked. Requests using it now fail."))?;
     Ok(Redirect::back().status(303))
 }

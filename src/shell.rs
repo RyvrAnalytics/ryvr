@@ -1,4 +1,4 @@
-//! What surrounds every page: shared data and security headers.
+//! What surrounds every page: shared data, the language and security headers.
 
 use laravel::http::{Method, Next, middleware};
 use laravel::inertia::{self, Props, props};
@@ -8,7 +8,9 @@ use serde_json::{Map, Value, json};
 
 use crate::domains::identity::User;
 use crate::domains::{installation, reporting::Analytics, sites};
+use crate::platform::lang;
 
+/// Shows a message on the next page. The caller translates it.
 pub(crate) fn toast(message: &str) -> laravel::Result<()> {
     inertia::flash("toast", json!({"type": "success", "message": message}))
 }
@@ -41,17 +43,35 @@ pub async fn read_form(mut request: Request, next: Next) -> laravel::Result<Resp
     Ok(next.run(request).await)
 }
 
+/// Chooses the language: the person's own choice, then what the browser asks for, then the
+/// install's default.
+#[middleware]
+pub async fn localize(request: Request, next: Next) -> laravel::Result<Response> {
+    let user: Option<User> = request.user().await?;
+    let locale = user
+        .and_then(|user| user.locale)
+        .and_then(|chosen| lang::supported(&chosen))
+        .or_else(|| request.header("accept-language").and_then(lang::negotiate))
+        .unwrap_or_else(lang::fallback);
+    lang::set(locale);
+    Ok(next.run(request).await)
+}
+
 pub struct HandleInertiaRequests;
 
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
         let user: Option<User> = request.user().await?;
         let workspace = user.as_ref().map(|u| u.role);
-        let user = user.map(|u| json!({ "id": u.id, "name": u.name, "email": u.email }));
+        let user = user.map(|u| json!({ "id": u.id, "name": u.name, "email": u.email, "locale": u.locale }));
         let session = request.session()?.clone();
 
+        let locale = lang::current();
         Ok(props! {
             name => "RYVR",
+            locale,
+            // Large and the same on every page, so the browser keeps them until the language changes.
+            strings => inertia::once(async move || lang::strings(locale)).once_as(format!("strings.{locale}")),
             auth => serde_json::json!({ "user": user }),
             workspace => inertia::lazy(async move || -> laravel::Result<Value> {
                 let Some(role) = workspace else { return Ok(Value::Null) };

@@ -2,4 +2,5 @@
 
 pub mod clickhouse;
 pub mod health;
+pub mod lang;
 pub mod mail;

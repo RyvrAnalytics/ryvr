@@ -14,6 +14,7 @@ use laravel::{crypt, db};
 use serde_json::{Map, Value};
 
 use super::{User, device, digest, now, password};
+use crate::platform::lang::t;
 
 pub(super) const DRIVER: &str = "ryvr";
 const COOKIE: &str = "ryvr_session";
@@ -120,7 +121,7 @@ impl Login {
                     .scalar()
                     .await?;
                 if hash.is_none_or(|hash| password::fingerprint(&PasswordHash::from(hash)) != self.proof) {
-                    laravel::abort!(401, "Your password changed. Sign in again.");
+                    return Err(laravel::abort_with(401, t("Your password changed. Sign in again.")));
                 }
             }
             db::query!(
@@ -162,7 +163,7 @@ impl Login {
 
     fn ended(&self) -> laravel::Result<()> {
         match self.user {
-            Some(_) => Err(laravel::abort_with(401, "You were signed out.")),
+            Some(_) => Err(laravel::abort_with(401, t("You were signed out."))),
             None => Ok(()),
         }
     }

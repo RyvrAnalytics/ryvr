@@ -15,6 +15,7 @@ use crate::domains::gate::{Capability::*, require};
 use crate::domains::identity::User;
 use crate::domains::installation;
 use crate::domains::sites::{Site, active_site, goals, store as sites};
+use crate::platform::lang::t;
 
 /// The breakdowns on a site's dashboard. The first tab loads with the page.
 const PANELS: &[(&str, &[&str])] = &[
@@ -66,7 +67,7 @@ fn read_query(request: &Request, ids: Vec<String>, zone: Tz) -> laravel::Result<
             continue;
         }
         let Ok(text) = std::str::from_utf8(value) else {
-            laravel::abort!(400, "The filter contains invalid text.");
+            return Err(laravel::abort_with(400, t("The filter contains invalid text.")));
         };
         if text.chars().count() <= 500 {
             filters.insert(dimension.to_owned(), text.to_owned());
@@ -245,7 +246,7 @@ async fn breakdown(
         return Ok(data(json!({"keys": keys, "property": property, "rows": rows})));
     }
     match analytics.breakdown(&q, &first(&pairs, "dimension"), limit).await {
-        Err(Error::Dimension) => Err(laravel::abort_with(422, "Unknown dimension.")),
+        Err(Error::Dimension) => Err(laravel::abort_with(422, t("Unknown dimension."))),
         rows => Ok(data(json!({"rows": rows.answer()?}))),
     }
 }
@@ -287,7 +288,7 @@ async fn download(
 ) -> laravel::Result<Response> {
     if !limits.0.allow(user.id.to_string(), EXPORTS_PER_MINUTE) {
         return Err(
-            laravel::abort_with(429, "Too many exports. Try again in a minute.").with_header("retry-after", "60")
+            laravel::abort_with(429, t("Too many exports. Try again in a minute.")).with_header("retry-after", "60")
         );
     }
     let q = read_query(&request, vec![site.id.clone()], site.zone())?;

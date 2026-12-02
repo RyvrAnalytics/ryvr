@@ -62,6 +62,8 @@ pub struct User {
     pub name: String,
     pub email: String,
     pub role: Role,
+    /// The language this person chose, if any.
+    pub locale: Option<String>,
     #[serde(skip)]
     pub password: PasswordHash,
     #[serde(skip)]

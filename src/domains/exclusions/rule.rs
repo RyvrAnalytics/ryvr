@@ -3,9 +3,11 @@ use std::net::IpAddr;
 
 use ipnet::IpNet;
 use serde::Serialize;
+use serde_json::{Value, json};
 
 use super::pattern;
 use crate::domains::lowercase;
+use crate::platform::lang::{t, tr, translatable};
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
 pub struct OperatorOption {
@@ -22,61 +24,78 @@ pub struct FieldOption {
 
 const EQUALS: OperatorOption = OperatorOption {
     value: "equals",
-    label: "is",
+    label: translatable("is"),
 };
 const CIDR: OperatorOption = OperatorOption {
     value: "cidr",
-    label: "is in range (CIDR)",
+    label: translatable("is in range (CIDR)"),
 };
 const TEXT_OPERATORS: &[OperatorOption] = &[
     EQUALS,
     OperatorOption {
         value: "contains",
-        label: "contains",
+        label: translatable("contains"),
     },
     OperatorOption {
         value: "starts_with",
-        label: "starts with",
+        label: translatable("starts with"),
     },
     OperatorOption {
         value: "regex",
-        label: "matches regex",
+        label: translatable("matches regex"),
+    },
+];
+
+const FIELDS: &[FieldOption] = &[
+    FieldOption {
+        value: "ip",
+        label: translatable("IP address"),
+        operators: &[EQUALS, CIDR],
+    },
+    FieldOption {
+        value: "user_agent",
+        label: translatable("User agent"),
+        operators: TEXT_OPERATORS,
+    },
+    FieldOption {
+        value: "path",
+        label: translatable("Page path"),
+        operators: TEXT_OPERATORS,
+    },
+    FieldOption {
+        value: "hostname",
+        label: translatable("Hostname"),
+        operators: TEXT_OPERATORS,
+    },
+    FieldOption {
+        value: "referrer",
+        label: translatable("Referrer"),
+        operators: TEXT_OPERATORS,
+    },
+    FieldOption {
+        value: "country",
+        label: translatable("Country code"),
+        operators: &[EQUALS],
     },
 ];
 
 pub fn field_options() -> &'static [FieldOption] {
-    &[
-        FieldOption {
-            value: "ip",
-            label: "IP address",
-            operators: &[EQUALS, CIDR],
-        },
-        FieldOption {
-            value: "user_agent",
-            label: "User agent",
-            operators: TEXT_OPERATORS,
-        },
-        FieldOption {
-            value: "path",
-            label: "Page path",
-            operators: TEXT_OPERATORS,
-        },
-        FieldOption {
-            value: "hostname",
-            label: "Hostname",
-            operators: TEXT_OPERATORS,
-        },
-        FieldOption {
-            value: "referrer",
-            label: "Referrer",
-            operators: TEXT_OPERATORS,
-        },
-        FieldOption {
-            value: "country",
-            label: "Country code",
-            operators: &[EQUALS],
-        },
-    ]
+    FIELDS
+}
+
+/// The fields and their conditions, named in the current language, for the forms.
+pub fn translated_fields() -> Vec<Value> {
+    field_options()
+        .iter()
+        .map(|field| {
+            let operators: Vec<_> = field
+                .operators
+                .iter()
+                .map(|op| json!({"value": op.value, "label": t(op.label)}))
+                .collect();
+            json!({"value": field.value, "label": t(field.label), "operators": operators})
+        })
+        .collect()
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -98,38 +117,44 @@ impl Rule {
         }
         let mut errors = ValidationErrors::new();
         if self.value.is_empty() {
-            errors.insert("value", "The value field is required.".into());
+            errors.insert("value", t("The value field is required."));
         } else if self.value.chars().count() > 500 {
-            errors.insert("value", "The value must not be longer than 500 characters.".into());
+            errors.insert("value", t("The value must not be longer than 500 characters."));
         }
         if self.note.chars().count() > 200 {
-            errors.insert("note", "The note must not be longer than 200 characters.".into());
+            errors.insert("note", t("The note must not be longer than 200 characters."));
         }
         let Some(field) = field_options().iter().find(|f| f.value == self.field) else {
-            errors.insert("field", "Choose what to match.".into());
+            errors.insert("field", t("Choose what to match."));
             return Err(errors);
         };
         if !field.operators.iter().any(|op| op.value == self.operator) {
-            errors.insert("operator", format!("That condition does not apply to {}.", field.label));
+            let message = tr(
+                "That condition does not apply to :field.",
+                &[("field", &t(field.label))],
+            );
+            errors.insert("operator", message);
             return Err(errors);
         }
         let error = match (self.operator.as_str(), field.value) {
-            ("regex", _) if pattern::compile(&self.value).is_none() => {
-                Some("This is not a valid regular expression. Lookarounds and backreferences are not supported.")
-            }
+            ("regex", _) if pattern::compile(&self.value).is_none() => Some(translatable(
+                "This is not a valid regular expression. Lookarounds and backreferences are not supported.",
+            )),
             ("cidr", _) if prefix(&self.value).is_none() => {
-                Some("Enter a range such as 203.0.113.0/24 or 2001:db8::/32.")
+                Some(translatable("Enter a range such as 203.0.113.0/24 or 2001:db8::/32."))
             }
-            ("equals", "ip") if address(&self.value).is_none() => Some("Enter a single IPv4 or IPv6 address."),
+            ("equals", "ip") if address(&self.value).is_none() => {
+                Some(translatable("Enter a single IPv4 or IPv6 address."))
+            }
             ("equals", "country") => {
                 self.value.make_ascii_uppercase();
                 (self.value.len() != 2 || !self.value.bytes().all(|b| b.is_ascii_uppercase()))
-                    .then_some("Use a two-letter country code, such as CA.")
+                    .then_some(translatable("Use a two-letter country code, such as CA."))
             }
             _ => None,
         };
         if let Some(message) = error {
-            errors.entry("value").or_insert_with(|| message.into());
+            errors.entry("value").or_insert_with(|| t(message));
         }
         if errors.is_empty() { Ok(()) } else { Err(errors) }
     }

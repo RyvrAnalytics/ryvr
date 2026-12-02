@@ -7,6 +7,7 @@ use regex::Regex;
 use serde_json::Value;
 
 use super::normalize_host;
+use crate::platform::lang::{t, tr};
 
 static DOMAIN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i-u)^(https?://)?([a-z0-9.-]+\.[a-z]{2,}|localhost)(:\d+)?/?$").expect("constant domain pattern")
@@ -55,11 +56,16 @@ impl Form {
 
     pub fn required(&mut self, key: &str, limit: usize) -> String {
         let v = self.text(key);
-        let label = key.replace('_', " ");
+        let label = label(key);
         if v.is_empty() {
-            self.fail(key, format!("The {label} field is required."));
+            self.fail(key, tr("The :label field is required.", &[("label", &label)]));
         } else if v.chars().count() > limit {
-            self.fail(key, format!("The {label} must not be longer than {limit} characters."));
+            let limit = limit.to_string();
+            let message = tr(
+                "The :label must not be longer than :limit characters.",
+                &[("label", &label), ("limit", &limit)],
+            );
+            self.fail(key, message);
         }
         v
     }
@@ -67,7 +73,7 @@ impl Form {
     pub fn one_of(&mut self, key: &str, choices: &[&str]) -> String {
         let v = self.text(key);
         if !choices.contains(&v.as_str()) {
-            self.fail(key, format!("The selected {key} is not valid."));
+            self.fail(key, tr("The selected :label is not valid.", &[("label", &label(key))]));
         }
         v
     }
@@ -75,7 +81,7 @@ impl Form {
     pub fn timezone(&mut self) -> String {
         let zone = self.text("timezone");
         if zone.parse::<chrono_tz::Tz>().is_err() {
-            self.fail("timezone", "Choose a timezone.");
+            self.fail("timezone", t("Choose a timezone."));
         }
         zone
     }
@@ -83,7 +89,7 @@ impl Form {
     pub fn domain(&mut self) -> String {
         let domain = self.required("domain", 255);
         if !domain.is_empty() && !is_domain(&domain) {
-            self.fail("domain", "Enter a domain such as example.com.");
+            self.fail("domain", t("Enter a domain such as example.com."));
         }
         normalize_host(&domain)
     }
@@ -96,7 +102,7 @@ impl Form {
                 if host.len() > 255 || !HOSTNAME.is_match(host) {
                     if !self.errors.errors().contains_key("allowed_hostnames") {
                         self.errors
-                            .add("allowed_hostnames", format!("{host} is not a hostname."));
+                            .add("allowed_hostnames", tr(":host is not a hostname.", &[("host", host)]));
                     }
                 } else {
                     hosts.push(normalize_host(host));
@@ -104,7 +110,7 @@ impl Form {
             }
         }
         if hosts.len() > 50 {
-            self.fail("allowed_hostnames", "Add at most 50 hostnames.");
+            self.fail("allowed_hostnames", t("Add at most 50 hostnames."));
         }
         hosts
     }
@@ -121,5 +127,20 @@ impl Form {
         } else {
             Err(self.errors.into())
         }
+    }
+}
+
+/// The name of a field inside a message, in the current language.
+fn label(key: &str) -> String {
+    match key {
+        "name" => t("name"),
+        "site_name" => t("site name"),
+        "workspace" => t("workspace"),
+        "domain" => t("domain"),
+        "value" => t("value"),
+        "role" => t("role"),
+        "type" => t("type"),
+        "environment" => t("environment"),
+        _ => key.replace('_', " "),
     }
 }

@@ -3,6 +3,7 @@ use laravel::validation::InvalidInput;
 use serde_json::{Value, json};
 
 use super::{Rule, field_options};
+use crate::platform::lang::t;
 
 impl db::FromRow for Rule {
     fn from_row(row: &db::AnyRow) -> laravel::Result<Self> {
@@ -76,8 +77,8 @@ pub fn show(rules: &[Rule]) -> Vec<Value> {
                 .iter()
                 .flat_map(|f| f.operators)
                 .find(|op| op.value == r.operator);
-            json!({"id": r.id, "field": r.field, "field_label": field.map_or(r.field.as_str(), |f| f.label),
-            "operator": r.operator, "operator_label": op.map_or("", |op| op.label), "value": r.value,
+            json!({"id": r.id, "field": r.field, "field_label": field.map_or(r.field.clone(), |f| t(f.label)),
+            "operator": r.operator, "operator_label": op.map_or(String::new(), |op| t(op.label)), "value": r.value,
             "note": r.note, "enabled": r.enabled})
         })
         .collect()

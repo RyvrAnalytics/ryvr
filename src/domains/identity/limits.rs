@@ -6,6 +6,7 @@ use laravel::http::Request;
 use sha2::{Digest, Sha256};
 
 use super::now;
+use crate::platform::lang::t;
 
 /// Bounds the memory of the limiter.
 const MAX_KEYS: usize = 200_000;
@@ -49,7 +50,7 @@ impl Limiter {
         if self.allow(&format!("{what}|{}", network(request.ip())), limit) {
             Ok(())
         } else {
-            Err(laravel::abort_with(429, "Too many requests. Try again in a minute."))
+            Err(laravel::abort_with(429, t("Too many requests. Try again in a minute.")))
         }
     }
 }

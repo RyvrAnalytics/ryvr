@@ -8,8 +8,7 @@ use super::form::Form;
 use super::limits::{Limiter, network};
 use super::two_factor::{self, LOCK_AFTER};
 use super::{User, device, mail, now, password, session};
-
-const BAD_CREDENTIALS: &str = "These credentials do not match our records.";
+use crate::platform::lang::{t, t_in, tr};
 
 #[laravel::auth::page(login)]
 pub async fn create(request: Request) -> laravel::Result<Response> {
@@ -24,7 +23,7 @@ pub async fn create(request: Request) -> laravel::Result<Response> {
     let status = request
         .session()?
         .pull::<String>("status")
-        .or_else(|| expired.then(|| "That reset link has expired. Ask for a new one.".to_owned()));
+        .or_else(|| expired.then(|| t("That reset link has expired. Ask for a new one.")));
 
     Ok(inertia::render(
         "auth/Login",
@@ -48,11 +47,11 @@ pub async fn store(auth: Auth<User>, limits: Inject<Limiter>, request: Request) 
         None => limits.allow(&pair, 5) && limits.allow(&account, 20),
     };
     if !allowed {
-        invalid!(email => "Too many sign-in attempts. Try again in a minute.");
+        invalid!(email => t("Too many sign-in attempts. Try again in a minute."));
     }
     let right = password::check(user.as_ref(), form.raw("password")).await?;
     let Some(user) = user.filter(|_| right) else {
-        invalid!(email => BAD_CREDENTIALS);
+        invalid!(email => t("These credentials do not match our records."));
     };
     limits.reset(&pair);
     limits.reset(&account);
@@ -118,11 +117,12 @@ pub async fn answer(auth: Auth<User>, limits: Inject<Limiter>, request: Request)
     };
     let form = Form::read(&request)?;
     if !limits.allow(&format!("totp|{}", user.id), 5) {
-        invalid!(code => "Too many attempts. Try again in a minute.");
+        invalid!(code => t("Too many attempts. Try again in a minute."));
     }
     let wait = two_factor::find(user.id).await?.map_or(0, |two| two.locked_until) - now();
     if wait > 0 {
-        invalid!(code => format!("Too many wrong codes. Try again in {} minutes.", wait / 60 + 1));
+        let minutes = (wait / 60 + 1).to_string();
+        invalid!(code => tr("Too many wrong codes. Try again in :minutes minutes.", &[("minutes", &minutes)]));
     }
     let recovery = form.text("recovery_code");
     let right = if recovery.is_empty() {
@@ -132,17 +132,22 @@ pub async fn answer(auth: Auth<User>, limits: Inject<Limiter>, request: Request)
     };
     let failures = two_factor::record(user.id, right).await?;
     if failures == LOCK_AFTER && mail::enabled() {
+        let locale = mail::locale_of(&user);
         mail::notify(
             user.email.clone(),
-            "Wrong two-factor codes on your RYVR account",
-            "Someone who knows your password entered several wrong two-factor codes. If this was not you, change your password now.\n".into(),
+            t_in(locale, "Wrong two-factor codes on your RYVR account", &[]),
+            t_in(
+                locale,
+                "Someone who knows your password entered several wrong two-factor codes. If this was not you, change your password now.",
+                &[],
+            ) + "\n",
         )?;
     }
     if !right && recovery.is_empty() {
-        invalid!(code => "The code was not correct.");
+        invalid!(code => t("The code was not correct."));
     }
     if !right {
-        invalid!(recovery_code => "The code was not correct.");
+        invalid!(recovery_code => t("The code was not correct."));
     }
     session::sign_in(&auth, session, &user, remember).await
 }

@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use super::form::Form;
 use super::{Role, User, changed, has_role, invitations, toast_error};
 use crate::domains::gate::Capability::{ManageMembers, ManageOwners};
+use crate::platform::lang::t;
 use crate::shell::toast;
 
 /// Keeps admins from changing owners.
@@ -80,9 +81,9 @@ pub async fn update(Authenticated(user): Authenticated<User>, request: Request) 
         return Err(changed());
     };
     if !set_role(&user, &target, role).await? {
-        invalid!(role => "There must be at least one owner.");
+        invalid!(role => t("There must be at least one owner."));
     }
-    toast("Role updated.")?;
+    toast(&t("Role updated."))?;
     Ok(Redirect::back().status(303))
 }
 
@@ -95,7 +96,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, request: Request)
     if remove(&user, &target).await? {
         toast(&format!("{} was removed.", target.name))?;
     } else {
-        toast_error("There must be at least one owner.")?;
+        toast_error(&t("There must be at least one owner."))?;
     }
     Ok(Redirect::back().status(303))
 }

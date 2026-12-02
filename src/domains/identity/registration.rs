@@ -10,6 +10,7 @@ use super::form::Form;
 use super::invitations::{self, Invitation};
 use super::limits::Limiter;
 use super::{Role, User, password, session};
+use crate::platform::lang::t;
 
 /// The invitation the visitor opened before creating an account.
 async fn pending(session: &Session) -> laravel::Result<Option<Invitation>> {
@@ -45,26 +46,26 @@ pub async fn store(auth: Auth<User>, limits: Inject<Limiter>, request: Request) 
     let added = match invited {
         Some(invitation) => {
             if invitation.email != email {
-                invalid!(email => "Use the address the invitation was sent to.");
+                invalid!(email => t("Use the address the invitation was sent to."));
             }
             let Some(added) = invitations::accept(&invitation, &name, chosen).await? else {
-                invalid!(email => "This invitation is no longer valid.");
+                invalid!(email => t("This invitation is no longer valid."));
             };
             added
         }
         None => {
             // Checked again when the account is added; this only avoids hashing for nothing.
             if User::query().exists().await? {
-                invalid!(email => "Sign-ups are closed. Ask an admin for an invitation.");
+                invalid!(email => t("Sign-ups are closed. Ask an admin for an invitation."));
             }
             let Some(added) = add_first_owner(&name, &email, chosen).await? else {
-                invalid!(email => "Sign-ups are closed. Ask an admin for an invitation.");
+                invalid!(email => t("Sign-ups are closed. Ask an admin for an invitation."));
             };
             added
         }
     };
     let Some(user) = added else {
-        invalid!(email => "This address already has an account. Sign in instead.");
+        invalid!(email => t("This address already has an account. Sign in instead."));
     };
     session::sign_in(&auth, session, &user, false).await
 }

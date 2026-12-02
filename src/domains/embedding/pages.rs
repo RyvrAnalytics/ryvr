@@ -14,6 +14,7 @@ use crate::domains::gate::{Capability::ManageEmbeds, require};
 use crate::domains::identity::User;
 use crate::domains::sites::forms::Form;
 use crate::domains::sites::store as sites;
+use crate::platform::lang::{t, tr};
 use crate::shell::toast;
 
 const MAX_KEYS: usize = 20;
@@ -74,7 +75,7 @@ async fn read(request: &Request) -> laravel::Result<Limits> {
     let name = form.required("name", 100);
     let max_ttl = form.text("max_ttl_seconds").parse().unwrap_or_default();
     if !TTL_CHOICES.contains(&max_ttl) {
-        form.fail("max_ttl_seconds", "Choose how long tokens may live.");
+        form.fail("max_ttl_seconds", t("Choose how long tokens may live."));
     }
     let mut allowed = Vec::new();
     for origin in list("allowed_origins") {
@@ -82,15 +83,20 @@ async fn read(request: &Request) -> laravel::Result<Limits> {
             Some(origin) => allowed.push(origin),
             None => form.fail(
                 "allowed_origins",
-                format!(
-                    "{origin:?} is not an allowed origin. Use https://host, https://*.host, or http://localhost:port for development."
+                tr(
+                    ":origin is not an allowed origin. Use https://host, https://*.host, or http://localhost:port for development.",
+                    &[("origin", &format!("{origin:?}"))],
                 ),
             ),
         }
     }
     let allowed = unique(allowed);
     if allowed.is_empty() || allowed.len() > MAX_ORIGINS {
-        form.fail("allowed_origins", format!("Add between 1 and {MAX_ORIGINS} origins."));
+        let most = MAX_ORIGINS.to_string();
+        form.fail(
+            "allowed_origins",
+            tr("Add between 1 and :most origins.", &[("most", &most)]),
+        );
     }
     let chosen = unique(list("widgets"));
     let widgets: Vec<_> = WIDGETS
@@ -99,7 +105,7 @@ async fn read(request: &Request) -> laravel::Result<Limits> {
         .filter(|w| chosen.contains(w))
         .collect();
     if widgets.is_empty() || widgets.len() != chosen.len() {
-        form.fail("widgets", "Choose at least one widget.");
+        form.fail("widgets", t("Choose at least one widget."));
     }
     // Without a choice, the key covers every site, also those added later.
     let mut ids = unique(list("project_ids"));
@@ -107,7 +113,7 @@ async fn read(request: &Request) -> laravel::Result<Limits> {
     if !ids.is_empty() {
         let known = sites::active().await?;
         if ids.iter().any(|id| !known.iter().any(|s| s.id == *id)) {
-            form.fail("project_ids", "One of the chosen sites does not exist.");
+            form.fail("project_ids", t("One of the chosen sites does not exist."));
         }
     }
     form.finish()?;
@@ -123,13 +129,13 @@ async fn read(request: &Request) -> laravel::Result<Limits> {
 async fn create(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Redirect> {
     let limits = read(&request).await?;
     if store::keys().await?.len() >= MAX_KEYS {
-        laravel::validation::invalid!(name => "There are too many embed keys. Revoke one first.");
+        laravel::validation::invalid!(name => t("There are too many embed keys. Revoke one first."));
     }
     issue(
         &request,
         &limits,
         &user,
-        "Embed key created. Copy the secret now: it is shown only once.",
+        &t("Embed key created. Copy the secret now: it is shown only once."),
     )
     .await
 }
@@ -150,7 +156,7 @@ async fn find(request: &Request) -> laravel::Result<Key> {
 async fn update(request: Request) -> laravel::Result<Redirect> {
     let key = find(&request).await?;
     store::update(&key.id, &read(&request).await?).await?;
-    toast("Embed key updated.")?;
+    toast(&t("Embed key updated."))?;
     Ok(Redirect::back().status(303))
 }
 
@@ -158,13 +164,13 @@ async fn update(request: Request) -> laravel::Result<Redirect> {
 /// without downtime.
 async fn rotate(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Redirect> {
     let key = find(&request).await?;
-    let message = "New key created. Deploy it, then revoke the old one.";
-    issue(&request, &key.limits, &user, message).await
+    let message = t("New key created. Deploy it, then revoke the old one.");
+    issue(&request, &key.limits, &user, &message).await
 }
 
 async fn remove(request: Request) -> laravel::Result<Redirect> {
     let key = find(&request).await?;
     store::delete(&key.id).await?;
-    toast("Embed key revoked. Its tokens stop working now.")?;
+    toast(&t("Embed key revoked. Its tokens stop working now."))?;
     Ok(Redirect::back().status(303))
 }

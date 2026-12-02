@@ -14,7 +14,7 @@ use crate::domains::sites::secrets::{KeyResult, SecretKey, SecretKeys};
 use crate::domains::{embedding, exclusions, identity, ingestion, installation, reporting, sites};
 use crate::platform::clickhouse::Client;
 use crate::platform::{health, mail};
-use crate::shell::{HandleInertiaRequests, content_security_policy, read_form};
+use crate::shell::{HandleInertiaRequests, content_security_policy, localize, read_form};
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
@@ -106,6 +106,7 @@ pub fn configure() -> ApplicationBuilder {
                 web.prepend(read_form)
                     .prepend(identity::same_origin)
                     .prepend(identity::remember_cookie)
+                    .append(localize)
                     .append(identity::intended)
                     .append(content_security_policy)
                     .append(inertia::middleware(HandleInertiaRequests));

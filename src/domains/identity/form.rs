@@ -6,6 +6,7 @@ use serde_json::Value;
 
 use super::password;
 use crate::domains::sites::forms;
+use crate::platform::lang::t;
 
 /// What account forms need beyond the usual fields.
 pub(super) struct Form {
@@ -62,7 +63,7 @@ impl Form {
     pub fn email(&mut self) -> String {
         let email = clean_email(&self.text("email"));
         if email.is_none() {
-            self.fail("email", "Enter a valid email address.");
+            self.fail("email", t("Enter a valid email address."));
         }
         email.unwrap_or_default()
     }
@@ -72,7 +73,7 @@ impl Form {
         if let Some(problem) = password::problem(&chosen) {
             self.fail("password", problem);
         } else if chosen != self.raw("password_confirmation") {
-            self.fail("password", "The passwords do not match.");
+            self.fail("password", t("The passwords do not match."));
         }
         chosen
     }

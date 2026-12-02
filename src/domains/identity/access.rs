@@ -6,6 +6,7 @@ use laravel::prelude::*;
 use url::Url;
 
 use super::{User, now};
+use crate::platform::lang::t;
 
 const INTENDED: &str = "url.intended";
 const INTENDED_COOKIE: &str = "ryvr_intended";
@@ -17,7 +18,7 @@ const CONFIRMED_FOR: i64 = 3 * 3600;
 pub async fn same_origin(request: Request, next: Next) -> laravel::Result<Response> {
     let reads = matches!(*request.method(), Method::GET | Method::HEAD | Method::OPTIONS);
     if !reads && !from_here(&request) {
-        laravel::abort!(403, "You do not have access to this.");
+        return Err(laravel::abort_with(403, t("You do not have access to this.")));
     }
     Ok(next.run(request).await)
 }
@@ -91,7 +92,7 @@ pub async fn confirmed(
         return Ok(next.run(request).await);
     }
     if request.expects_json() {
-        laravel::abort!(423, "Confirm your password first.");
+        return Err(laravel::abort_with(423, t("Confirm your password first.")));
     }
     if *request.method() == Method::GET {
         session.put(INTENDED, request.full_url());

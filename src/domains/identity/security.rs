@@ -9,6 +9,7 @@ use super::form::Form;
 use super::limits::Limiter;
 use super::two_factor::{self, TwoFactor};
 use super::{User, passkeys, password, profile, session};
+use crate::platform::lang::t;
 use crate::shell::toast;
 
 async fn two_factor(user: &User) -> laravel::Result<TwoFactor> {
@@ -34,7 +35,7 @@ pub async fn enable(Authenticated(user): Authenticated<User>) -> laravel::Result
 
 pub async fn disable(Authenticated(user): Authenticated<User>) -> laravel::Result<Redirect> {
     two_factor::disable(user.id).await?;
-    toast("Two-factor authentication is off.")?;
+    toast(&t("Two-factor authentication is off."))?;
     Ok(Redirect::back().status(303))
 }
 
@@ -45,13 +46,13 @@ pub async fn confirm(
 ) -> laravel::Result<Redirect> {
     let form = Form::read(&request)?;
     if !limits.allow(&format!("totp|{}", user.id), 5) {
-        invalid!(code => "Too many attempts. Try again in a minute.");
+        invalid!(code => t("Too many attempts. Try again in a minute."));
     }
     let two = two_factor(&user).await?;
     if !two_factor::check_code(user.id, &two, &form.text("code")).await? || !two_factor::confirm(user.id, &two).await? {
-        invalid!(code => "The code was not correct.");
+        invalid!(code => t("The code was not correct."));
     }
-    toast("Two-factor authentication is on.")?;
+    toast(&t("Two-factor authentication is on."))?;
     Ok(Redirect::back().status(303))
 }
 
@@ -77,7 +78,7 @@ pub async fn recovery_codes(Authenticated(user): Authenticated<User>) -> laravel
 
 pub async fn new_recovery_codes(Authenticated(user): Authenticated<User>) -> laravel::Result<Redirect> {
     laravel::abort_unless(two_factor::replace_codes(user.id).await?, 404)?;
-    toast("New recovery codes created.")?;
+    toast(&t("New recovery codes created."))?;
     Ok(Redirect::back().status(303))
 }
 

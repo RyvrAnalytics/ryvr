@@ -19,6 +19,7 @@ use webauthn_rs::prelude::{
 
 use super::limits::Limiter;
 use super::{User, access, device, now, session};
+use crate::platform::lang::{t, tr, translatable};
 use crate::shell::toast;
 
 const REGISTRATION: &str = "passkey_registration";
@@ -26,7 +27,6 @@ const CHALLENGE: &str = "passkey_challenge";
 /// How long the browser has to answer, as the options tell it.
 const ANSWER_WITHIN: i64 = 300;
 const MAX_BODY: usize = 64 << 10;
-const UNVERIFIED: &str = "The passkey could not be verified.";
 
 /// A stored passkey, as the security page lists it.
 pub struct Listed {
@@ -69,20 +69,28 @@ pub async fn props(user: i64) -> laravel::Result<Vec<Value>> {
 }
 
 fn ago(seconds: i64) -> String {
-    for (size, unit) in [
-        (365 * 86400, "year"),
-        (30 * 86400, "month"),
-        (86400, "day"),
-        (3600, "hour"),
-        (60, "minute"),
+    for (size, one, several) in [
+        (
+            365 * 86400,
+            translatable("1 year ago"),
+            translatable(":count years ago"),
+        ),
+        (
+            30 * 86400,
+            translatable("1 month ago"),
+            translatable(":count months ago"),
+        ),
+        (86400, translatable("1 day ago"), translatable(":count days ago")),
+        (3600, translatable("1 hour ago"), translatable(":count hours ago")),
+        (60, translatable("1 minute ago"), translatable(":count minutes ago")),
     ] {
         match seconds / size {
-            1 => return format!("1 {unit} ago"),
-            n if n > 1 => return format!("{n} {unit}s ago"),
+            1 => return t(one),
+            n if n > 1 => return tr(several, &[("count", &n.to_string())]),
             _ => {}
         }
     }
-    "just now".into()
+    t("just now")
 }
 
 /// This install as a relying party: its address decides which passkeys work here. An address such
@@ -127,13 +135,13 @@ fn keep<T: Serialize>(session: &Session, key: &str, state: T) {
 fn take<T: DeserializeOwned>(session: &Session, key: &str) -> laravel::Result<T> {
     match session.pull::<Ceremony<T>>(key) {
         Some(ceremony) if now() <= ceremony.until => Ok(ceremony.state),
-        _ => Err(laravel::abort_with(422, "The passkey request expired. Try again.")),
+        _ => Err(laravel::abort_with(422, t("The passkey request expired. Try again."))),
     }
 }
 
 /// The name a person gave, and what the browser answered.
 fn read<T: DeserializeOwned>(request: &Request) -> laravel::Result<(String, T)> {
-    let unreadable = || laravel::abort_with(400, "The request could not be read.");
+    let unreadable = || laravel::abort_with(400, t("The request could not be read."));
     let mut fields: BTreeMap<String, Value> = request.parse().map_err(|_| unreadable())?;
     let credential = fields
         .remove("credential")
@@ -151,7 +159,7 @@ fn read<T: DeserializeOwned>(request: &Request) -> laravel::Result<(String, T)> 
 }
 
 fn unverified() -> laravel::Error {
-    laravel::abort_with(422, UNVERIFIED)
+    laravel::abort_with(422, t("The passkey could not be verified."))
 }
 
 async fn stored(user: i64) -> laravel::Result<Vec<Passkey>> {
@@ -184,7 +192,7 @@ pub async fn store(Authenticated(user): Authenticated<User>, request: Request) -
         .map_err(|_| unverified())?;
     let name = name.trim();
     if name.is_empty() || name.chars().count() > 100 {
-        invalid!(name => "Give the passkey a name of at most 100 characters.");
+        invalid!(name => t("Give the passkey a name of at most 100 characters."));
     }
     let (id, raw, created) = (credential_id(&passkey), serde_json::to_string(&passkey)?, now());
     let added = db::query!(
@@ -195,11 +203,11 @@ pub async fn store(Authenticated(user): Authenticated<User>, request: Request) -
     .await;
     match added {
         Err(error) if db::is_unique_violation(&error) => {
-            invalid!(name => "This passkey is already registered.");
+            invalid!(name => t("This passkey is already registered."));
         }
         added => added?,
     };
-    toast("Passkey added.")?;
+    toast(&t("Passkey added."))?;
     Ok(Json(json!({"ok": true})))
 }
 
@@ -212,7 +220,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, request: Request)
         .delete()
         .await?;
     laravel::abort_if(removed == 0, 404)?;
-    toast("Passkey removed.")?;
+    toast(&t("Passkey removed."))?;
     Ok(Redirect::back().status(303))
 }
 
@@ -230,7 +238,7 @@ pub async fn challenge(limits: Inject<Limiter>, request: Request) -> laravel::Re
 /// may have been copied, so it is refused.
 async fn verify(limits: &Limiter, request: &Request) -> laravel::Result<User> {
     if !limits.allow(&format!("passkey|{}", super::network(request.ip())), 10) {
-        return Err(laravel::abort_with(429, "Too many attempts. Try again in a minute."));
+        return Err(laravel::abort_with(429, t("Too many attempts. Try again in a minute.")));
     }
     let (_, credential) = read::<PublicKeyCredential>(request)?;
     let state: DiscoverableAuthentication = take(request.session()?, CHALLENGE)?;

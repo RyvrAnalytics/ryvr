@@ -10,10 +10,11 @@ use super::goals::{self, Goal};
 use super::secrets::SecretKeys;
 use super::{Site, store};
 use crate::config::Ryvr;
-use crate::domains::exclusions::{self, field_options};
+use crate::domains::exclusions::{self, translated_fields};
 use crate::domains::gate::{Capability::*, require};
 use crate::domains::identity::User;
 use crate::platform::clickhouse::Client;
+use crate::platform::lang::t;
 use crate::shell::{once, toast};
 
 pub fn routes(route: &mut Router) {
@@ -57,7 +58,7 @@ async fn add(request: Request) -> laravel::Result<Redirect> {
     let zone = form.timezone();
     form.finish()?;
     let site = store::add(&name, &domain, &zone).await?;
-    toast("Site added.")?;
+    toast(&t("Site added."))?;
     Ok(Redirect::to(format!("/sites/{}", site.id)).status(303))
 }
 
@@ -91,7 +92,7 @@ async fn edit(
                 "timezone": site.timezone, "environment": site.environment, "hash_routing": site.hash_routing,
                 "ingest_key": manage.then_some(&site.ingest_key)}),
             scriptUrl => format!("{tracker}/r.js"), timezones => timezones(), rules => exclusions::store::show(&rules),
-            orgRules => exclusions::store::show(&org_rules), goals, fields => field_options(),
+            orgRules => exclusions::store::show(&org_rules), goals, fields => translated_fields(),
             canManage => manage, canManageGoals => user.role.can(ManageGoals), canManageExclusions => user.role.can(ManageExclusions),
             clientIp => request.ip().to_string(), secretKeys => secret_keys,
         },
@@ -108,13 +109,15 @@ async fn update(Extension(mut site): Extension<Site>, request: Request) -> larav
     site.hash_routing = form.boolean("hash_routing");
     form.finish()?;
     store::update(&site).await?;
-    toast("Site settings saved.")?;
+    toast(&t("Site settings saved."))?;
     Ok(Redirect::back().status(303))
 }
 
 async fn rotate(Extension(site): Extension<Site>) -> laravel::Result<Redirect> {
     store::rotate_key(&site.id).await?;
-    toast("New tracking key created. Update the snippet on your site; the old key no longer works.")?;
+    toast(&t(
+        "New tracking key created. Update the snippet on your site; the old key no longer works.",
+    ))?;
     Ok(Redirect::back().status(303))
 }
 
@@ -130,13 +133,15 @@ async fn remove(
     request: Request,
 ) -> laravel::Result<Redirect> {
     if Form::read(&request)?.text("confirm") != site.domain {
-        laravel::validation::invalid!(confirm => "Type the domain exactly to confirm.");
+        laravel::validation::invalid!(confirm => t("Type the domain exactly to confirm."));
     }
     store::delete(&site.id).await?;
     if events.erase_site(&site.id).await.is_err() {
-        toast("Site deleted. Its data is erased as soon as the event store answers.")?;
+        toast(&t(
+            "Site deleted. Its data is erased as soon as the event store answers.",
+        ))?;
     } else {
-        toast("Site and all of its data deleted.")?;
+        toast(&t("Site and all of its data deleted."))?;
     }
     Ok(Redirect::to("/sites").status(303))
 }
@@ -151,17 +156,17 @@ async fn add_goal(Extension(site): Extension<Site>, request: Request) -> laravel
         value: form.required("value", 500),
     };
     if goal.kind == "pageview" && !goal.value.starts_with('/') {
-        form.fail("value", "Start the path with a slash.");
+        form.fail("value", t("Start the path with a slash."));
     }
     form.finish()?;
     goals::add_goal(&goal).await?;
-    toast("Goal added.")?;
+    toast(&t("Goal added."))?;
     Ok(Redirect::back().status(303))
 }
 
 async fn delete_goal(Extension(site): Extension<Site>, request: Request) -> laravel::Result<Redirect> {
     goals::delete_goal(&site.id, request.route("id").or_abort(404)?).await?;
-    toast("Goal removed.")?;
+    toast(&t("Goal removed."))?;
     Ok(Redirect::back().status(303))
 }
 
@@ -184,6 +189,6 @@ async fn delete_secret(
 ) -> laravel::Result<Redirect> {
     keys.delete_secret_key(&site.id, request.route("id").or_abort(404)?)
         .await?;
-    toast("Secret ingest key revoked.")?;
+    toast(&t("Secret ingest key revoked."))?;
     Ok(Redirect::back().status(303))
 }

@@ -11,6 +11,7 @@ use super::limits::Limiter;
 use super::members::{may_manage, read_role};
 use super::{Role, User, changed, digest, has_role, mail, now, password, registration};
 use crate::domains::installation;
+use crate::platform::lang::{t, tr};
 use crate::shell::{once, toast};
 
 const LIFETIME: i64 = 7 * 24 * 3600;
@@ -146,10 +147,10 @@ pub async fn store(
     form.finish()?;
     let Some(role) = role else { return Err(changed()) };
     if !limits.allow(&format!("invite|{}", user.id), 20) {
-        invalid!(email => "Too many invitations. Try again in a minute.");
+        invalid!(email => t("Too many invitations. Try again in a minute."));
     }
     if User::by_email(&email).await?.is_some() {
-        invalid!(email => "This person is already a member.");
+        invalid!(email => t("This person is already a member."));
     }
     let token = invite(&email, role, &user).await?;
     once(
@@ -158,20 +159,26 @@ pub async fn store(
         format!("{}/invitations/{token}", request.origin()),
     );
     if !mail::enabled() {
-        toast("Invitation created. Send the link to them.")?;
+        toast(&t("Invitation created. Send the link to them."))?;
         return Ok(Redirect::back().status(303));
     }
     let name = install().await?;
     let body = format!(
-        "{} invited you to {name} on RYVR.\n\nAccept the invitation:\n{}/invitations/{token}\n\nThe link works for seven days.\n",
-        user.name,
-        mail::base_url()
+        "{}\n\n{}\n{}/invitations/{token}\n\n{}\n",
+        tr(
+            ":inviter invited you to :workspace on RYVR.",
+            &[("inviter", &user.name), ("workspace", &name)]
+        ),
+        t("Accept the invitation:"),
+        mail::base_url(),
+        t("The link works for seven days."),
     );
-    match mail::send(&email, &format!("You are invited to {name}"), body).await {
-        Ok(()) => toast("Invitation sent.")?,
+    let subject = tr("You are invited to :workspace", &[("workspace", &name)]);
+    match mail::send(&email, &subject, body).await {
+        Ok(()) => toast(&t("Invitation sent."))?,
         Err(error) => {
             laravel::report(error);
-            super::toast_error("The email could not be sent. Send the link yourself.")?;
+            super::toast_error(&t("The email could not be sent. Send the link yourself."))?;
         }
     }
     Ok(Redirect::back().status(303))
@@ -184,14 +191,14 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, request: Request)
         return Err(changed());
     }
     revoke(&user, &invitation).await?;
-    toast("Invitation revoked.")?;
+    toast(&t("Invitation revoked."))?;
     Ok(Redirect::back().status(303))
 }
 
 pub async fn show(auth: Auth<User>, request: Request) -> laravel::Result<Page> {
     let token = request.route("token").unwrap_or_default();
     let Some(invitation) = find(token).await? else {
-        return Err(abort_with(404, "This invitation has expired or was already used."));
+        return Err(abort_with(404, t("This invitation has expired or was already used.")));
     };
     let user = auth.user().await?;
     if user.is_none() {

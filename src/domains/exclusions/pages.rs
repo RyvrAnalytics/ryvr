@@ -1,10 +1,11 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use super::{Rule, field_options, store};
+use super::{Rule, store, translated_fields};
 use crate::domains::gate::{Capability::*, require};
 use crate::domains::identity::User;
 use crate::domains::sites::{active_site, forms::Form};
+use crate::platform::lang::t;
 use crate::shell::toast;
 
 pub fn routes(route: &mut Router) {
@@ -30,7 +31,7 @@ async fn index(Authenticated(user): Authenticated<User>, request: Request) -> la
     Ok(inertia::render(
         "workspace/Exclusions",
         props! {
-            rules => store::show(&store::own("").await?), fields => field_options(),
+            rules => store::show(&store::own("").await?), fields => translated_fields(),
             canManage => user.role.can(ManageExclusions), clientIp => request.ip().to_string(),
         },
     ))
@@ -46,7 +47,7 @@ async fn add(request: Request) -> laravel::Result<Redirect> {
         ..Rule::default()
     };
     store::add(request.route("site").unwrap_or_default(), rule).await?;
-    toast("Exclusion rule added. It applies to new traffic now.")?;
+    toast(&t("Exclusion rule added. It applies to new traffic now."))?;
     Ok(Redirect::back().status(303))
 }
 
@@ -67,6 +68,6 @@ async fn remove(request: Request) -> laravel::Result<Redirect> {
         request.route("id").or_abort(404)?,
     )
     .await?;
-    toast("Exclusion rule removed.")?;
+    toast(&t("Exclusion rule removed."))?;
     Ok(Redirect::back().status(303))
 }

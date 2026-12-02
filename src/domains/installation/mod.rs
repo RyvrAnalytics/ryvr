@@ -10,6 +10,7 @@ use crate::domains::sites::{
     forms::{Form, timezones},
     store as sites,
 };
+use crate::platform::lang::t;
 use crate::shell::toast;
 
 #[derive(Debug, Serialize)]
@@ -117,12 +118,12 @@ async fn update(request: Request) -> laravel::Result<Redirect> {
     };
     form.finish()?;
     save(&settings).await?;
-    toast("Settings saved.")?;
+    toast(&t("Settings saved."))?;
     Ok(Redirect::back().status(303))
 }
 
 async fn restore(Params(id): Params<String>) -> laravel::Result<Redirect> {
     sites::restore(&id).await?;
-    toast("Site restored. It is collecting again.")?;
+    toast(&t("Site restored. It is collecting again."))?;
     Ok(Redirect::back().status(303))
 }

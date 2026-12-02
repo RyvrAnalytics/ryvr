@@ -8,9 +8,9 @@ use laravel::validation::invalid;
 use super::form::Form;
 use super::limits::Limiter;
 use super::{User, device, digest, mail, now, password, profile};
+use crate::platform::lang::{t, t_in, translatable};
 
-const SENT: &str = "If that address has an account, a reset link is on its way.";
-const EXPIRED: &str = "That reset link has expired. Ask for a new one.";
+const EXPIRED: &str = translatable("That reset link has expired. Ask for a new one.");
 const LIFETIME: i64 = 3600;
 
 /// Returns the plain token, which is not stored.
@@ -61,13 +61,28 @@ pub async fn send(limits: Inject<Limiter>, request: Request) -> laravel::Result<
     if limits.allow(&format!("reset address|{email}"), 2)
         && let Some(user) = User::by_email(&email).await?
     {
+        let locale = mail::locale_of(&user);
         let body = format!(
-            "Someone asked to reset the password for your RYVR account.\n\nChoose a new password:\n{}\n\nThe link works for one hour. If this was not you, ignore this message.\n",
-            link(user.id).await?
+            "{}\n\n{}\n{}\n\n{}\n",
+            t_in(
+                locale,
+                "Someone asked to reset the password for your RYVR account.",
+                &[]
+            ),
+            t_in(locale, "Choose a new password:", &[]),
+            link(user.id).await?,
+            t_in(
+                locale,
+                "The link works for one hour. If this was not you, ignore this message.",
+                &[]
+            ),
         );
-        mail::notify(user.email, "Reset your RYVR password", body)?;
+        mail::notify(user.email, t_in(locale, "Reset your RYVR password", &[]), body)?;
     }
-    request.session()?.put("status", SENT);
+    request.session()?.put(
+        "status",
+        t("If that address has an account, a reset link is on its way."),
+    );
     Ok(Redirect::back().status(303))
 }
 
@@ -91,7 +106,7 @@ pub async fn update(limits: Inject<Limiter>, request: Request) -> laravel::Resul
     let token = form.text("token");
     form.finish()?;
     let Some(user) = find(&token).await? else {
-        invalid!(email => EXPIRED);
+        invalid!(email => t(EXPIRED));
     };
     // Only while the link still works, so it changes a password once.
     let hash = digest(&token);
@@ -103,10 +118,10 @@ pub async fn update(limits: Inject<Limiter>, request: Request) -> laravel::Resul
     })
     .await?;
     let Some(user) = user else {
-        invalid!(email => EXPIRED);
+        invalid!(email => t(EXPIRED));
     };
     request
         .session()?
-        .put("status", "Your password was changed. Sign in with the new one.");
+        .put("status", t("Your password was changed. Sign in with the new one."));
     Ok(Redirect::to("/login").status(303).with_cookie(device::remember(&user)))
 }

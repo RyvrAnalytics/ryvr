@@ -6,6 +6,7 @@ use sha2::{Digest, Sha256};
 use tokio::sync::Semaphore;
 
 use super::User;
+use crate::platform::lang::t;
 
 /// Bounds how many passwords are hashed at once, so that sign-ins leave a processor to the rest.
 pub struct PasswordSlots(pub Arc<Semaphore>);
@@ -58,11 +59,11 @@ pub(super) fn fingerprint(hash: &PasswordHash) -> String {
 pub(super) const RULES: &str = "minlength: 12; maxlength: 72;";
 
 /// Explains why a password is not acceptable.
-pub(super) fn problem(password: &str) -> Option<&'static str> {
+pub(super) fn problem(password: &str) -> Option<String> {
     if password.chars().count() < 12 {
-        Some("The password must be at least 12 characters.")
+        Some(t("The password must be at least 12 characters."))
     } else if password.len() > hash::MAX_PASSWORD_BYTES {
-        Some("The password must not be longer than 72 bytes.")
+        Some(t("The password must not be longer than 72 bytes."))
     } else {
         None
     }
