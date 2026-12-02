@@ -1,5 +1,5 @@
 use chrono::{DateTime, Days, Utc};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use laravel::{OrAbort, Result, db};
 use serde::Serialize;
 use sha2::{Digest, Sha256};

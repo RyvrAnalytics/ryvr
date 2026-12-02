@@ -7,7 +7,7 @@ use laravel::model::create;
 use laravel::prelude::*;
 use laravel::{OrAbort, db};
 use rand::rngs::StdRng;
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use serde_json::{Map, Value, json};
 use uuid::Uuid;
 

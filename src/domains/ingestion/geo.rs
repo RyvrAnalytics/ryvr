@@ -82,18 +82,14 @@ impl Geo {
             .as_ref()
             .map(|l| l.reader.clone());
         let Some(reader) = reader else { return Place::default() };
-        let Ok(Some(city)) = reader.lookup::<geoip2::City>(ip) else {
+        let Ok(Some(mut city)) = reader.lookup(ip).and_then(|found| found.decode::<geoip2::City>()) else {
             return Place::default();
         };
-        let english = |names: Option<std::collections::BTreeMap<&str, &str>>| {
-            names
-                .and_then(|n| n.get("en").map(|v| (*v).to_owned()))
-                .unwrap_or_default()
-        };
+        let english = |names: geoip2::Names| names.english.unwrap_or_default().to_owned();
         Place {
-            country: city.country.and_then(|v| v.iso_code).unwrap_or_default().to_owned(),
-            region: english(city.subdivisions.and_then(|mut v| v.pop()).and_then(|v| v.names)),
-            city: english(city.city.and_then(|v| v.names)),
+            country: city.country.iso_code.unwrap_or_default().to_owned(),
+            region: city.subdivisions.pop().map(|v| english(v.names)).unwrap_or_default(),
+            city: english(city.city.names),
         }
     }
 }

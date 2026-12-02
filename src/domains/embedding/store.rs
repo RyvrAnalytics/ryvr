@@ -4,7 +4,7 @@ use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use chrono::{DateTime, Utc};
 use laravel::{Result, crypt, db};
-use rand::Rng;
+use rand::RngExt;
 use regex::Regex;
 use sha2::{Digest, Sha256};
 

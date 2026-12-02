@@ -373,7 +373,7 @@ fn batch(app: &Application, token: &str, body: Value) -> laravel::testing::TestR
 
 #[laravel::test(app = peppered)]
 async fn batch_claims_and_key_rotation(app: Application) -> laravel::Result<()> {
-    use hmac::{Hmac, Mac};
+    use hmac::{Hmac, KeyInit, Mac};
     use sha2::{Digest, Sha256};
     seed(&app).await?;
     let key = ingestion::add_secret_key(SITE, "").await?;

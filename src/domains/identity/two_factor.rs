@@ -1,7 +1,7 @@
 //! The second factor: time-based codes (RFC 6238, with the settings every authenticator app
 //! supports: SHA-1, six digits, 30 seconds) and recovery codes.
 
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use laravel::{crypt, db};
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use qrcode::{Color, EcLevel, QrCode};
@@ -222,7 +222,8 @@ pub fn link(user: &User, secret: &str) -> String {
 /// Draws one path, so the page needs no inline styles.
 pub fn qr_svg(text: &str) -> laravel::Result<String> {
     const QUIET: usize = 4;
-    let code = QrCode::with_error_correction_level(text, EcLevel::M)?;
+    let code = QrCode::with_error_correction_level(text, EcLevel::M)
+        .map_err(|error| laravel::Error::msg(format!("The QR code could not be drawn: {error}")))?;
     let (width, size) = (code.width(), code.width() + 2 * QUIET);
     let path: String = code
         .to_colors()

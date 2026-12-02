@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use laravel::{OrAbort, db};
-use rand::Rng;
+use rand::RngExt;
 use uuid::Builder;
 
 use super::{Site, host::INGEST_PREFIX};
