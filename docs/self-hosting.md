@@ -39,7 +39,9 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 | `RYVR_TRUST_CDN_COUNTRY`   | `false`   | Use the CDN's country header when the location database has no answer               |
 | `RYVR_GEOIP_DATABASE`      | `/data/city.mmdb` | Path of a city database in MaxMind format. It is read again when it changes |
 | `RYVR_GEOIP_AUTO_UPDATE`   | `false`   | Download the free [DB-IP](https://db-ip.com) city database to that path every month (CC BY 4.0) |
-| `MAIL_MAILER`              | `log`     | `resend` or `ses` to send email. Otherwise links are shown in the app               |
+| `RYVR_SMTP_URL`            |           | `smtp://user:password@host:587` (STARTTLS) or `smtps://` (TLS). Invitations, reset links and security notices then go by email; without it, links are shown in the app. A password is only sent over TLS |
+| `RYVR_MAIL_FROM`           |           | The sender, such as `RYVR <analytics@example.com>`. Needed with `RYVR_SMTP_URL`     |
+| `MAIL_MAILER`              | `log`     | `resend` or `ses` to send email through those services instead of SMTP              |
 | `RYVR_RETENTION_MONTHS`    | keep all  | Delete events older than this many whole months, once a day                         |
 | `RYVR_SESSION_TIMEOUT`     | `30`      | Minutes without a hit that end a visit                                              |
 | `RYVR_INGEST_RATE_LIMIT`   | `300`     | Hits a minute from one network for one site                                         |

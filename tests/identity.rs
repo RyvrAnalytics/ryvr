@@ -1682,3 +1682,174 @@ async fn invitations_are_mailed(app: Application) -> laravel::Result<()> {
     });
     Ok(())
 }
+
+// Email over SMTP.
+
+mod smtp {
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::{TcpListener, TcpStream};
+    use std::sync::{Arc, LazyLock, Mutex};
+    use std::time::Duration;
+
+    use app::domains::identity::{Role, User};
+    use laravel::mail::{self, Message};
+    use laravel::testing::prelude::*;
+
+    /// A mail server without TLS that takes every message, and keeps what it heard.
+    struct MailServer {
+        port: u16,
+        heard: Arc<Mutex<Vec<String>>>,
+    }
+
+    impl MailServer {
+        fn start() -> Self {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let port = listener.local_addr().unwrap().port();
+            let heard = Arc::new(Mutex::new(Vec::new()));
+            let kept = heard.clone();
+            std::thread::spawn(move || {
+                for stream in listener.incoming().flatten() {
+                    let kept = kept.clone();
+                    std::thread::spawn(move || {
+                        let transcript = converse(stream);
+                        kept.lock().unwrap().push(transcript);
+                    });
+                }
+            });
+            Self { port, heard }
+        }
+
+        /// Waits for a conversation that mentions something.
+        async fn heard(&self, needle: &str) -> String {
+            for _ in 0..250 {
+                let found = self.heard.lock().unwrap().iter().find(|t| t.contains(needle)).cloned();
+                if let Some(transcript) = found {
+                    return transcript;
+                }
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+            panic!("the mail server never heard {needle}");
+        }
+    }
+
+    fn converse(stream: TcpStream) -> String {
+        let mut out = stream.try_clone().unwrap();
+        let mut say = move |text: &str| {
+            let _ = out.write_all(text.as_bytes());
+        };
+        let mut lines = BufReader::new(stream);
+        let (mut heard, mut line, mut data) = (String::new(), String::new(), false);
+        say("220 mail.test ESMTP\r\n");
+        while lines.read_line(&mut line).unwrap_or(0) > 0 {
+            heard.push_str(&line);
+            let command = line.to_ascii_uppercase();
+            if data {
+                if line == ".\r\n" {
+                    data = false;
+                    say("250 queued\r\n");
+                }
+            } else if command.starts_with("EHLO") {
+                say("250-mail.test\r\n250 8BITMIME\r\n");
+            } else if command.starts_with("DATA") {
+                data = true;
+                say("354 go on\r\n");
+            } else if command.starts_with("QUIT") {
+                say("221 bye\r\n");
+                break;
+            } else if command.starts_with("AUTH") || command.starts_with("STARTTLS") {
+                say("502 not here\r\n");
+            } else {
+                say("250 ok\r\n");
+            }
+            line.clear();
+        }
+        heard
+    }
+
+    static OPEN: LazyLock<MailServer> = LazyLock::new(MailServer::start);
+    static PLAIN: LazyLock<MailServer> = LazyLock::new(MailServer::start);
+
+    fn with_server(address: String, from: &str) -> Application {
+        app::testing::configure()
+            .with_envs([
+                ("RYVR_SMTP_URL", address),
+                ("RYVR_MAIL_FROM", from.to_owned()),
+                ("APP_URL", "https://analytics.example.com".to_owned()),
+            ])
+            .create()
+    }
+
+    fn sending() -> Application {
+        with_server(format!("smtp://127.0.0.1:{}", OPEN.port), "RYVR <ryvr@example.com>")
+    }
+
+    fn with_a_password() -> Application {
+        with_server(
+            format!("smtp://ada:s3cret@127.0.0.1:{}", PLAIN.port),
+            "ryvr@example.com",
+        )
+    }
+
+    fn without_a_sender() -> Application {
+        with_server(format!("smtp://127.0.0.1:{}", OPEN.port), "not an address")
+    }
+
+    #[laravel::test(app = sending)]
+    async fn email_goes_out_over_smtp(app: Application) -> laravel::Result<()> {
+        mail::to("ada@smtp.test")
+            .send(Message::new().subject("Hello there").text("Line one\nLine two\n"))
+            .await?;
+        let heard = OPEN.heard("ada@smtp.test").await;
+        for part in [
+            "MAIL FROM:<ryvr@example.com>",
+            "RCPT TO:<ada@smtp.test>",
+            "From: RYVR <ryvr@example.com>",
+            "Subject: Hello there",
+            "Line one\r\nLine two",
+        ] {
+            assert!(heard.contains(part), "{part} is missing from {heard}");
+        }
+        assert!(!heard.contains("AUTH"));
+
+        // Reset links go out by email instead of being shown.
+        User::factory()
+            .state(|user, _| user.role(Role::Viewer).email("bo@smtp.test".to_owned()))
+            .create()
+            .await?;
+        app.get("/forgot-password").await.assert_ok();
+        app.post("/forgot-password")
+            .form([("email", "bo@smtp.test")])
+            .await
+            .assert_status(303);
+        let heard = OPEN.heard("RCPT TO:<bo@smtp.test>").await;
+        assert!(
+            heard.contains("Subject: Reset your RYVR password")
+                && heard.contains("https://analytics.example.com/reset-password/"),
+            "{heard}"
+        );
+        Ok(())
+    }
+
+    #[laravel::test(app = with_a_password)]
+    async fn a_password_only_travels_over_tls(_app: Application) -> laravel::Result<()> {
+        let sent = mail::to("cy@smtp.test")
+            .send(Message::new().subject("Hello").text("Hello"))
+            .await;
+        let error = sent.err().map(|error| error.to_string()).unwrap_or_default();
+        assert!(!error.is_empty(), "the email went out without TLS");
+        assert!(!error.contains("s3cret") && !error.contains("cy@smtp.test"), "{error}");
+        let heard = PLAIN.heard("EHLO").await;
+        // The password, in the form AUTH PLAIN sends it.
+        for secret in ["AUTH", "s3cret", "AGFkYQBzM2NyZXQ=", "MAIL FROM"] {
+            assert!(!heard.contains(secret), "{secret} in {heard}");
+        }
+        Ok(())
+    }
+
+    #[laravel::test(app = without_a_sender)]
+    async fn without_a_sender_links_stay_in_the_app(app: Application) -> laravel::Result<()> {
+        assert_ne!(laravel::config().mail.default, "smtp");
+        app.get("/forgot-password").await.assert_not_found();
+        Ok(())
+    }
+}

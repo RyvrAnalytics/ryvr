@@ -13,18 +13,25 @@ use crate::domains::reporting::access::{ApiKeys, FoundKey, Key};
 use crate::domains::sites::secrets::{KeyResult, SecretKey, SecretKeys};
 use crate::domains::{embedding, exclusions, identity, ingestion, installation, reporting, sites};
 use crate::platform::clickhouse::Client;
-use crate::platform::health;
+use crate::platform::{health, mail};
 use crate::shell::{HandleInertiaRequests, content_security_policy, read_form};
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_config(mail::configure)
         .with_services(identity::services)
         .with_services(ingestion::services)
         .with_services(reporting::services)
         .with_services(embedding::services)
         .with_services(|app| {
             app.instance(sites::icons::Icons::default());
+            app.mail().extend(mail::DRIVER, async |_app, mailer| {
+                mail::Smtp::new(mailer.settings::<mail::Server>()?)
+            });
+            if let Some(mail::Problem(problem)) = app.config().get::<mail::Problem>() {
+                tracing::error!("RYVR_SMTP_URL is ignored: {problem}");
+            }
         })
         .with_commands(|commands, _| {
             commands.add::<console::Serve>();
