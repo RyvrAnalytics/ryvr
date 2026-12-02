@@ -18,8 +18,10 @@ src/
     clickhouse      the event store: queries, inserts, schema
     health
     mail            email over SMTP
+    lang            translations: the active language and its texts
   console/          commands, and the example data
 database/migrations the SQLite tables
+lang/               the texts in each language (docs/translations.md)
 resources/js/       the dashboard, in Vue
   domains/          the same domains, with their pages and components
   shared/           layout and interface parts

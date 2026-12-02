@@ -222,6 +222,24 @@ test('an embed shows numbers in another page', async ({
     await context.close();
 });
 
+test('pages follow the language of the browser', async ({
+    browser,
+    baseURL,
+}) => {
+    const context = await browser.newContext({ baseURL, locale: 'fr-FR' });
+    const page = await context.newPage();
+    const problems = watch(page);
+    await signIn(page);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(
+        page.getByRole('heading', { name: 'Tous les sites' }),
+    ).toBeVisible();
+    await page.goto('/settings/profile');
+    await expect(page.getByLabel('Langue')).toBeVisible();
+    expect(problems).toEqual([]);
+    await context.close();
+});
+
 test('two-factor can be turned on', async ({ page, request }) => {
     // Last, because it changes how this account signs in.
     await signIn(page);

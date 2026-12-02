@@ -34,6 +34,7 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 | Variable                   | Default   | Meaning                                                                             |
 | -------------------------- | --------- | ----------------------------------------------------------------------------------- |
 | `RYVR_DOMAIN`              |           | The public hostname                                                                 |
+| `APP_LOCALE`               | `en`      | The language for people who chose none and whose browser asks for none that RYVR has: `en`, `fr`, `de` or `es` |
 | `APP_URL`                  | `https://` and the hostname | The public address. Other hostnames are refused. Passkeys belong to its hostname, so changing it means adding them again |
 | `RYVR_TRUSTED_PROXIES`     | the compose network | Addresses or networks of proxies that may say who the visitor is, separated by commas |
 | `RYVR_TRUST_CDN_COUNTRY`   | `false`   | Use the CDN's country header when the location database has no answer               |

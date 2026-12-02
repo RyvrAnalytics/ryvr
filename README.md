@@ -180,6 +180,7 @@ A read-only REST API and an MCP server, both scoped by keys that never see more 
 - Owner, admin, analyst and viewer roles
 - Invitations by email or by link
 - Two-factor authentication and passkeys
+- English, French, German and Spanish, chosen per person ([add a language](docs/translations.md))
 - Sign-out everywhere when a password changes
 
 </td>
