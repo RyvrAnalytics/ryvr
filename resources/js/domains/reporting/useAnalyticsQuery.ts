@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/vue3';
+import { t, translatable } from '@/shared/i18n';
 
 export type QueryState = {
     period: string;
@@ -10,39 +11,85 @@ export type QueryState = {
 };
 
 export const PERIODS: { value: string; label: string; short: string }[] = [
-    { value: 'today', label: 'Today', short: 'Today' },
-    { value: 'yesterday', label: 'Yesterday', short: 'Yesterday' },
-    { value: '24h', label: 'Last 24 hours', short: '24h' },
-    { value: '7d', label: 'Last 7 days', short: '7d' },
-    { value: '30d', label: 'Last 30 days', short: '30d' },
-    { value: '90d', label: 'Last 90 days', short: '90d' },
-    { value: 'month', label: 'This month', short: 'Month' },
-    { value: 'last_month', label: 'Last month', short: 'Last month' },
-    { value: '12mo', label: 'Last 12 months', short: '12mo' },
-    { value: 'year', label: 'This year', short: 'Year' },
+    {
+        value: 'today',
+        label: translatable('Today'),
+        short: translatable('Today'),
+    },
+    {
+        value: 'yesterday',
+        label: translatable('Yesterday'),
+        short: translatable('Yesterday'),
+    },
+    {
+        value: '24h',
+        label: translatable('Last 24 hours'),
+        short: translatable('24h'),
+    },
+    {
+        value: '7d',
+        label: translatable('Last 7 days'),
+        short: translatable('7d'),
+    },
+    {
+        value: '30d',
+        label: translatable('Last 30 days'),
+        short: translatable('30d'),
+    },
+    {
+        value: '90d',
+        label: translatable('Last 90 days'),
+        short: translatable('90d'),
+    },
+    {
+        value: 'month',
+        label: translatable('This month'),
+        short: translatable('Month'),
+    },
+    {
+        value: 'last_month',
+        label: translatable('Last month'),
+        short: translatable('Last month'),
+    },
+    {
+        value: '12mo',
+        label: translatable('Last 12 months'),
+        short: translatable('12mo'),
+    },
+    {
+        value: 'year',
+        label: translatable('This year'),
+        short: translatable('Year'),
+    },
 ];
 
 export const DIMENSION_LABELS: Record<string, string> = {
-    page: 'Page',
-    entry_page: 'Entry page',
-    exit_page: 'Exit page',
-    hostname: 'Hostname',
-    referrer: 'Referrer',
-    channel: 'Channel',
-    utm_source: 'Source',
-    utm_medium: 'Medium',
-    utm_campaign: 'Campaign',
-    utm_content: 'Content',
-    utm_term: 'Term',
-    country: 'Country',
-    region: 'Region',
-    city: 'City',
-    browser: 'Browser',
-    os: 'OS',
-    device: 'Device',
-    language: 'Language',
-    event: 'Event',
+    page: translatable('Page'),
+    entry_page: translatable('Entry page'),
+    exit_page: translatable('Exit page'),
+    hostname: translatable('Hostname'),
+    referrer: translatable('Referrer'),
+    channel: translatable('Channel'),
+    utm_source: translatable('Source'),
+    utm_medium: translatable('Medium'),
+    utm_campaign: translatable('Campaign'),
+    utm_content: translatable('Content'),
+    utm_term: translatable('Term'),
+    country: translatable('Country'),
+    region: translatable('Region'),
+    city: translatable('City'),
+    browser: translatable('Browser'),
+    os: translatable('OS'),
+    device: translatable('Device'),
+    language: translatable('Language'),
+    event: translatable('Event'),
 };
+
+/** The name of a dimension in the active language. */
+export function dimensionLabel(dimension: string): string {
+    const label = DIMENSION_LABELS[dimension];
+    return label ? t(label) : dimension;
+}
 
 /** Query-string params for the current state, optionally changed. */
 export function queryParams(

@@ -3,7 +3,10 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import BuiltInFilters from '@/domains/exclusions/components/BuiltInFilters.vue';
 import ExclusionRules from '@/domains/exclusions/components/ExclusionRules.vue';
+import Trans from '@/shared/components/Trans.vue';
 import type { Rule } from '@/domains/exclusions/components/ExclusionRules.vue';
+
+const HEAD = '<head>';
 
 type FieldOption = {
     value: string;
@@ -92,7 +95,7 @@ const showDelete = ref(false);
 </script>
 
 <template>
-    <Head :title="`${site.name} settings`" />
+    <Head :title="t(':site settings', { site: site.name })" />
 
     <div class="mb-6">
         <Link
@@ -100,7 +103,9 @@ const showDelete = ref(false);
             class="text-sm text-muted-foreground hover:text-foreground"
             >{{ site.name }}</Link
         >
-        <h1 class="mt-1 text-3xl font-light tracking-tight">Settings</h1>
+        <h1 class="mt-1 text-3xl font-light tracking-tight">
+            {{ t('Settings') }}
+        </h1>
     </div>
 
     <section
@@ -109,10 +114,14 @@ const showDelete = ref(false);
         aria-labelledby="tracking"
     >
         <div>
-            <h2 id="tracking" class="font-medium">Tracking code</h2>
+            <h2 id="tracking" class="font-medium">{{ t('Tracking code') }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                Paste this into the &lt;head&gt; of every page. No cookies, no
-                consent banner needed for basic counting.
+                {{
+                    t(
+                        'Paste this into the :head of every page. No cookies, no consent banner needed for basic counting.',
+                        { head: HEAD },
+                    )
+                }}
             </p>
         </div>
         <div class="min-w-0">
@@ -125,53 +134,80 @@ const showDelete = ref(false);
                     class="absolute top-3 right-3 rounded border border-border bg-background px-2 py-0.5 text-xs hover:bg-muted"
                     @click="copySnippet"
                 >
-                    {{ copied ? 'Copied' : 'Copy' }}
+                    {{ copied ? t('Copied') : t('Copy') }}
                 </button>
             </div>
             <details class="mt-3 text-sm">
                 <summary
                     class="cursor-pointer text-muted-foreground hover:text-foreground"
                 >
-                    Custom events, revenue and consent
+                    {{ t('Custom events, revenue and consent') }}
                 </summary>
                 <div class="mt-3 space-y-3 text-muted-foreground">
                     <p>
-                        Track an action:
+                        {{ t('Track an action:') }}
                         <code class="rounded bg-muted px-1 text-foreground"
                             >ryvr.track('Signup', { plan: 'pro' })</code
                         >
                     </p>
                     <p>
-                        With revenue:
+                        {{ t('With revenue:') }}
                         <code class="rounded bg-muted px-1 text-foreground"
                             >ryvr.track('Purchase', { sku: 'A1' }, { revenue:
                             49, currency: 'CAD' })</code
                         >
                     </p>
                     <p>
-                        Without JavaScript: add
-                        <code class="rounded bg-muted px-1 text-foreground"
-                            >data-ryvr-event="Download brochure"</code
+                        <Trans
+                            :text="
+                                t('Without JavaScript: add :code to a link.')
+                            "
                         >
-                        to a link.
+                            <template #code
+                                ><code
+                                    class="rounded bg-muted px-1 text-foreground"
+                                    >data-ryvr-event="Download brochure"</code
+                                ></template
+                            >
+                        </Trans>
                     </p>
                     <p>
-                        Outbound links and file downloads are tracked
-                        automatically. Turn that off with
-                        <code class="rounded bg-muted px-1 text-foreground"
-                            >data-auto-links="false"</code
-                        >.
+                        <Trans
+                            :text="
+                                t(
+                                    'Outbound links and file downloads are tracked automatically. Turn that off with :code.',
+                                )
+                            "
+                        >
+                            <template #code
+                                ><code
+                                    class="rounded bg-muted px-1 text-foreground"
+                                    >data-auto-links="false"</code
+                                ></template
+                            >
+                        </Trans>
                     </p>
                     <p>
-                        To wait for consent, add
-                        <code class="rounded bg-muted px-1 text-foreground"
-                            >data-consent="required"</code
+                        <Trans
+                            :text="
+                                t(
+                                    'To wait for consent, add :attribute and call :call once the visitor agrees.',
+                                )
+                            "
                         >
-                        and call
-                        <code class="rounded bg-muted px-1 text-foreground"
-                            >ryvr.consent(true)</code
-                        >
-                        once the visitor agrees.
+                            <template #attribute
+                                ><code
+                                    class="rounded bg-muted px-1 text-foreground"
+                                    >data-consent="required"</code
+                                ></template
+                            >
+                            <template #call
+                                ><code
+                                    class="rounded bg-muted px-1 text-foreground"
+                                    >ryvr.consent(true)</code
+                                ></template
+                            >
+                        </Trans>
                     </p>
                 </div>
             </details>
@@ -182,11 +218,13 @@ const showDelete = ref(false);
                         class="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                         @click="confirmRotate = true"
                     >
-                        Create a new key
+                        {{ t('Create a new key') }}
                     </button>
                 </template>
                 <template v-else>
-                    <span>The current key stops working immediately.</span>
+                    <span>{{
+                        t('The current key stops working immediately.')
+                    }}</span>
                     <button
                         type="button"
                         class="btn-danger"
@@ -201,14 +239,14 @@ const showDelete = ref(false);
                             )
                         "
                     >
-                        Replace key
+                        {{ t('Replace key') }}
                     </button>
                     <button
                         type="button"
                         class="text-muted-foreground"
                         @click="confirmRotate = false"
                     >
-                        Cancel
+                        {{ t('Cancel') }}
                     </button>
                 </template>
             </div>
@@ -221,10 +259,15 @@ const showDelete = ref(false);
         aria-labelledby="secret-ingest"
     >
         <div>
-            <h2 id="secret-ingest" class="font-medium">Server ingestion</h2>
+            <h2 id="secret-ingest" class="font-medium">
+                {{ t('Server ingestion') }}
+            </h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                Send events to /v1/batch with a secret key. Keep it on your
-                server.
+                {{
+                    t(
+                        'Send events to /v1/batch with a secret key. Keep it on your server.',
+                    )
+                }}
             </p>
         </div>
         <div class="min-w-0 space-y-4">
@@ -233,14 +276,14 @@ const showDelete = ref(false);
                 class="rounded-lg border border-river p-4 text-sm"
             >
                 <p class="mb-2 font-medium">
-                    Copy this key now. It is shown only once.
+                    {{ t('Copy this key now. It is shown only once.') }}
                 </p>
                 <div class="flex gap-2">
                     <input
                         :value="newIngestKey"
                         readonly
                         class="field-input"
-                        aria-label="New secret ingest key"
+                        :aria-label="t('New secret ingest key')"
                         @focus="($event.target as HTMLInputElement).select()"
                     />
                     <button
@@ -248,7 +291,7 @@ const showDelete = ref(false);
                         class="btn-primary shrink-0"
                         @click="copySecret"
                     >
-                        Copy
+                        {{ t('Copy') }}
                     </button>
                 </div>
             </div>
@@ -273,7 +316,7 @@ const showDelete = ref(false);
                             )
                         "
                     >
-                        Rotate
+                        {{ t('Rotate') }}
                     </button>
                     <button
                         type="button"
@@ -286,12 +329,12 @@ const showDelete = ref(false);
                             )
                         "
                     >
-                        Revoke
+                        {{ t('Revoke') }}
                     </button>
                 </li>
             </ul>
             <p v-else class="text-sm text-muted-foreground">
-                No secret ingest keys.
+                {{ t('No secret ingest keys.') }}
             </p>
             <button
                 type="button"
@@ -303,25 +346,27 @@ const showDelete = ref(false);
                     })
                 "
             >
-                Create secret key
+                {{ t('Create secret key') }}
             </button>
             <p class="text-xs text-muted-foreground">
-                Rotating or revoking a key stops it immediately.
+                {{ t('Rotating or revoking a key stops it immediately.') }}
             </p>
         </div>
     </section>
 
     <section class="settings-section" aria-labelledby="general">
         <div>
-            <h2 id="general" class="font-medium">Site</h2>
+            <h2 id="general" class="font-medium">{{ t('Site') }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                Hits from hostnames not listed here are dropped.
+                {{ t('Hits from hostnames not listed here are dropped.') }}
             </p>
         </div>
         <form class="max-w-xl space-y-4" @submit.prevent="save">
             <fieldset :disabled="!canManage" class="space-y-4">
                 <div>
-                    <label class="field-label" for="name">Name</label>
+                    <label class="field-label" for="name">{{
+                        t('Name')
+                    }}</label>
                     <input
                         id="name"
                         v-model="form.name"
@@ -334,7 +379,9 @@ const showDelete = ref(false);
                     </p>
                 </div>
                 <div>
-                    <label class="field-label" for="domain">Domain</label>
+                    <label class="field-label" for="domain">{{
+                        t('Domain')
+                    }}</label>
                     <input
                         id="domain"
                         v-model="form.domain"
@@ -343,25 +390,30 @@ const showDelete = ref(false);
                         placeholder="example.com"
                     />
                     <p class="field-help">
-                        The www. version is included automatically.
+                        {{ t('The www. version is included automatically.') }}
                     </p>
                     <p v-if="form.errors.domain" class="field-error">
                         {{ form.errors.domain }}
                     </p>
                 </div>
                 <div>
-                    <label class="field-label" for="hosts"
-                        >Other hostnames</label
-                    >
+                    <label class="field-label" for="hosts">{{
+                        t('Other hostnames')
+                    }}</label>
                     <textarea
                         id="hosts"
                         v-model="form.allowed_hostnames"
                         rows="3"
                         class="field-input"
-                        placeholder="app.example.com&#10;*.example.dev"
+                        placeholder="app.example.com
+*.example.dev"
                     />
                     <p class="field-help">
-                        One per line. Use *.example.com for every subdomain.
+                        {{
+                            t(
+                                'One per line. Use *.example.com for every subdomain.',
+                            )
+                        }}
                     </p>
                     <p v-if="form.errors.allowed_hostnames" class="field-error">
                         {{ form.errors.allowed_hostnames }}
@@ -369,9 +421,9 @@ const showDelete = ref(false);
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="field-label" for="timezone"
-                            >Reporting timezone</label
-                        >
+                        <label class="field-label" for="timezone">{{
+                            t('Reporting timezone')
+                        }}</label>
                         <select
                             id="timezone"
                             v-model="form.timezone"
@@ -387,17 +439,21 @@ const showDelete = ref(false);
                         </select>
                     </div>
                     <div>
-                        <label class="field-label" for="environment"
-                            >Environment</label
-                        >
+                        <label class="field-label" for="environment">{{
+                            t('Environment')
+                        }}</label>
                         <select
                             id="environment"
                             v-model="form.environment"
                             class="field-input"
                         >
-                            <option value="production">Production</option>
-                            <option value="staging">Staging</option>
-                            <option value="development">Development</option>
+                            <option value="production">
+                                {{ t('Production') }}
+                            </option>
+                            <option value="staging">{{ t('Staging') }}</option>
+                            <option value="development">
+                                {{ t('Development') }}
+                            </option>
                         </select>
                     </div>
                 </div>
@@ -408,11 +464,12 @@ const showDelete = ref(false);
                         class="mt-0.5"
                     />
                     <span
-                        >Count #/routes as separate pages
-                        <span class="block text-xs text-muted-foreground"
-                            >For single-page apps that use hash-based
-                            routing.</span
-                        ></span
+                        >{{ t('Count #/routes as separate pages') }}
+                        <span class="block text-xs text-muted-foreground">{{
+                            t(
+                                'For single-page apps that use hash-based routing.',
+                            )
+                        }}</span></span
                     >
                 </label>
                 <button
@@ -421,7 +478,7 @@ const showDelete = ref(false);
                     class="btn-primary"
                     :disabled="form.processing"
                 >
-                    Save changes
+                    {{ t('Save changes') }}
                 </button>
             </fieldset>
         </form>
@@ -429,10 +486,13 @@ const showDelete = ref(false);
 
     <section id="goals" class="settings-section" aria-labelledby="goals-title">
         <div>
-            <h2 id="goals-title" class="font-medium">Goals</h2>
+            <h2 id="goals-title" class="font-medium">{{ t('Goals') }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                A goal counts the visitors who reached a page or triggered an
-                event, and shows the conversion rate.
+                {{
+                    t(
+                        'A goal counts the visitors who reached a page or triggered an event, and shows the conversion rate.',
+                    )
+                }}
             </p>
         </div>
         <div class="max-w-xl">
@@ -447,7 +507,7 @@ const showDelete = ref(false);
                 >
                     <span class="flex-1">{{ g.name }}</span>
                     <span class="text-muted-foreground">{{
-                        g.type === 'event' ? 'Event' : 'Page'
+                        g.type === 'event' ? t('Event') : t('Page')
                     }}</span>
                     <code class="rounded bg-muted px-1.5 text-[13px]">{{
                         g.value
@@ -462,7 +522,7 @@ const showDelete = ref(false);
                             })
                         "
                     >
-                        Remove
+                        {{ t('Remove') }}
                     </button>
                 </li>
             </ul>
@@ -472,29 +532,33 @@ const showDelete = ref(false);
                 @submit.prevent="addGoal"
             >
                 <div>
-                    <label class="field-label" for="goal-name">Name</label>
+                    <label class="field-label" for="goal-name">{{
+                        t('Name')
+                    }}</label>
                     <input
                         id="goal-name"
                         v-model="goal.name"
                         class="field-input"
                         required
-                        placeholder="Signed up"
+                        :placeholder="t('Signed up')"
                     />
                 </div>
                 <div>
-                    <label class="field-label" for="goal-type">Type</label>
+                    <label class="field-label" for="goal-type">{{
+                        t('Type')
+                    }}</label>
                     <select
                         id="goal-type"
                         v-model="goal.type"
                         class="field-input"
                     >
-                        <option value="pageview">Page</option>
-                        <option value="event">Event</option>
+                        <option value="pageview">{{ t('Page') }}</option>
+                        <option value="event">{{ t('Event') }}</option>
                     </select>
                 </div>
                 <div>
                     <label class="field-label" for="goal-value">{{
-                        goal.type === 'event' ? 'Event name' : 'Page path'
+                        goal.type === 'event' ? t('Event name') : t('Page path')
                     }}</label>
                     <input
                         id="goal-value"
@@ -504,7 +568,10 @@ const showDelete = ref(false);
                         :placeholder="
                             goal.type === 'event'
                                 ? 'Signup'
-                                : '/thanks or /blog/*'
+                                : t(':example or :pattern', {
+                                      example: '/thanks',
+                                      pattern: '/blog/*',
+                                  })
                         "
                     />
                 </div>
@@ -513,7 +580,7 @@ const showDelete = ref(false);
                     class="btn-primary"
                     :disabled="goal.processing"
                 >
-                    Add goal
+                    {{ t('Add goal') }}
                 </button>
                 <p
                     v-if="goal.errors.value || goal.errors.name"
@@ -531,10 +598,15 @@ const showDelete = ref(false);
         aria-labelledby="exclusions-title"
     >
         <div>
-            <h2 id="exclusions-title" class="font-medium">Exclusions</h2>
+            <h2 id="exclusions-title" class="font-medium">
+                {{ t('Exclusions') }}
+            </h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                Traffic that matches a rule is not counted for this site. Rules
-                apply to new hits only.
+                {{
+                    t(
+                        'Traffic that matches a rule is not counted for this site. Rules apply to new hits only.',
+                    )
+                }}
             </p>
         </div>
         <div class="max-w-2xl space-y-8">
@@ -547,7 +619,7 @@ const showDelete = ref(false);
             />
             <div v-if="orgRules.length" class="text-sm">
                 <p class="mb-2 text-muted-foreground">
-                    Also applied to every site:
+                    {{ t('Also applied to every site:') }}
                 </p>
                 <ul class="space-y-1">
                     <li
@@ -564,7 +636,7 @@ const showDelete = ref(false);
                 <Link
                     href="/workspace/exclusions"
                     class="mt-2 inline-block text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                    >Edit these rules</Link
+                    >{{ t('Edit these rules') }}</Link
                 >
             </div>
             <BuiltInFilters />
@@ -573,27 +645,35 @@ const showDelete = ref(false);
 
     <section v-if="canManage" class="settings-section" aria-labelledby="danger">
         <div>
-            <h2 id="danger" class="font-medium">Archive or delete</h2>
+            <h2 id="danger" class="font-medium">
+                {{ t('Archive or delete') }}
+            </h2>
         </div>
         <div class="max-w-xl space-y-6 text-sm">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <p class="text-muted-foreground">
-                    Archiving stops tracking and hides the site. Data is kept
-                    and you can restore it later.
+                    {{
+                        t(
+                            'Archiving stops tracking and hides the site. Data is kept and you can restore it later.',
+                        )
+                    }}
                 </p>
                 <button
                     type="button"
                     class="btn-secondary"
                     @click="router.post(`/sites/${site.id}/archive`)"
                 >
-                    Archive site
+                    {{ t('Archive site') }}
                 </button>
             </div>
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <p class="text-muted-foreground">
-                        Deleting removes the site and every event recorded for
-                        it. This cannot be undone.
+                        {{
+                            t(
+                                'Deleting removes the site and every event recorded for it. This cannot be undone.',
+                            )
+                        }}
                     </p>
                     <button
                         v-if="!showDelete"
@@ -601,7 +681,7 @@ const showDelete = ref(false);
                         class="btn-danger"
                         @click="showDelete = true"
                     >
-                        Delete site
+                        {{ t('Delete site') }}
                     </button>
                 </div>
                 <form
@@ -611,8 +691,13 @@ const showDelete = ref(false);
                 >
                     <div class="flex-1">
                         <label class="field-label" for="confirm-delete"
-                            >Type <strong>{{ site.domain }}</strong> to
-                            confirm</label
+                            ><Trans :text="t('Type :domain to confirm')"
+                                ><template #domain
+                                    ><strong>{{
+                                        site.domain
+                                    }}</strong></template
+                                ></Trans
+                            ></label
                         >
                         <input
                             id="confirm-delete"
@@ -632,7 +717,7 @@ const showDelete = ref(false);
                             deleteForm.processing
                         "
                     >
-                        Delete permanently
+                        {{ t('Delete permanently') }}
                     </button>
                 </form>
             </div>

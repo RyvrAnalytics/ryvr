@@ -10,6 +10,8 @@ import type { Finding } from '@/domains/reporting/components/WhatChanged.vue';
 import { PERIODS, queryParams } from '@/domains/reporting/useAnalyticsQuery';
 import type { QueryState } from '@/domains/reporting/useAnalyticsQuery';
 import { useDashboardRefresh } from '@/domains/reporting/useDashboardRefresh';
+import { plural, t } from '@/shared/i18n';
+import { environmentLabel } from '@/domains/sites/environments';
 import {
     change,
     formatChange,
@@ -17,6 +19,7 @@ import {
     formatExact,
     formatNumber,
     formatPercent,
+    rangeLabel,
 } from '@/domains/reporting/format';
 
 type Site = {
@@ -42,12 +45,12 @@ const props = defineProps<{
     days: string[];
 }>();
 
-const intervalLabel = computed(() =>
+const perSite = computed(() =>
     props.query.interval === 'hour'
-        ? 'Hourly'
+        ? t('Hourly visitors per site')
         : props.query.interval === 'month'
-          ? 'Monthly'
-          : 'Daily',
+          ? t('Monthly visitors per site')
+          : t('Daily visitors per site'),
 );
 
 type SortKey =
@@ -85,7 +88,7 @@ const sorted = computed(() => {
 });
 
 const totals = computed(() => {
-    const t = props.sites.reduce(
+    const sum = props.sites.reduce(
         (acc, s) => ({
             visitors: acc.visitors + s.visitors,
             previous: acc.previous + s.previous_visitors,
@@ -107,22 +110,21 @@ const totals = computed(() => {
     );
     // Rates are recomputed from the underlying counts, never averaged across sites.
     return {
-        ...t,
-        bounce_rate: t.visits ? (t.bounces / t.visits) * 100 : 0,
-        avg_duration: t.visits ? t.duration / t.visits : 0,
+        ...sum,
+        bounce_rate: sum.visits ? (sum.bounces / sum.visits) * 100 : 0,
+        avg_duration: sum.visits ? sum.duration / sum.visits : 0,
     };
 });
 
 const totalDelta = computed(() =>
     change(totals.value.visitors, totals.value.previous),
 );
-const periodLabel = computed(() =>
-    props.query.period === 'custom'
-        ? `${props.query.from} to ${props.query.to}`
-        : (
-              PERIODS.find((p) => p.value === props.query.period)?.label ?? ''
-          ).toLowerCase(),
-);
+const periodLabel = computed(() => {
+    if (props.query.period === 'custom')
+        return rangeLabel(props.query.from, props.query.to);
+    const label = PERIODS.find((p) => p.value === props.query.period)?.label;
+    return label ? t(label) : '';
+});
 
 function sortBy(key: SortKey) {
     if (sortKey.value === key) sortDesc.value = !sortDesc.value;
@@ -156,10 +158,10 @@ useDashboardRefresh(['sites', 'rail']);
 </script>
 
 <template>
-    <Head title="All sites" />
+    <Head :title="t('All sites')" />
 
     <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <h1 class="text-4xl font-light tracking-tight">All sites</h1>
+        <h1 class="text-4xl font-light tracking-tight">{{ t('All sites') }}</h1>
         <PeriodPicker
             :period="query.period"
             :from="query.from"
@@ -170,15 +172,20 @@ useDashboardRefresh(['sites', 'rail']);
 
     <template v-if="sites.length">
         <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
-            <section class="panel" aria-label="Traffic across sites">
+            <section class="panel" :aria-label="t('Traffic across sites')">
                 <div
                     class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4"
                 >
                     <div>
                         <p class="text-sm text-muted-foreground">
-                            Visitors across {{ sites.length }}
-                            {{ sites.length === 1 ? 'site' : 'sites' }},
-                            {{ periodLabel }}
+                            {{
+                                plural(
+                                    sites.length,
+                                    'Visitors across :count site · :period',
+                                    'Visitors across :count sites · :period',
+                                    { period: periodLabel },
+                                )
+                            }}
                         </p>
                         <p
                             class="mt-1 text-6xl leading-none font-light tracking-tight"
@@ -188,28 +195,28 @@ useDashboardRefresh(['sites', 'rail']);
                         </p>
                         <p class="mt-2 text-sm" :class="deltaClass(totalDelta)">
                             {{ formatChange(totalDelta) }}
-                            <span class="text-muted-foreground"
-                                >on the previous period</span
-                            >
+                            <span class="text-muted-foreground">{{
+                                t('on the previous period')
+                            }}</span>
                         </p>
                     </div>
                     <dl class="grid min-w-56 gap-0.5 text-sm">
                         <div
                             v-for="s in [
                                 {
-                                    label: 'Online now',
+                                    label: t('Online now'),
                                     value: formatExact(totals.live),
                                 },
                                 {
-                                    label: 'Pageviews',
+                                    label: t('Pageviews'),
                                     value: formatNumber(totals.pageviews),
                                 },
                                 {
-                                    label: 'Bounce rate',
+                                    label: t('Bounce rate'),
                                     value: formatPercent(totals.bounce_rate, 0),
                                 },
                                 {
-                                    label: 'Visit duration',
+                                    label: t('Visit duration'),
                                     value: formatDuration(
                                         Math.round(totals.avg_duration),
                                     ),
@@ -237,7 +244,7 @@ useDashboardRefresh(['sites', 'rail']);
                         "
                         :days="days"
                         :interval="query.interval as 'hour' | 'day' | 'month'"
-                        :describe="`${intervalLabel} visitors per site`"
+                        :describe="perSite"
                     />
                 </div>
             </section>
@@ -245,18 +252,18 @@ useDashboardRefresh(['sites', 'rail']);
             <WhatChanged
                 :findings="currents"
                 :site-href="siteHref"
-                empty-text="Every site is tracking along as usual."
+                :empty-text="t('Every site is tracking along as usual.')"
             />
         </div>
 
-        <section class="panel mt-4 p-0" aria-label="Sites">
+        <section class="panel mt-4 p-0" :aria-label="t('Sites')">
             <div class="flex flex-wrap items-center gap-4 px-5 pt-4">
                 <input
                     v-if="sites.length > 6"
                     v-model="search"
                     type="search"
-                    placeholder="Find a site"
-                    aria-label="Find a site"
+                    :placeholder="t('Find a site')"
+                    :aria-label="t('Find a site')"
                     class="ml-auto w-48 rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm"
                 />
             </div>
@@ -273,11 +280,17 @@ useDashboardRefresh(['sites', 'rail']);
                                     class="hover:text-foreground"
                                     @click="sortBy('name')"
                                 >
-                                    Site
+                                    {{ t('Site') }}
                                 </button>
                             </th>
                             <th class="px-3 py-3 font-normal">
-                                {{ intervalLabel }} visitors
+                                {{
+                                    query.interval === 'hour'
+                                        ? t('Hourly visitors')
+                                        : query.interval === 'month'
+                                          ? t('Monthly visitors')
+                                          : t('Daily visitors')
+                                }}
                             </th>
                             <th
                                 class="px-3 py-3 text-right font-normal"
@@ -288,7 +301,7 @@ useDashboardRefresh(['sites', 'rail']);
                                     class="hover:text-foreground"
                                     @click="sortBy('visitors')"
                                 >
-                                    Visitors
+                                    {{ t('Visitors') }}
                                 </button>
                             </th>
                             <th
@@ -300,7 +313,7 @@ useDashboardRefresh(['sites', 'rail']);
                                     class="hover:text-foreground"
                                     @click="sortBy('change')"
                                 >
-                                    Change
+                                    {{ t('Change') }}
                                 </button>
                             </th>
                             <th
@@ -312,7 +325,7 @@ useDashboardRefresh(['sites', 'rail']);
                                     class="hover:text-foreground"
                                     @click="sortBy('pageviews')"
                                 >
-                                    Pageviews
+                                    {{ t('Pageviews') }}
                                 </button>
                             </th>
                             <th
@@ -324,7 +337,7 @@ useDashboardRefresh(['sites', 'rail']);
                                     class="hover:text-foreground"
                                     @click="sortBy('bounce_rate')"
                                 >
-                                    Bounce
+                                    {{ t('Bounce') }}
                                 </button>
                             </th>
                             <th
@@ -336,7 +349,7 @@ useDashboardRefresh(['sites', 'rail']);
                                     class="hover:text-foreground"
                                     @click="sortBy('avg_duration')"
                                 >
-                                    Duration
+                                    {{ t('Duration') }}
                                 </button>
                             </th>
                         </tr>
@@ -361,7 +374,11 @@ useDashboardRefresh(['sites', 'rail']);
                                                 'production'
                                             "
                                             class="text-xs text-muted-foreground"
-                                            >{{ site.environment }}</span
+                                            >{{
+                                                environmentLabel(
+                                                    site.environment,
+                                                )
+                                            }}</span
                                         >
                                     </span>
                                     <span
@@ -421,7 +438,7 @@ useDashboardRefresh(['sites', 'rail']);
                                 colspan="7"
                                 class="px-5 py-10 text-center text-muted-foreground"
                             >
-                                No sites match.
+                                {{ t('No sites match.') }}
                             </td>
                         </tr>
                     </tbody>
@@ -429,22 +446,28 @@ useDashboardRefresh(['sites', 'rail']);
             </div>
         </section>
         <p class="mt-3 text-xs text-muted-foreground">
-            Visitors are counted per site, so totals are a sum of sites: one
-            person who visits two of your sites counts twice.
+            {{
+                t(
+                    'Visitors are counted per site, so totals are a sum of sites: one person who visits two of your sites counts twice.',
+                )
+            }}
         </p>
     </template>
 
     <section v-else class="panel max-w-lg">
-        <h2 class="text-lg">Add your first site</h2>
+        <h2 class="text-lg">{{ t('Add your first site') }}</h2>
         <p class="mt-2 text-sm text-muted-foreground">
-            You will get one line to paste into your site. Visits show up here
-            within a minute.
+            {{
+                t(
+                    'You will get one line to paste into your site. Visits show up here within a minute.',
+                )
+            }}
         </p>
-        <Link v-if="canCreate" href="/sites/new" class="btn-primary mt-5"
-            >Add site</Link
-        >
+        <Link v-if="canCreate" href="/sites/new" class="btn-primary mt-5">{{
+            t('Add site')
+        }}</Link>
         <p v-else class="mt-4 text-sm">
-            There are no sites yet. Ask an admin to add one.
+            {{ t('There are no sites yet. Ask an admin to add one.') }}
         </p>
     </section>
 </template>

@@ -18,16 +18,18 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Exclusions" />
+    <Head :title="t('Exclusions')" />
     <WorkspaceNav />
 
     <section class="settings-section">
         <div>
-            <h2 class="font-medium">Rules for every site</h2>
+            <h2 class="font-medium">{{ t('Rules for every site') }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                Exclude your office, your own monitoring, internal tools or test
-                traffic everywhere at once. Sites can add their own rules in
-                their settings.
+                {{
+                    t(
+                        'Exclude your office, your own monitoring, internal tools or test traffic everywhere at once. Sites can add their own rules in their settings.',
+                    )
+                }}
             </p>
         </div>
         <div class="max-w-2xl">
@@ -43,7 +45,7 @@ defineProps<{
 
     <section class="settings-section">
         <div>
-            <h2 class="font-medium">Always filtered</h2>
+            <h2 class="font-medium">{{ t('Always filtered') }}</h2>
         </div>
         <div class="max-w-2xl">
             <BuiltInFilters />

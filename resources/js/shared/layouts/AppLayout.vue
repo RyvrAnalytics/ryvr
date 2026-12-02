@@ -15,6 +15,7 @@ import { Toaster } from '@/shared/components/ui/sonner';
 import UserMenuContent from '@/shared/components/UserMenuContent.vue';
 import { useInitials } from '@/shared/composables/useInitials';
 import { useSidebarRealtime } from '@/domains/reporting/useSidebarRealtime';
+import { roleLabel } from '@/domains/identity/roles';
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
@@ -80,7 +81,7 @@ const sideNow = useSidebarRealtime(
             href="#main"
             class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:rounded focus:bg-foreground focus:px-3 focus:py-1.5 focus:text-background"
         >
-            Skip to content
+            {{ t('Skip to content') }}
         </a>
 
         <!-- Small screens: a bar with a menu button -->
@@ -90,7 +91,7 @@ const sideNow = useSidebarRealtime(
                 class="rounded p-1.5 hover:bg-card"
                 :aria-expanded="open"
                 aria-controls="rail"
-                aria-label="Open navigation"
+                :aria-label="t('Open navigation')"
                 @click="open = !open"
             >
                 <component :is="open ? X : Menu" class="size-5" />
@@ -106,13 +107,13 @@ const sideNow = useSidebarRealtime(
             <div
                 class="flex w-14 flex-col items-center gap-1.5 py-5 text-muted-foreground"
             >
-                <Link href="/sites" class="mb-4" aria-label="RYVR home">
+                <Link href="/sites" class="mb-4" :aria-label="t('RYVR home')">
                     <AppLogoIcon class="h-[18px] w-9" />
                 </Link>
                 <Link
                     href="/sites"
-                    title="All sites"
-                    aria-label="All sites"
+                    :title="t('All sites')"
+                    :aria-label="t('All sites')"
                     class="flex size-10 items-center justify-center rounded-xl hover:text-foreground"
                     :class="path === '/sites' ? 'bg-card text-foreground' : ''"
                 >
@@ -133,8 +134,12 @@ const sideNow = useSidebarRealtime(
                 <button
                     v-if="workspace"
                     type="button"
-                    :title="`Go to (${isMac ? '⌘' : 'Ctrl'} K)`"
-                    aria-label="Go to a site or page"
+                    :title="
+                        t('Go to (:keys)', {
+                            keys: `${isMac ? '⌘' : 'Ctrl'} K`,
+                        })
+                    "
+                    :aria-label="t('Go to a site or page')"
                     class="flex size-10 items-center justify-center rounded-xl hover:text-foreground"
                     @click="switcher?.show()"
                 >
@@ -154,8 +159,8 @@ const sideNow = useSidebarRealtime(
                 <Link
                     v-if="workspace"
                     href="/workspace"
-                    title="Workspace"
-                    aria-label="Workspace"
+                    :title="t('Workspace')"
+                    :aria-label="t('Workspace')"
                     class="flex size-10 items-center justify-center rounded-xl hover:text-foreground"
                     :class="
                         path.startsWith('/workspace')
@@ -180,7 +185,9 @@ const sideNow = useSidebarRealtime(
                     <DropdownMenu v-if="user">
                         <DropdownMenuTrigger
                             class="flex size-9 items-center justify-center rounded-full bg-card text-[11px] font-medium text-foreground"
-                            :aria-label="`Account menu for ${user.name}`"
+                            :aria-label="
+                                t('Account menu for :name', { name: user.name })
+                            "
                         >
                             {{ getInitials(user.name) }}
                         </DropdownMenuTrigger>
@@ -206,20 +213,21 @@ const sideNow = useSidebarRealtime(
                     <span class="block truncate text-sm font-medium">{{
                         workspace.name
                     }}</span>
-                    <span
-                        class="block text-xs text-muted-foreground capitalize"
-                        >{{ workspace.role }}</span
-                    >
+                    <span class="block text-xs text-muted-foreground">{{
+                        roleLabel(workspace.role)
+                    }}</span>
                 </Link>
                 <div class="flex items-baseline justify-between px-4 pt-4 pb-2">
-                    <span class="text-xs text-muted-foreground">Sites</span>
-                    <span v-if="totalLive" class="text-xs text-up"
-                        >{{ totalLive }} online</span
-                    >
+                    <span class="text-xs text-muted-foreground">{{
+                        t('Sites')
+                    }}</span>
+                    <span v-if="totalLive" class="text-xs text-up">{{
+                        t(':count online', { count: totalLive })
+                    }}</span>
                 </div>
                 <nav
                     class="min-h-0 flex-1 overflow-y-auto px-2"
-                    aria-label="Sites"
+                    :aria-label="t('Sites')"
                 >
                     <Link
                         v-for="site in rail"
@@ -248,7 +256,7 @@ const sideNow = useSidebarRealtime(
                     href="/sites/new"
                     class="m-2 flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-muted-foreground hover:text-foreground"
                 >
-                    <Plus class="size-3.5" /> Add site
+                    <Plus class="size-3.5" /> {{ t('Add site') }}
                 </Link>
             </div>
         </aside>
@@ -287,7 +295,9 @@ const sideNow = useSidebarRealtime(
                                 <circle cx="11" cy="11" r="6" />
                                 <path d="m20 20-4.5-4.5" />
                             </svg>
-                            <span class="flex-1">Search sites and pages</span>
+                            <span class="flex-1">{{
+                                t('Search sites and pages')
+                            }}</span>
                             <kbd
                                 class="rounded border border-border px-1.5 text-[11px]"
                                 >{{ isMac ? '⌘' : 'Ctrl' }} K</kbd
@@ -300,7 +310,7 @@ const sideNow = useSidebarRealtime(
                                 id="live-column-title"
                                 class="text-sm text-muted-foreground"
                             >
-                                {{ sideSite ? 'Pulse' : 'Right now' }}
+                                {{ sideSite ? t('Pulse') : t('Right now') }}
                             </h2>
                             <span
                                 class="text-xs"
@@ -310,9 +320,9 @@ const sideNow = useSidebarRealtime(
                                         : 'text-muted-foreground'
                                 "
                                 >{{
-                                    sideNow
-                                        ? `${sideNow.online} online`
-                                        : `${totalLive} online`
+                                    t(':count online', {
+                                        count: sideNow?.online ?? totalLive,
+                                    })
                                 }}</span
                             >
                         </div>
@@ -320,7 +330,12 @@ const sideNow = useSidebarRealtime(
                             <div
                                 class="mt-4 flex h-[5.5rem] items-end gap-[2px]"
                                 role="img"
-                                :aria-label="`Visitors per minute over the last 30 minutes on ${sideSite?.name}`"
+                                :aria-label="
+                                    t(
+                                        'Visitors per minute over the last 30 minutes on :site',
+                                        { site: sideSite?.name ?? '' },
+                                    )
+                                "
                             >
                                 <div
                                     v-for="(m, i) in sideNow.minutes"
@@ -334,16 +349,18 @@ const sideNow = useSidebarRealtime(
                                     :style="{
                                         height: `${Math.max(6, (m.visitors / Math.max(1, ...sideNow.minutes.map((x) => x.visitors))) * 100)}%`,
                                     }"
-                                    :title="`${m.minute}: ${m.visitors} visitors`"
+                                    :title="`${m.minute}: ${plural(m.visitors, ':count visitor', ':count visitors')}`"
                                 />
                             </div>
                             <p
                                 class="mt-1 flex justify-between text-[11px] text-muted-foreground"
                             >
-                                <span>30 min ago</span><span>now</span>
+                                <span>{{ t('30 min ago') }}</span><span>{{
+                                    t('now')
+                                }}</span>
                             </p>
                             <h3 class="mt-5 text-xs text-muted-foreground">
-                                Reading
+                                {{ t('Reading') }}
                             </h3>
                             <ul class="mt-1">
                                 <li
@@ -367,11 +384,11 @@ const sideNow = useSidebarRealtime(
                                     v-if="!sideNow.pages.length"
                                     class="py-1 text-sm text-muted-foreground"
                                 >
-                                    Nobody right now
+                                    {{ t('Nobody right now') }}
                                 </li>
                             </ul>
                             <h3 class="mt-4 text-xs text-muted-foreground">
-                                Arriving from
+                                {{ t('Arriving from') }}
                             </h3>
                             <ul class="mt-1">
                                 <li
@@ -381,7 +398,7 @@ const sideNow = useSidebarRealtime(
                                 >
                                     <span
                                         class="max-w-[75%] min-w-0 truncate"
-                                        >{{ row.value || 'Direct' }}</span
+                                        >{{ row.value || t('Direct') }}</span
                                     >
                                     <span
                                         class="min-w-3 flex-1 translate-y-[-3px] border-b border-dotted border-muted-foreground/40"
@@ -395,7 +412,7 @@ const sideNow = useSidebarRealtime(
                                     v-if="!sideNow.sources.length"
                                     class="py-1 text-sm text-muted-foreground"
                                 >
-                                    No arrivals in 30 minutes
+                                    {{ t('No arrivals in 30 minutes') }}
                                 </li>
                             </ul>
                         </template>
@@ -433,7 +450,9 @@ const sideNow = useSidebarRealtime(
                                 <Link
                                     href="/sites"
                                     class="mt-1 block py-1.5 text-sm text-muted-foreground hover:text-river"
-                                    >+{{ moreSites }} more</Link
+                                    >{{
+                                        t('+:count more', { count: moreSites })
+                                    }}</Link
                                 >
                             </li>
                         </ul>

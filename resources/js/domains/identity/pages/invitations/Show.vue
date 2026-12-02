@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { login, logout, register } from '@/shared/routes';
+import { roleLabel } from '@/domains/identity/roles';
+import Trans from '@/shared/components/Trans.vue';
+import { translatable } from '@/shared/i18n';
 
 defineProps<{
     workspace: string;
@@ -10,41 +13,61 @@ defineProps<{
     signedInAs: string | null;
 }>();
 
-defineOptions({ layout: { title: 'You are invited', description: '' } });
+defineOptions({
+    layout: { title: translatable('You are invited'), description: '' },
+});
 </script>
 
 <template>
-    <Head title="Invitation" />
+    <Head :title="t('Invitation')" />
     <div class="space-y-5 text-sm">
         <p>
-            <strong>{{ inviter }}</strong> invited you to
-            <strong>{{ workspace }}</strong> as
-            {{ /^[aeo]/.test(role) ? 'an' : 'a' }} {{ role }}. The invitation
-            was sent to <strong>{{ email }}</strong>.
+            <Trans
+                :text="
+                    t(
+                        ':inviter invited you to :workspace with the role :role. The invitation was sent to :email.',
+                    )
+                "
+            >
+                <template #inviter
+                    ><strong>{{ inviter }}</strong></template
+                >
+                <template #workspace
+                    ><strong>{{ workspace }}</strong></template
+                >
+                <template #role>{{ roleLabel(role) }}</template>
+                <template #email
+                    ><strong>{{ email }}</strong></template
+                >
+            </Trans>
         </p>
         <template v-if="signedInAs">
             <p class="text-muted-foreground">
-                You are signed in as {{ signedInAs }}. To use the invitation,
-                sign out and open the link again.
+                {{
+                    t(
+                        'You are signed in as :email. To use the invitation, sign out and open the link again.',
+                        { email: signedInAs },
+                    )
+                }}
             </p>
             <button
                 type="button"
                 class="btn-primary w-full"
                 @click="router.post(logout().url)"
             >
-                Sign out
+                {{ t('Sign out') }}
             </button>
         </template>
         <template v-else>
-            <Link :href="register()" class="btn-primary w-full"
-                >Create an account</Link
-            >
+            <Link :href="register()" class="btn-primary w-full">{{
+                t('Create an account')
+            }}</Link>
             <p class="text-center text-muted-foreground">
-                Already have an account?
+                {{ t('Already have an account?') }}
                 <Link
                     :href="login()"
                     class="text-foreground underline underline-offset-4"
-                    >Sign in</Link
+                    >{{ t('Sign in') }}</Link
                 >
             </p>
         </template>

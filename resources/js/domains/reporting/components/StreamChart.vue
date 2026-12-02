@@ -2,6 +2,7 @@
 import { useResizeObserver } from '@vueuse/core';
 import { computed, ref } from 'vue';
 import { formatExact, formatNumber } from '@/domains/reporting/format';
+import { formatDate, plural, t } from '@/shared/i18n';
 
 /**
  * Currents in one river: stacked, smoothed series. The four largest layers get their own
@@ -29,9 +30,9 @@ const props = withDefaults(
         interval: 'day',
         totals: undefined,
         ghost: undefined,
-        totalLabel: 'Sum of sites',
-        otherLabel: (count: number) => `${count} other sites`,
-        describe: 'Daily visitors per site',
+        totalLabel: undefined,
+        otherLabel: undefined,
+        describe: undefined,
         height: 200,
     },
 );
@@ -77,7 +78,7 @@ const shown = computed(() => {
             name:
                 rest.length === 1
                     ? rest[0].name
-                    : props.otherLabel(rest.length),
+                    : (props.otherLabel ?? otherSites)(rest.length),
             values: props.days.map((_, i) =>
                 rest.reduce((a, l) => a + (l.values[i] ?? 0), 0),
             ),
@@ -149,23 +150,27 @@ function bucketDate(key: string): Date {
     return new Date(`${key}T00:00:00Z`);
 }
 
+function otherSites(count: number): string {
+    return plural(count, ':count other site', ':count other sites');
+}
+
 function label(key: string, long = false): string {
     const date = bucketDate(key);
     if (props.interval === 'hour') {
-        return date.toLocaleString('en', {
+        return formatDate(date, {
             ...(long ? { weekday: 'short' } : {}),
             hour: 'numeric',
             timeZone: 'UTC',
         });
     }
     if (props.interval === 'month') {
-        return date.toLocaleDateString('en', {
+        return formatDate(date, {
             month: 'short',
             year: 'numeric',
             timeZone: 'UTC',
         });
     }
-    return date.toLocaleDateString('en', {
+    return formatDate(date, {
         ...(long ? { weekday: 'short' } : {}),
         month: 'short',
         day: 'numeric',
@@ -173,9 +178,12 @@ function label(key: string, long = false): string {
     });
 }
 
-const unit = computed(
-    () => ({ hour: 'an hour', day: 'a day', month: 'a month' })[props.interval],
-);
+const peak = computed(() => {
+    const count = formatNumber(Math.max(...stacked.value));
+    if (props.interval === 'hour') return t('Peak :count an hour', { count });
+    if (props.interval === 'month') return t('Peak :count a month', { count });
+    return t('Peak :count a day', { count });
+});
 
 const ticks = computed(() => {
     const wanted = Math.max(2, Math.min(6, Math.floor(width.value / 130)));
@@ -206,7 +214,13 @@ const tooltipLeft = computed(() =>
             ref="container"
             class="relative select-none"
             role="img"
-            :aria-label="`${describe} over ${days.length} periods, ${formatExact(stacked.reduce((a, b) => a + b, 0))} in total.`"
+            :aria-label="
+                t(':description over :count periods, :total in total.', {
+                    description: describe ?? t('Daily visitors per site'),
+                    count: days.length,
+                    total: formatExact(stacked.reduce((a, b) => a + b, 0)),
+                })
+            "
             @pointermove="onMove"
             @pointerleave="hover = null"
         >
@@ -246,14 +260,14 @@ const tooltipLeft = computed(() =>
                     class="stroke-foreground/30"
                 />
                 <text
-                    v-for="t in ticks"
-                    :key="t.i"
-                    :x="x(t.i)"
+                    v-for="tick in ticks"
+                    :key="tick.i"
+                    :x="x(tick.i)"
                     :y="height - 5"
-                    :text-anchor="t.i === 0 ? 'start' : 'middle'"
+                    :text-anchor="tick.i === 0 ? 'start' : 'middle'"
                     class="fill-muted-foreground text-[11px]"
                 >
-                    {{ t.label }}
+                    {{ tick.label }}
                 </text>
             </svg>
             <div
@@ -276,13 +290,13 @@ const tooltipLeft = computed(() =>
                 <div
                     class="mt-1 flex justify-between border-t border-background/20 pt-1"
                 >
-                    <span>{{ totalLabel }}</span>
+                    <span>{{ totalLabel ?? t('Sum of sites') }}</span>
                     <span class="font-medium">{{
                         formatExact(totalAt(hover))
                     }}</span>
                 </div>
                 <div v-if="ghost" class="flex justify-between opacity-70">
-                    <span>Previous period</span>
+                    <span>{{ t('Previous period') }}</span>
                     <span>{{ formatExact(ghost[hover] ?? 0) }}</span>
                 </div>
             </div>
@@ -307,10 +321,10 @@ const tooltipLeft = computed(() =>
                     class="w-3 border-t border-dashed border-foreground/50"
                     aria-hidden="true"
                 />
-                Previous period
+                {{ t('Previous period') }}
             </li>
             <li class="ml-auto">
-                Peak {{ formatNumber(Math.max(...stacked)) }} {{ unit }}
+                {{ peak }}
             </li>
         </ul>
     </div>

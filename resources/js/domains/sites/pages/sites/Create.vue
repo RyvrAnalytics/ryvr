@@ -16,17 +16,21 @@ function guessName() {
 </script>
 
 <template>
-    <Head title="Add site" />
+    <Head :title="t('Add site')" />
     <div class="max-w-md">
         <Link
             href="/sites"
             class="text-sm text-muted-foreground hover:text-foreground"
-            >Sites</Link
+            >{{ t('Sites') }}</Link
         >
-        <h1 class="mt-1 mb-6 text-3xl font-light tracking-tight">Add a site</h1>
+        <h1 class="mt-1 mb-6 text-3xl font-light tracking-tight">
+            {{ t('Add a site') }}
+        </h1>
         <form class="space-y-4" @submit.prevent="form.post('/sites')">
             <div>
-                <label class="field-label" for="domain">Domain</label>
+                <label class="field-label" for="domain">{{
+                    t('Domain')
+                }}</label>
                 <input
                     id="domain"
                     v-model="form.domain"
@@ -41,12 +45,12 @@ function guessName() {
                 </p>
             </div>
             <div>
-                <label class="field-label" for="name">Name</label>
+                <label class="field-label" for="name">{{ t('Name') }}</label>
                 <input
                     id="name"
                     v-model="form.name"
                     class="field-input"
-                    placeholder="Example"
+                    :placeholder="t('Example')"
                     required
                     maxlength="100"
                 />
@@ -55,9 +59,9 @@ function guessName() {
                 </p>
             </div>
             <div>
-                <label class="field-label" for="timezone"
-                    >Reporting timezone</label
-                >
+                <label class="field-label" for="timezone">{{
+                    t('Reporting timezone')
+                }}</label>
                 <select
                     id="timezone"
                     v-model="form.timezone"
@@ -68,7 +72,11 @@ function guessName() {
                     </option>
                 </select>
                 <p class="field-help">
-                    Days and hours on the dashboard follow this timezone.
+                    {{
+                        t(
+                            'Days and hours on the dashboard follow this timezone.',
+                        )
+                    }}
                 </p>
             </div>
             <button
@@ -76,7 +84,7 @@ function guessName() {
                 class="btn-primary"
                 :disabled="form.processing"
             >
-                Add site
+                {{ t('Add site') }}
             </button>
         </form>
     </div>

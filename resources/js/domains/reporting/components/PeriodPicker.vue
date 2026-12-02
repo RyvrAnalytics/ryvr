@@ -8,6 +8,8 @@ import {
     DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu';
 import { PERIODS } from '@/domains/reporting/useAnalyticsQuery';
+import { rangeLabel } from '@/domains/reporting/format';
+import { t } from '@/shared/i18n';
 
 const props = defineProps<{ period: string; from: string; to: string }>();
 const emit = defineEmits<{
@@ -23,8 +25,9 @@ const customFrom = ref(props.from);
 const customTo = ref(props.to);
 
 const moreLabel = computed(() => {
-    if (props.period === 'custom') return `${props.from} to ${props.to}`;
-    return more.find((p) => p.value === props.period)?.label ?? 'More';
+    if (props.period === 'custom') return rangeLabel(props.from, props.to);
+    const label = more.find((p) => p.value === props.period)?.label;
+    return label ? t(label) : t('More');
 });
 
 function applyCustom() {
@@ -40,7 +43,7 @@ function applyCustom() {
         <div
             class="inline-flex rounded-md border border-border p-0.5"
             role="radiogroup"
-            aria-label="Period"
+            :aria-label="t('Period')"
         >
             <button
                 v-for="p in quick"
@@ -48,7 +51,7 @@ function applyCustom() {
                 type="button"
                 role="radio"
                 :aria-checked="period === p.value"
-                :title="p.label"
+                :title="t(p.label)"
                 class="rounded px-2.5 py-1 text-sm transition-colors"
                 :class="
                     period === p.value
@@ -57,7 +60,7 @@ function applyCustom() {
                 "
                 @click="emit('change', p.value)"
             >
-                {{ p.short }}
+                {{ t(p.short) }}
             </button>
         </div>
 
@@ -81,12 +84,12 @@ function applyCustom() {
                     :key="p.value"
                     @select="emit('change', p.value)"
                 >
-                    {{ p.label }}
+                    {{ t(p.label) }}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem @select="customOpen = true"
-                    >Custom range…</DropdownMenuItem
-                >
+                <DropdownMenuItem @select="customOpen = true">{{
+                    t('Custom range…')
+                }}</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
 
@@ -95,7 +98,7 @@ function applyCustom() {
             class="flex items-center gap-2 text-sm"
             @submit.prevent="applyCustom"
         >
-            <label class="sr-only" for="period-from">From</label>
+            <label class="sr-only" for="period-from">{{ t('From') }}</label>
             <input
                 id="period-from"
                 v-model="customFrom"
@@ -103,8 +106,8 @@ function applyCustom() {
                 class="rounded-md border border-input px-2 py-1"
                 required
             />
-            <span class="text-muted-foreground">to</span>
-            <label class="sr-only" for="period-to">To</label>
+            <span class="text-muted-foreground">{{ t('to') }}</span>
+            <label class="sr-only" for="period-to">{{ t('To') }}</label>
             <input
                 id="period-to"
                 v-model="customTo"
@@ -117,14 +120,14 @@ function applyCustom() {
                 type="submit"
                 class="rounded-md bg-foreground px-2.5 py-1 text-background"
             >
-                Apply
+                {{ t('Apply') }}
             </button>
             <button
                 type="button"
                 class="text-muted-foreground hover:text-foreground"
                 @click="customOpen = false"
             >
-                Cancel
+                {{ t('Cancel') }}
             </button>
         </form>
     </div>

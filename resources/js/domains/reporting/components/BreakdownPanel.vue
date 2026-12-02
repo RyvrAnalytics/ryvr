@@ -7,12 +7,14 @@ import {
     DialogTitle,
 } from '@/shared/components/ui/dialog';
 import {
-    DIMENSION_LABELS,
+    dimensionLabel,
     queryParams,
 } from '@/domains/reporting/useAnalyticsQuery';
+import { t } from '@/shared/i18n';
 import type { QueryState } from '@/domains/reporting/useAnalyticsQuery';
 import DimensionIcon from '@/domains/reporting/components/DimensionIcon.vue';
 import {
+    channelLabel,
     countryName,
     formatExact,
     formatNumber,
@@ -64,9 +66,11 @@ const metric = computed<'pageviews' | 'visitors' | 'visits'>(() =>
 );
 const metricLabel = computed(
     () =>
-        ({ pageviews: 'Views', visitors: 'Visitors', visits: 'Visits' })[
-            metric.value
-        ],
+        ({
+            pageviews: t('Views'),
+            visitors: t('Visitors'),
+            visits: t('Visits'),
+        })[metric.value],
 );
 const max = computed(() =>
     Math.max(1, ...rows.value.map((r) => r[metric.value])),
@@ -118,8 +122,9 @@ async function refreshAll() {
 
 function label(value: string): string {
     if (active.value === 'country') return countryName(value);
-    if (active.value === 'referrer') return value || 'Direct or unknown';
-    return value || '(not set)';
+    if (active.value === 'channel') return channelLabel(value);
+    if (active.value === 'referrer') return value || t('Direct or unknown');
+    return value || t('(not set)');
 }
 
 function share(row: BreakdownRow): string {
@@ -156,7 +161,7 @@ function pick(row: BreakdownRow) {
                     "
                     @click="load(tab)"
                 >
-                    {{ DIMENSION_LABELS[tab] ?? tab }}
+                    {{ dimensionLabel(tab) }}
                 </button>
             </div>
             <span class="text-xs text-muted-foreground">{{ metricLabel }}</span>
@@ -171,7 +176,7 @@ function pick(row: BreakdownRow) {
                 <button
                     type="button"
                     class="group flex w-full items-baseline gap-2 py-1.5 text-left text-sm"
-                    :title="`Show only ${label(row.value)}`"
+                    :title="t('Show only :value', { value: label(row.value) })"
                     @click="pick(row)"
                 >
                     <DimensionIcon
@@ -203,7 +208,7 @@ function pick(row: BreakdownRow) {
                 v-if="!rows.length && !loading"
                 class="px-2 py-8 text-sm text-muted-foreground"
             >
-                No data for this period.
+                {{ t('No data for this period.') }}
             </li>
         </ul>
 
@@ -213,22 +218,20 @@ function pick(row: BreakdownRow) {
             class="mt-2 self-start text-sm text-muted-foreground hover:text-foreground"
             @click="showAll"
         >
-            Show all
+            {{ t('Show all') }}
         </button>
 
         <Dialog v-model:open="expanded">
             <DialogContent class="max-h-[85vh] max-w-2xl overflow-hidden">
                 <DialogHeader>
-                    <DialogTitle>{{
-                        DIMENSION_LABELS[active] ?? active
-                    }}</DialogTitle>
+                    <DialogTitle>{{ dimensionLabel(active) }}</DialogTitle>
                 </DialogHeader>
                 <input
                     v-model="search"
                     type="search"
-                    placeholder="Search"
+                    :placeholder="t('Search')"
                     class="w-full rounded-md border border-input px-3 py-1.5 text-sm"
-                    aria-label="Search this list"
+                    :aria-label="t('Search this list')"
                 />
                 <div class="-mx-2 max-h-[60vh] overflow-y-auto">
                     <table class="w-full text-sm">
@@ -237,17 +240,17 @@ function pick(row: BreakdownRow) {
                         >
                             <tr>
                                 <th class="px-2 py-1.5 font-normal">
-                                    {{ DIMENSION_LABELS[active] }}
+                                    {{ dimensionLabel(active) }}
                                 </th>
                                 <th class="px-2 py-1.5 text-right font-normal">
-                                    Visitors
+                                    {{ t('Visitors') }}
                                 </th>
                                 <th class="px-2 py-1.5 text-right font-normal">
                                     {{
                                         active.endsWith('page') &&
                                         active !== 'page'
-                                            ? 'Visits'
-                                            : 'Views'
+                                            ? t('Visits')
+                                            : t('Views')
                                     }}
                                 </th>
                                 <th
@@ -257,7 +260,7 @@ function pick(row: BreakdownRow) {
                                     "
                                     class="px-2 py-1.5 text-right font-normal"
                                 >
-                                    Bounce
+                                    {{ t('Bounce') }}
                                 </th>
                             </tr>
                         </thead>
@@ -306,7 +309,7 @@ function pick(row: BreakdownRow) {
                         v-if="!filteredAll.length"
                         class="px-2 py-6 text-sm text-muted-foreground"
                     >
-                        Nothing matches.
+                        {{ t('Nothing matches.') }}
                     </p>
                 </div>
             </DialogContent>

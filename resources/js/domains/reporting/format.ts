@@ -1,33 +1,48 @@
-const compact = new Intl.NumberFormat('en', {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-});
-const whole = new Intl.NumberFormat('en');
+import {
+    formatDate,
+    formatNumberWith,
+    locale,
+    t,
+    translatable,
+} from '@/shared/i18n';
 
 /** 1234 -> "1.2k" above ten thousand, full digits below. */
 export function formatNumber(value: number): string {
     return Math.abs(value) >= 10000
-        ? compact.format(value).toLowerCase()
-        : whole.format(value);
+        ? formatNumberWith(value, {
+              notation: 'compact',
+              maximumFractionDigits: 1,
+          }).toLowerCase()
+        : formatExact(value);
 }
 
 export function formatExact(value: number): string {
-    return whole.format(value);
+    return formatNumberWith(value, {});
 }
 
-/** Seconds -> "3m 12s". */
+function unit(value: number, unit: string): string {
+    return formatNumberWith(value, {
+        style: 'unit',
+        unit,
+        unitDisplay: 'narrow',
+    });
+}
+
+/** Seconds -> "3m 12s", in the units of the active locale. */
 export function formatDuration(seconds: number): string {
-    if (!seconds) return '0s';
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = Math.round(seconds % 60);
-    if (h) return `${h}h ${m}m`;
-    if (m) return `${m}m ${s}s`;
-    return `${s}s`;
+    const h = Math.floor((seconds || 0) / 3600);
+    const m = Math.floor(((seconds || 0) % 3600) / 60);
+    const s = Math.round((seconds || 0) % 60);
+    if (h) return `${unit(h, 'hour')} ${unit(m, 'minute')}`;
+    if (m) return `${unit(m, 'minute')} ${unit(s, 'second')}`;
+    return unit(s, 'second');
 }
 
 export function formatPercent(value: number, digits = 1): string {
-    return `${value.toFixed(digits).replace(/\.0+$/, '')}%`;
+    return formatNumberWith(value / 100, {
+        style: 'percent',
+        maximumFractionDigits: digits,
+    });
 }
 
 /** Relative change in percent, or null when there is nothing to compare with. */
@@ -37,23 +52,42 @@ export function change(current: number, previous: number): number | null {
 }
 
 export function formatChange(value: number | null): string {
-    if (value === null) return 'new';
-    const rounded = Math.round(value);
-    return `${rounded > 0 ? '+' : ''}${rounded}%`;
+    if (value === null) return t('new');
+    return formatNumberWith(Math.round(value) / 100, {
+        style: 'percent',
+        signDisplay: 'exceptZero',
+    });
 }
 
-const countryNames =
-    typeof Intl.DisplayNames === 'function'
-        ? new Intl.DisplayNames(['en'], { type: 'region' })
-        : null;
-
 export function countryName(code: string): string {
-    if (!code) return 'Unknown';
+    if (!code) return t('Unknown');
     try {
-        return countryNames?.of(code) ?? code;
+        return (
+            new Intl.DisplayNames([locale()], { type: 'region' }).of(code) ??
+            code
+        );
     } catch {
         return code;
     }
+}
+
+// The channels the server sorts sources into, and the bucket of the flow chart.
+const NAMES: Record<string, string> = {
+    Paid: translatable('Paid'),
+    Email: translatable('Email'),
+    'AI assistants': translatable('AI assistants'),
+    Social: translatable('Social'),
+    Search: translatable('Search'),
+    Affiliate: translatable('Affiliate'),
+    Referral: translatable('Referral'),
+    Campaign: translatable('Campaign'),
+    Direct: translatable('Direct'),
+    'Other pages': translatable('Other pages'),
+};
+
+/** A channel name in the active language. Other values stay as they are. */
+export function channelLabel(value: string): string {
+    return NAMES[value] ? t(NAMES[value]) : value;
 }
 
 export function flag(code: string): string {
@@ -64,37 +98,40 @@ export function flag(code: string): string {
     );
 }
 
+function utcDay(bucket: string): Date {
+    const [y, m, d] = bucket.slice(0, 10).split('-').map(Number);
+    return new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));
+}
+
 /** "2026-11-14" -> "Nov 14", "2026-11-14 09:00" -> "9 AM", "2026-11" -> "Nov 2026". */
 export function bucketLabel(bucket: string, interval: string): string {
     if (interval === 'hour') {
         const hour = Number(bucket.slice(11, 13));
-        const suffix = hour < 12 ? 'AM' : 'PM';
-        return `${hour % 12 || 12} ${suffix}`;
+        return formatDate(Date.UTC(2000, 0, 1, hour), {
+            hour: 'numeric',
+            timeZone: 'UTC',
+        });
     }
-    const [y, m, d] = bucket.split('-').map(Number);
-    const date = new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));
-    return interval === 'month'
-        ? date.toLocaleDateString('en', {
-              month: 'short',
-              year: 'numeric',
-              timeZone: 'UTC',
-          })
-        : date.toLocaleDateString('en', {
-              month: 'short',
-              day: 'numeric',
-              timeZone: 'UTC',
-          });
+    return formatDate(
+        utcDay(bucket),
+        interval === 'month'
+            ? { month: 'short', year: 'numeric', timeZone: 'UTC' }
+            : { month: 'short', day: 'numeric', timeZone: 'UTC' },
+    );
 }
 
 export function bucketTitle(bucket: string, interval: string): string {
     if (interval === 'hour') {
-        const [y, m, d] = bucket.slice(0, 10).split('-').map(Number);
-        const date = new Date(Date.UTC(y, m - 1, d));
-        return `${date.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}, ${bucketLabel(bucket, 'hour')}`;
+        const day = formatDate(utcDay(bucket), {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            timeZone: 'UTC',
+        });
+        return `${day}, ${bucketLabel(bucket, 'hour')}`;
     }
     if (interval === 'day') {
-        const [y, m, d] = bucket.split('-').map(Number);
-        return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en', {
+        return formatDate(utcDay(bucket), {
             weekday: 'short',
             month: 'short',
             day: 'numeric',
@@ -103,4 +140,11 @@ export function bucketTitle(bucket: string, interval: string): string {
         });
     }
     return bucketLabel(bucket, interval);
+}
+
+/** A custom period, such as "Nov 1, 2026 to Nov 14, 2026". */
+export function rangeLabel(from: string, to: string): string {
+    const day = (iso: string) =>
+        formatDate(utcDay(iso), { dateStyle: 'medium', timeZone: 'UTC' });
+    return t(':from to :to', { from: day(from), to: day(to) });
 }

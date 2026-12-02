@@ -3,10 +3,13 @@ import { Link } from '@inertiajs/vue3';
 import DimensionIcon from '@/domains/reporting/components/DimensionIcon.vue';
 import SiteIcon from '@/shared/components/SiteIcon.vue';
 import {
+    channelLabel,
     countryName,
+    formatChange,
     formatExact,
     formatNumber,
 } from '@/domains/reporting/format';
+import { formatDate, formatNumberWith, plural, t } from '@/shared/i18n';
 
 export type Finding = {
     kind: 'rising' | 'falling' | 'new' | 'spike' | 'silent';
@@ -35,48 +38,113 @@ const FILTERABLE = [
     'event',
 ];
 
-const NOUN: Record<string, string> = {
-    visitors: 'visitors',
-    pageviews: 'views',
-    events: 'times',
-};
+/** "12 visitors", "12 views" or "12 times", for the finding's metric. */
+function amount(f: Finding, value: number, format = formatExact): string {
+    const count = format(value);
+    if (f.metric === 'pageviews')
+        return plural(value, ':count view', ':count views', { count });
+    if (f.metric === 'events')
+        return plural(value, ':count time', ':count times', { count });
+    return plural(value, ':count visitor', ':count visitors', { count });
+}
+
+function visitors(value: number): string {
+    return plural(value, ':count visitor', ':count visitors', {
+        count: formatExact(value),
+    });
+}
 
 function subject(f: Finding): string {
     if (f.site) return f.site.name;
-    if (!f.dimension) return 'Visitors';
+    if (!f.dimension) return t('Visitors');
     if (f.dimension === 'country') return countryName(f.value ?? '');
-    if (f.dimension === 'utm_campaign') return `Campaign ${f.value}`;
-    if (f.dimension === 'channel') return `${f.value} traffic`;
-    if (f.dimension === 'event') return `“${f.value}” events`;
+    if (f.dimension === 'utm_campaign')
+        return t('Campaign :name', { name: f.value ?? '' });
+    if (f.dimension === 'channel')
+        return t(':channel traffic', { channel: channelLabel(f.value ?? '') });
+    if (f.dimension === 'event')
+        return t('“:name” events', { name: f.value ?? '' });
     return f.value ?? '';
 }
 
 function badge(f: Finding): string {
     if (f.kind === 'new') return `+${formatNumber(f.current)}`;
-    if (f.kind === 'silent') return 'Quiet';
+    if (f.kind === 'silent') return t('Quiet');
     if (f.kind === 'spike')
-        return `${(f.current / Math.max(1, f.previous)).toFixed(1)}×`;
-    const c = Math.round(f.change ?? 0);
-    return `${c > 0 ? '+' : '−'}${Math.abs(c)}%`;
+        return `${formatNumberWith(f.current / Math.max(1, f.previous), {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+        })}×`;
+    return formatChange(f.change ?? 0);
 }
 
 function sentence(f: Finding): string {
-    const noun = NOUN[f.metric] ?? f.metric;
     if (f.kind === 'silent')
-        return `had ${formatExact(f.previous)} visitors last period and none now. Check that its tracking code is still installed.`;
+        return t(
+            'had :visitors last period and none now. Check that its tracking code is still installed.',
+            { visitors: visitors(f.previous) },
+        );
     if (f.kind === 'spike')
-        return `was the busiest day, with ${formatExact(f.current)} visitors against a typical ${formatExact(f.previous)}.`;
+        return t(
+            'was the busiest day, with :visitors against a typical :typical.',
+            { visitors: visitors(f.current), typical: formatExact(f.previous) },
+        );
     if (f.kind === 'new') {
         if (f.dimension === 'referrer')
-            return `sent ${formatExact(f.current)} visitors, compared with 0 in the previous period.`;
+            return t(
+                'sent :visitors, compared with 0 in the previous period.',
+                { visitors: visitors(f.current) },
+            );
         if (f.dimension === 'event')
-            return `were recorded ${formatExact(f.current)} times, compared with 0 in the previous period.`;
-        return `had ${formatExact(f.current)} ${noun}, compared with 0 in the previous period.`;
+            return t(
+                'were recorded :times, compared with 0 in the previous period.',
+                { times: amount(f, f.current) },
+            );
+        return t('had :amount, compared with 0 in the previous period.', {
+            amount: amount(f, f.current),
+        });
     }
-    const direction = f.kind === 'rising' ? 'up' : 'down';
-    if (f.dimension === 'referrer')
-        return `sent ${formatExact(f.current)} visitors, ${direction} from ${formatExact(f.previous)}.`;
-    return `${direction} to ${formatNumber(f.current)} ${noun}, from ${formatNumber(f.previous)}.`;
+    const rising = f.kind === 'rising';
+    if (f.dimension === 'referrer') {
+        const replace = {
+            visitors: visitors(f.current),
+            previous: formatExact(f.previous),
+        };
+        return rising
+            ? t('sent :visitors, up from :previous.', replace)
+            : t('sent :visitors, down from :previous.', replace);
+    }
+    const replace = {
+        amount: amount(f, f.current, formatNumber),
+        previous: formatNumber(f.previous),
+    };
+    return rising
+        ? t('up to :amount, from :previous.', replace)
+        : t('down to :amount, from :previous.', replace);
+}
+
+function moreThanBefore(f: Finding): string {
+    const count = formatExact(f.current);
+    if (f.metric === 'events')
+        return plural(
+            f.current,
+            ':count more event than in the previous period',
+            ':count more events than in the previous period',
+            { count },
+        );
+    if (f.metric === 'pageviews')
+        return plural(
+            f.current,
+            ':count more view than in the previous period',
+            ':count more views than in the previous period',
+            { count },
+        );
+    return plural(
+        f.current,
+        ':count more visitor than in the previous period',
+        ':count more visitors than in the previous period',
+        { count },
+    );
 }
 
 function tone(f: Finding): string {
@@ -88,7 +156,7 @@ function tone(f: Finding): string {
 function spikeDay(value: string | null | undefined): string {
     if (!value) return '';
     const [y, m, d] = value.split('-').map(Number);
-    return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en', {
+    return formatDate(Date.UTC(y, m - 1, d), {
         weekday: 'long',
         month: 'short',
         day: 'numeric',
@@ -100,7 +168,7 @@ function spikeDay(value: string | null | undefined): string {
 <template>
     <section class="panel flex flex-col" aria-labelledby="what-changed">
         <h2 id="what-changed" class="text-sm text-muted-foreground">
-            What changed
+            {{ t('What changed') }}
         </h2>
         <ol v-if="findings.length" class="mt-3 flex-1 divide-y divide-border">
             <li
@@ -111,11 +179,7 @@ function spikeDay(value: string | null | undefined): string {
                 <span
                     class="text-right text-lg leading-6 font-light"
                     :class="tone(f)"
-                    :title="
-                        f.kind === 'new'
-                            ? `${formatExact(f.current)} more ${f.metric === 'events' ? 'events' : (NOUN[f.metric] ?? f.metric)} than in the previous period`
-                            : undefined
-                    "
+                    :title="f.kind === 'new' ? moreThanBefore(f) : undefined"
                     >{{ badge(f) }}</span
                 >
                 <p class="text-sm leading-6">
@@ -151,7 +215,7 @@ function spikeDay(value: string | null | undefined): string {
                         "
                         type="button"
                         class="text-left font-medium break-all hover:underline hover:underline-offset-4"
-                        :title="`Show only ${subject(f)}`"
+                        :title="t('Show only :value', { value: subject(f) })"
                         @click="emit('filter', f.dimension, f.value)"
                     >
                         {{ subject(f) }}
@@ -170,7 +234,9 @@ function spikeDay(value: string | null | undefined): string {
         <p v-else class="mt-3 text-sm text-muted-foreground">
             {{
                 emptyText ??
-                'Nothing out of the ordinary compared with the previous period.'
+                t(
+                    'Nothing out of the ordinary compared with the previous period.',
+                )
             }}
         </p>
     </section>

@@ -1,22 +1,27 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { t } from '@/shared/i18n';
 
 const page = usePage();
 const can = computed(() => page.props.workspace?.can ?? {});
 
 const items = computed(() =>
     [
-        { label: 'General', href: '/workspace', show: true },
-        { label: 'Members', href: '/workspace/members', show: true },
-        { label: 'Exclusions', href: '/workspace/exclusions', show: true },
+        { label: t('General'), href: '/workspace', show: true },
+        { label: t('Members'), href: '/workspace/members', show: true },
         {
-            label: 'API and MCP',
+            label: t('Exclusions'),
+            href: '/workspace/exclusions',
+            show: true,
+        },
+        {
+            label: t('API and MCP'),
             href: '/workspace/api-keys',
             show: can.value['api.use'],
         },
         {
-            label: 'Embedding',
+            label: t('Embedding'),
             href: '/workspace/embedding',
             show: can.value['embeds.manage'],
         },
@@ -36,7 +41,7 @@ const isActive = (href: string) =>
         </h1>
         <nav
             class="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-b border-border"
-            aria-label="Workspace"
+            :aria-label="t('Workspace')"
         >
             <Link
                 v-for="item in items"

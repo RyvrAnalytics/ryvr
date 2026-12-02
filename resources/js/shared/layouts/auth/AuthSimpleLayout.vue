@@ -11,20 +11,20 @@ defineProps<{
 <template>
     <div class="flex min-h-svh bg-canvas">
         <div class="flex flex-1 flex-col px-4 py-8 sm:px-8 lg:px-12">
-            <Link href="/" class="self-start" aria-label="RYVR home">
+            <Link href="/" class="self-start" :aria-label="t('RYVR home')">
                 <AppLogo />
             </Link>
             <div class="flex flex-1 items-center justify-center">
                 <div class="w-full max-w-sm">
                     <div class="mb-6">
                         <h1 class="text-3xl font-light tracking-tight">
-                            {{ title }}
+                            {{ title ? t(title) : '' }}
                         </h1>
                         <p
                             v-if="description"
                             class="mt-2 text-sm text-muted-foreground"
                         >
-                            {{ description }}
+                            {{ t(description) }}
                         </p>
                     </div>
                     <div class="panel p-6">
@@ -33,7 +33,11 @@ defineProps<{
                 </div>
             </div>
             <p class="text-xs text-muted-foreground lg:hidden">
-                Privacy-first analytics. No cookies on the sites you measure.
+                {{
+                    t(
+                        'Privacy-first analytics. No cookies on the sites you measure.',
+                    )
+                }}
             </p>
         </div>
 
@@ -55,10 +59,13 @@ defineProps<{
             <p
                 class="absolute top-12 right-12 left-12 max-w-sm text-2xl leading-snug font-light tracking-tight text-white/90"
             >
-                See where your traffic flows.
+                {{ t('See where your traffic flows.') }}
                 <span class="mt-3 block text-sm font-normal text-white/55">
-                    Privacy-first analytics. No cookies on the sites you
-                    measure.
+                    {{
+                        t(
+                            'Privacy-first analytics. No cookies on the sites you measure.',
+                        )
+                    }}
                 </span>
             </p>
         </aside>

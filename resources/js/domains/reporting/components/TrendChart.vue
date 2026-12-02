@@ -139,7 +139,12 @@ const total = computed(() => values.value.reduce((a, b) => a + b, 0));
         class="relative outline-none select-none"
         tabindex="0"
         role="img"
-        :aria-label="`${metricLabel} over time, ${formatExact(total)} in total. Use the arrow keys to read each point.`"
+        :aria-label="
+            t(
+                ':metric over time, :total in total. Use the arrow keys to read each point.',
+                { metric: metricLabel, total: formatExact(total) },
+            )
+        "
         @pointermove="onMove"
         @pointerleave="hover = null"
         @keydown="onKey"
@@ -248,7 +253,7 @@ const total = computed(() => values.value.reduce((a, b) => a + b, 0));
                 v-if="hovered.previous"
                 class="mt-0.5 flex items-baseline justify-between gap-3 opacity-70"
             >
-                <span>Previous period</span>
+                <span>{{ t('Previous period') }}</span>
                 <span>{{ formatExact(hovered.previous[metric]) }}</span>
             </div>
         </div>

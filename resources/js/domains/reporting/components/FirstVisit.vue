@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
+import Trans from '@/shared/components/Trans.vue';
+
+const HEAD = '<head>';
 
 const props = defineProps<{
     siteId: string;
@@ -38,11 +41,14 @@ onBeforeUnmount(() => clearInterval(timer));
 <template>
     <section class="panel max-w-3xl p-8" aria-labelledby="first-visit">
         <h2 id="first-visit" class="text-2xl font-light tracking-tight">
-            Waiting for the first visit to {{ domain }}
+            {{ t('Waiting for the first visit to :domain', { domain }) }}
         </h2>
         <p class="mt-2 text-sm text-muted-foreground">
-            Two steps. This page updates on its own when the first visit
-            arrives.
+            {{
+                t(
+                    'Two steps. This page updates on its own when the first visit arrives.',
+                )
+            }}
         </p>
 
         <ol class="mt-8 space-y-8">
@@ -50,7 +56,11 @@ onBeforeUnmount(() => clearInterval(timer));
                 <span class="text-2xl leading-7 font-light text-river">1</span>
                 <div class="min-w-0">
                     <p class="text-sm font-medium">
-                        Add this line to the &lt;head&gt; of every page
+                        {{
+                            t('Add this line to the :head of every page', {
+                                head: HEAD,
+                            })
+                        }}
                     </p>
                     <div
                         v-if="snippet"
@@ -62,35 +72,47 @@ onBeforeUnmount(() => clearInterval(timer));
                             class="absolute top-3 right-3 rounded border border-border bg-background px-2 py-0.5 text-xs hover:bg-muted"
                             @click="copy"
                         >
-                            {{ copied ? 'Copied' : 'Copy' }}
+                            {{ copied ? t('Copied') : t('Copy') }}
                         </button>
                     </div>
                     <p v-else class="mt-2 text-sm text-muted-foreground">
-                        Ask an admin of this site for the tracking code.
+                        {{
+                            t(
+                                'Ask an admin of this site for the tracking code.',
+                            )
+                        }}
                     </p>
                     <p class="mt-2 text-xs text-muted-foreground">
-                        No cookies and no consent banner needed for basic
-                        counting. Using a framework? It works in any layout
-                        file.
+                        {{
+                            t(
+                                'No cookies and no consent banner needed for basic counting. Using a framework? It works in any layout file.',
+                            )
+                        }}
                     </p>
                 </div>
             </li>
             <li class="grid grid-cols-[2rem_1fr] gap-3">
                 <span class="text-2xl leading-7 font-light text-river">2</span>
                 <div>
-                    <p class="text-sm font-medium">Open your site</p>
+                    <p class="text-sm font-medium">{{ t('Open your site') }}</p>
                     <p class="mt-1 text-sm text-muted-foreground">
-                        Visit
-                        <a
-                            :href="`https://${domain}`"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="text-foreground underline underline-offset-4"
-                            >{{ domain }}</a
+                        <Trans
+                            :text="
+                                t(
+                                    'Visit :site in a normal browser window. Visits from localhost and from browsers that opted out with ?ryvr_ignore=1 are not counted.',
+                                )
+                            "
                         >
-                        in a normal browser window. Visits from localhost and
-                        from browsers that opted out with ?ryvr_ignore=1 are not
-                        counted.
+                            <template #site
+                                ><a
+                                    :href="`https://${domain}`"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-foreground underline underline-offset-4"
+                                    >{{ domain }}</a
+                                ></template
+                            >
+                        </Trans>
                     </p>
                 </div>
             </li>
@@ -113,8 +135,8 @@ onBeforeUnmount(() => clearInterval(timer));
             </span>
             {{
                 arrived
-                    ? 'First visit received. Loading your dashboard.'
-                    : 'Listening for the first visit'
+                    ? t('First visit received. Loading your dashboard.')
+                    : t('Listening for the first visit')
             }}
         </p>
     </section>

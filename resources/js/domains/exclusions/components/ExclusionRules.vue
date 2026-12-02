@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
+import { t } from '@/shared/i18n';
 
 export type Rule = {
     id: string;
@@ -63,7 +64,7 @@ function prefillMyIp() {
     form.field = 'ip';
     form.operator = 'equals';
     form.value = props.clientIp;
-    form.note = 'My network';
+    form.note = t('My network');
 }
 
 function toggle(rule: Rule) {
@@ -106,19 +107,21 @@ function remove(rule: Rule) {
                         class="text-muted-foreground hover:text-foreground"
                         @click="toggle(rule)"
                     >
-                        {{ rule.enabled ? 'Pause' : 'Resume' }}
+                        {{ rule.enabled ? t('Pause') : t('Resume') }}
                     </button>
                     <button
                         type="button"
                         class="text-destructive hover:underline"
                         @click="remove(rule)"
                     >
-                        Remove
+                        {{ t('Remove') }}
                     </button>
                 </span>
             </li>
         </ul>
-        <p v-else class="mb-6 text-sm text-muted-foreground">No rules yet.</p>
+        <p v-else class="mb-6 text-sm text-muted-foreground">
+            {{ t('No rules yet.') }}
+        </p>
 
         <form
             v-if="canManage"
@@ -126,7 +129,9 @@ function remove(rule: Rule) {
             @submit.prevent="submit"
         >
             <div>
-                <label class="field-label" for="rule-field">Field</label>
+                <label class="field-label" for="rule-field">{{
+                    t('Field')
+                }}</label>
                 <select
                     id="rule-field"
                     v-model="form.field"
@@ -142,7 +147,9 @@ function remove(rule: Rule) {
                 </select>
             </div>
             <div>
-                <label class="field-label" for="rule-operator">Condition</label>
+                <label class="field-label" for="rule-operator">{{
+                    t('Condition')
+                }}</label>
                 <select
                     id="rule-operator"
                     v-model="form.operator"
@@ -158,7 +165,9 @@ function remove(rule: Rule) {
                 </select>
             </div>
             <div>
-                <label class="field-label" for="rule-value">Value</label>
+                <label class="field-label" for="rule-value">{{
+                    t('Value')
+                }}</label>
                 <input
                     id="rule-value"
                     v-model="form.value"
@@ -177,16 +186,16 @@ function remove(rule: Rule) {
             <div class="flex flex-wrap items-end gap-3 sm:col-span-3">
                 <div class="min-w-48 flex-1">
                     <label class="field-label" for="rule-note"
-                        >Note
-                        <span class="text-muted-foreground"
-                            >(optional)</span
-                        ></label
+                        >{{ t('Note') }}
+                        <span class="text-muted-foreground">{{
+                            t('(optional)')
+                        }}</span></label
                     >
                     <input
                         id="rule-note"
                         v-model="form.note"
                         class="field-input"
-                        placeholder="Office network, staging checks"
+                        :placeholder="t('Office network, staging checks')"
                         maxlength="200"
                     />
                 </div>
@@ -195,7 +204,7 @@ function remove(rule: Rule) {
                     class="btn-primary"
                     :disabled="form.processing"
                 >
-                    Add rule
+                    {{ t('Add rule') }}
                 </button>
                 <button
                     v-if="clientIp"
@@ -203,7 +212,7 @@ function remove(rule: Rule) {
                     class="btn-secondary"
                     @click="prefillMyIp"
                 >
-                    Use my IP ({{ clientIp }})
+                    {{ t('Use my IP (:ip)', { ip: clientIp }) }}
                 </button>
             </div>
         </form>

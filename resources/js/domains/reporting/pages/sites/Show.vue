@@ -13,8 +13,9 @@ import StreamChart from '@/domains/reporting/components/StreamChart.vue';
 import type { SeriesPoint } from '@/domains/reporting/components/TrendChart.vue';
 import WhatChanged from '@/domains/reporting/components/WhatChanged.vue';
 import type { Finding } from '@/domains/reporting/components/WhatChanged.vue';
+import { formatDate, formatNumberWith, plural, t } from '@/shared/i18n';
 import {
-    DIMENSION_LABELS,
+    dimensionLabel,
     PERIODS,
     queryParams,
     useAnalyticsQuery,
@@ -26,12 +27,14 @@ import {
 } from '@/domains/reporting/useDashboardRefresh';
 import {
     change,
+    channelLabel,
     countryName,
     formatChange,
     formatDuration,
     formatExact,
     formatNumber,
     formatPercent,
+    rangeLabel,
 } from '@/domains/reporting/format';
 
 type Summary = {
@@ -102,17 +105,18 @@ const { lastUpdated } = useDashboardRefresh(
     () => !props.setup && periodIncludesNow(props.query),
 );
 const updatedTime = computed(() =>
-    lastUpdated.value?.toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-    }),
+    lastUpdated.value
+        ? formatDate(lastUpdated.value, { hour: '2-digit', minute: '2-digit' })
+        : '',
 );
 
 type ChartMetric = 'visitors' | 'visits' | 'pageviews';
 const chartMetric = ref<ChartMetric>('visitors');
 const channelLayers = computed(() =>
-    props.channels.map((c) => ({ name: c.name, values: c[chartMetric.value] })),
+    props.channels.map((c) => ({
+        name: channelLabel(c.name),
+        values: c[chartMetric.value],
+    })),
 );
 const buckets = computed(() => props.series.map((p) => p.bucket));
 const chartTotals = computed(() =>
@@ -122,16 +126,16 @@ const chartGhost = computed(() =>
     props.series.map((p) => p.previous?.[chartMetric.value] ?? 0),
 );
 
-const LABELS: Record<ChartMetric, string> = {
-    visitors: 'Visitors',
-    visits: 'Visits',
-    pageviews: 'Pageviews',
-};
-const PANEL_TITLES: Record<string, string> = {
-    pages: 'Pages',
-    sources: 'Sources',
-    audience: 'Audience',
-};
+const LABELS = computed<Record<ChartMetric, string>>(() => ({
+    visitors: t('Visitors'),
+    visits: t('Visits'),
+    pageviews: t('Pageviews'),
+}));
+const PANEL_TITLES = computed<Record<string, string>>(() => ({
+    pages: t('Pages'),
+    sources: t('Sources'),
+    audience: t('Audience'),
+}));
 
 const lead = computed(() => ({
     value: props.summary[chartMetric.value],
@@ -142,9 +146,9 @@ const lead = computed(() => ({
 }));
 
 const switchable = computed(() =>
-    (Object.keys(LABELS) as ChartMetric[]).map((key) => ({
+    (Object.keys(LABELS.value) as ChartMetric[]).map((key) => ({
         key,
-        label: LABELS[key],
+        label: LABELS.value[key],
         value: formatNumber(props.summary[key]),
         delta: change(props.summary[key], props.previous[key]),
     })),
@@ -152,20 +156,23 @@ const switchable = computed(() =>
 
 const stats = computed(() => [
     {
-        label: 'Bounce rate',
+        label: t('Bounce rate'),
         value: formatPercent(props.summary.bounce_rate, 0),
         delta: change(props.summary.bounce_rate, props.previous.bounce_rate),
         inverse: true,
     },
     {
-        label: 'Visit duration',
+        label: t('Visit duration'),
         value: formatDuration(props.summary.avg_duration),
         delta: change(props.summary.avg_duration, props.previous.avg_duration),
         inverse: false,
     },
     {
-        label: 'Views per visit',
-        value: props.summary.views_per_visit.toFixed(1),
+        label: t('Views per visit'),
+        value: formatNumberWith(props.summary.views_per_visit, {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+        }),
         delta: change(
             props.summary.views_per_visit,
             props.previous.views_per_visit,
@@ -174,31 +181,50 @@ const stats = computed(() => [
     },
 ]);
 
-const periodLabel = computed(() =>
-    props.query.period === 'custom'
-        ? `${props.query.from} to ${props.query.to}`
-        : (
-              PERIODS.find((p) => p.value === props.query.period)?.label ?? ''
-          ).toLowerCase(),
-);
+const periodLabel = computed(() => {
+    if (props.query.period === 'custom')
+        return rangeLabel(props.query.from, props.query.to);
+    const label = PERIODS.find((p) => p.value === props.query.period)?.label;
+    return label ? t(label) : '';
+});
 const filters = computed(() => Object.entries(props.query.filters));
 const hasData = computed(
     () => props.summary.visits > 0 || props.series.some((p) => p.pageviews > 0),
 );
 
-const DROP_LABELS: Record<string, [string, string]> = {
-    bot: ['crawler', 'crawlers'],
-    ai_agent: ['AI agent', 'AI agents'],
-    monitor: ['monitoring probe', 'monitoring probes'],
-    automation: ['automated browser', 'automated browsers'],
-    rule: ['hit excluded by your rules', 'hits excluded by your rules'],
-    hostname: ['hit from another hostname', 'hits from other hostnames'],
-    referrer_spam: ['referrer spam hit', 'referrer spam hits'],
-    shed: [
-        'hit refused while the server was overloaded',
-        'hits refused while the server was overloaded',
-    ],
-};
+function dropLabel(reason: string, count: number): string {
+    const one = (singular: string, several: string) =>
+        plural(count, singular, several, { count: formatExact(count) });
+    switch (reason) {
+        case 'bot':
+            return one(':count crawler', ':count crawlers');
+        case 'ai_agent':
+            return one(':count AI agent', ':count AI agents');
+        case 'monitor':
+            return one(':count monitoring probe', ':count monitoring probes');
+        case 'automation':
+            return one(':count automated browser', ':count automated browsers');
+        case 'rule':
+            return one(
+                ':count hit excluded by your rules',
+                ':count hits excluded by your rules',
+            );
+        case 'hostname':
+            return one(
+                ':count hit from another hostname',
+                ':count hits from other hostnames',
+            );
+        case 'referrer_spam':
+            return one(':count referrer spam hit', ':count referrer spam hits');
+        case 'shed':
+            return one(
+                ':count hit refused while the server was overloaded',
+                ':count hits refused while the server was overloaded',
+            );
+        default:
+            return `${formatExact(count)} ${reason}`;
+    }
+}
 const dropList = computed(() =>
     Object.entries(props.drops).filter(([, n]) => n > 0),
 );
@@ -213,10 +239,15 @@ function deltaClass(delta: number | null, inverse = false) {
 function filterLabel(dimension: string, value: string) {
     const negate = value.startsWith('!');
     const raw = negate ? value.slice(1) : value;
-    const shown = dimension === 'country' ? countryName(raw) : raw || '(none)';
+    const shown =
+        dimension === 'country'
+            ? countryName(raw)
+            : dimension === 'channel'
+              ? channelLabel(raw)
+              : raw || t('(none)');
     return {
-        name: DIMENSION_LABELS[dimension] ?? dimension,
-        op: negate ? 'is not' : raw.includes('*') ? 'matches' : 'is',
+        name: dimensionLabel(dimension),
+        op: negate ? t('is not') : raw.includes('*') ? t('matches') : t('is'),
         value: shown,
     };
 }
@@ -261,17 +292,17 @@ onBeforeUnmount(() => clearInterval(timer));
                     :href="`/sites/${site.id}/now`"
                     class="inline-flex items-center gap-1.5 hover:underline hover:underline-offset-4"
                     :class="live ? 'text-up' : 'hover:text-foreground'"
-                    title="See what visitors are doing right now"
+                    :title="t('See what visitors are doing right now')"
                 >
                     <span
                         class="size-1.5 rounded-full"
                         :class="live ? 'bg-up' : 'bg-muted-foreground/40'"
                         aria-hidden="true"
                     />
-                    {{ live }} online now
+                    {{ t(':count online now', { count: live }) }}
                 </Link>
                 <span v-if="updatedTime && !setup">
-                    Updated {{ updatedTime }}
+                    {{ t('Updated :time', { time: updatedTime }) }}
                 </span>
             </p>
         </div>
@@ -287,12 +318,12 @@ onBeforeUnmount(() => clearInterval(timer));
                 v-if="site.canExport && !setup"
                 :href="exportHref"
                 class="text-sm text-muted-foreground hover:text-foreground"
-                >Export</a
+                >{{ t('Export') }}</a
             >
             <Link
                 :href="`/sites/${site.id}/settings`"
                 class="text-sm text-muted-foreground hover:text-foreground"
-                >Settings</Link
+                >{{ t('Settings') }}</Link
             >
         </div>
     </header>
@@ -309,7 +340,7 @@ onBeforeUnmount(() => clearInterval(timer));
             v-if="filters.length"
             class="mb-4 flex flex-wrap items-center gap-2 text-sm"
         >
-            <span class="text-muted-foreground">Only</span>
+            <span class="text-muted-foreground">{{ t('Only') }}</span>
             <span
                 v-for="[dimension, value] in filters"
                 :key="dimension"
@@ -323,7 +354,11 @@ onBeforeUnmount(() => clearInterval(timer));
                 <button
                     type="button"
                     class="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                    :aria-label="`Remove ${filterLabel(dimension, value).name} filter`"
+                    :aria-label="
+                        t('Remove :name filter', {
+                            name: filterLabel(dimension, value).name,
+                        })
+                    "
                     @click="removeFilter(dimension)"
                 >
                     <X class="size-3.5" />
@@ -335,18 +370,18 @@ onBeforeUnmount(() => clearInterval(timer));
                 class="text-muted-foreground hover:text-foreground hover:underline hover:underline-offset-4"
                 @click="clearFilters"
             >
-                Clear all
+                {{ t('Clear all') }}
             </button>
         </div>
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
-            <section class="panel" aria-label="Traffic">
+            <section class="panel" :aria-label="t('Traffic')">
                 <div
                     class="flex flex-wrap items-start justify-between gap-x-10 gap-y-5"
                 >
                     <div>
                         <p class="text-sm text-muted-foreground">
-                            {{ LABELS[chartMetric] }}, {{ periodLabel }}
+                            {{ LABELS[chartMetric] }} · {{ periodLabel }}
                         </p>
                         <p
                             class="mt-1 text-6xl leading-none font-light tracking-tight"
@@ -356,9 +391,9 @@ onBeforeUnmount(() => clearInterval(timer));
                         </p>
                         <p class="mt-2 text-sm" :class="deltaClass(lead.delta)">
                             {{ formatChange(lead.delta) }}
-                            <span class="text-muted-foreground"
-                                >on the previous period</span
-                            >
+                            <span class="text-muted-foreground">{{
+                                t('on the previous period')
+                            }}</span>
                         </p>
                     </div>
 
@@ -405,8 +440,9 @@ onBeforeUnmount(() => clearInterval(timer));
                                 />
                                 <span
                                     :title="
-                                        formatChange(s.delta) +
-                                        ' on the previous period'
+                                        t(':change on the previous period', {
+                                            change: formatChange(s.delta),
+                                        })
                                     "
                                 >
                                     {{ s.value }}
@@ -435,24 +471,38 @@ onBeforeUnmount(() => clearInterval(timer));
                         :ghost="chartGhost"
                         :total-label="LABELS[chartMetric]"
                         :other-label="
-                            (count: number) => `${count} other channels`
+                            (count: number) =>
+                                plural(
+                                    count,
+                                    ':count other channel',
+                                    ':count other channels',
+                                )
                         "
-                        :describe="`${LABELS[chartMetric]} by channel`"
+                        :describe="
+                            t(':metric by channel', {
+                                metric: LABELS[chartMetric],
+                            })
+                        "
                         :height="240"
                     />
                     <div
                         v-else
                         class="flex h-[240px] flex-col items-start justify-center gap-2 text-sm"
                     >
-                        <p class="text-base">No visits in this period.</p>
+                        <p class="text-base">
+                            {{ t('No visits in this period.') }}
+                        </p>
                         <p class="text-muted-foreground">
-                            If you just added this site, check that the tracking
-                            code is on your pages.
+                            {{
+                                t(
+                                    'If you just added this site, check that the tracking code is on your pages.',
+                                )
+                            }}
                             <Link
                                 v-if="site.canManage"
                                 :href="`/sites/${site.id}/settings`"
                                 class="text-foreground underline underline-offset-4"
-                                >See the tracking code</Link
+                                >{{ t('See the tracking code') }}</Link
                             >
                         </p>
                     </div>
@@ -474,11 +524,11 @@ onBeforeUnmount(() => clearInterval(timer));
                 class="mb-5 flex flex-wrap items-baseline justify-between gap-2"
             >
                 <h2 id="flow-title" class="text-sm text-muted-foreground">
-                    Where each channel lands
+                    {{ t('Where each channel lands') }}
                 </h2>
-                <span class="text-xs text-muted-foreground"
-                    >Share of each channel's visits by first page</span
-                >
+                <span class="text-xs text-muted-foreground">{{
+                    t("Share of each channel's visits by first page")
+                }}</span>
             </div>
             <ul class="space-y-4">
                 <li
@@ -497,7 +547,9 @@ onBeforeUnmount(() => clearInterval(timer));
                                 dimension="channel"
                                 :value="source.name"
                             />
-                            <span class="truncate">{{ source.name }}</span>
+                            <span class="truncate">{{
+                                channelLabel(source.name)
+                            }}</span>
                         </span>
                         <span
                             class="text-xs text-muted-foreground tabular-nums"
@@ -525,7 +577,21 @@ onBeforeUnmount(() => clearInterval(timer));
                             :style="{
                                 width: `${((flows.links.find((l) => l.source === source.name && l.page === page.name)?.visits ?? 0) / source.visits) * 100}%`,
                             }"
-                            :title="`${source.name} to ${page.name}: ${formatExact(flows.links.find((l) => l.source === source.name && l.page === page.name)?.visits ?? 0)} visits`"
+                            :title="
+                                t(':source to :page: :visits', {
+                                    source: channelLabel(source.name),
+                                    page: channelLabel(page.name),
+                                    visits: plural(
+                                        flows.links.find(
+                                            (l) =>
+                                                l.source === source.name &&
+                                                l.page === page.name,
+                                        )?.visits ?? 0,
+                                        ':count visit',
+                                        ':count visits',
+                                    ),
+                                })
+                            "
                         >
                             <span
                                 v-if="
@@ -541,7 +607,7 @@ onBeforeUnmount(() => clearInterval(timer));
                                 :class="
                                     pi < 2 ? 'text-white' : 'text-foreground'
                                 "
-                                >{{ page.name }}</span
+                                >{{ channelLabel(page.name) }}</span
                             >
                         </div>
                     </div>
@@ -570,7 +636,7 @@ onBeforeUnmount(() => clearInterval(timer));
                         "
                         aria-hidden="true"
                     />
-                    {{ page.name }}
+                    {{ channelLabel(page.name) }}
                 </li>
             </ul>
         </section>
@@ -605,20 +671,16 @@ onBeforeUnmount(() => clearInterval(timer));
             v-if="dropTotal"
             class="mt-6 max-w-3xl text-sm text-muted-foreground"
         >
-            Kept out of these numbers:
+            {{ t('Kept out of these numbers:') }}
             <template v-for="([reason, count], i) in dropList" :key="reason">
-                <span class="text-foreground">{{ formatExact(count) }}</span>
-                {{
-                    (DROP_LABELS[reason] ?? [reason, reason])[
-                        count === 1 ? 0 : 1
-                    ]
+                {{ dropLabel(reason, count)
                 }}{{ i < dropList.length - 1 ? ', ' : '.' }}
             </template>
             <Link
                 v-if="site.canManage"
                 :href="`/sites/${site.id}/settings#exclusions`"
                 class="ml-1 text-foreground underline underline-offset-4"
-                >Manage exclusions</Link
+                >{{ t('Manage exclusions') }}</Link
             >
         </p>
     </template>

@@ -2,7 +2,12 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import DimensionIcon from '@/domains/reporting/components/DimensionIcon.vue';
-import { countryName, formatExact } from '@/domains/reporting/format';
+import {
+    channelLabel,
+    countryName,
+    formatExact,
+} from '@/domains/reporting/format';
+import { formatDate, plural, t } from '@/shared/i18n';
 
 type Row = { value: string; visitors: number };
 type NowData = {
@@ -31,27 +36,27 @@ const lastHalfHour = computed(() =>
 
 const lists = computed(() => [
     {
-        title: 'Pages being read',
+        title: t('Pages being read'),
         dimension: '',
-        hint: 'Last 5 minutes',
+        hint: t('Last 5 minutes'),
         rows: data.value.pages,
-        empty: 'No one is reading a page right now.',
+        empty: t('No one is reading a page right now.'),
         label: (v: string) => v,
     },
     {
-        title: 'Arriving from',
+        title: t('Arriving from'),
         dimension: 'referrer',
-        hint: 'Last 30 minutes',
+        hint: t('Last 30 minutes'),
         rows: data.value.sources,
-        empty: 'No arrivals in the last 30 minutes.',
-        label: (v: string) => v || 'Direct',
+        empty: t('No arrivals in the last 30 minutes.'),
+        label: (v: string) => (v ? channelLabel(v) : t('Direct')),
     },
     {
-        title: 'Where they are',
+        title: t('Where they are'),
         dimension: 'country',
-        hint: 'Last 30 minutes',
+        hint: t('Last 30 minutes'),
         rows: data.value.countries,
-        empty: 'No visitors in the last 30 minutes.',
+        empty: t('No visitors in the last 30 minutes.'),
         label: (v: string) => countryName(v),
     },
 ]);
@@ -73,7 +78,7 @@ onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <template>
-    <Head :title="`${site.name}, now`" />
+    <Head :title="t(':site, now', { site: site.name })" />
 
     <header class="mb-6">
         <Link
@@ -81,10 +86,12 @@ onBeforeUnmount(() => clearInterval(timer));
             class="text-sm text-muted-foreground hover:text-foreground"
             >{{ site.name }}</Link
         >
-        <h1 class="mt-1 text-4xl font-light tracking-tight">Right now</h1>
+        <h1 class="mt-1 text-4xl font-light tracking-tight">
+            {{ t('Right now') }}
+        </h1>
     </header>
 
-    <section class="panel" aria-label="Live activity">
+    <section class="panel" :aria-label="t('Live activity')">
         <div class="flex flex-wrap items-end justify-between gap-6">
             <div>
                 <p
@@ -102,25 +109,30 @@ onBeforeUnmount(() => clearInterval(timer));
                             "
                         />
                     </span>
-                    Visitors in the last 5 minutes
+                    {{ t('Visitors in the last 5 minutes') }}
                 </p>
                 <p class="mt-1 text-7xl leading-none font-light tracking-tight">
                     {{ formatExact(data.online) }}
                 </p>
             </div>
             <p class="text-right text-sm text-muted-foreground">
-                {{ formatExact(lastHalfHour) }} pageviews in the last 30 minutes
+                {{
+                    plural(
+                        lastHalfHour,
+                        ':count pageview in the last 30 minutes',
+                        ':count pageviews in the last 30 minutes',
+                    )
+                }}
                 <br />
-                <span class="text-xs"
-                    >Updates every few seconds. Last checked
-                    {{
-                        updated.toLocaleTimeString('en', {
+                <span class="text-xs">{{
+                    t('Updates every few seconds. Last checked :time', {
+                        time: formatDate(updated, {
                             hour: 'numeric',
                             minute: '2-digit',
                             second: '2-digit',
-                        })
-                    }}</span
-                >
+                        }),
+                    })
+                }}</span>
             </p>
         </div>
 
@@ -128,7 +140,12 @@ onBeforeUnmount(() => clearInterval(timer));
             <div
                 class="flex h-28 items-end gap-[3px]"
                 role="img"
-                :aria-label="`Visitors per minute over the last 30 minutes, peaking at ${peak}.`"
+                :aria-label="
+                    t(
+                        'Visitors per minute over the last 30 minutes, peaking at :peak.',
+                        { peak },
+                    )
+                "
             >
                 <div
                     v-for="(m, i) in data.minutes"
@@ -152,13 +169,25 @@ onBeforeUnmount(() => clearInterval(timer));
             <div
                 class="mt-2 flex justify-between text-[11px] text-muted-foreground"
             >
-                <span>30 minutes ago</span>
+                <span>{{ t('30 minutes ago') }}</span>
                 <span v-if="hover !== null" class="text-foreground"
                     >{{ data.minutes[hover].minute }}:
-                    {{ data.minutes[hover].visitors }} visitors,
-                    {{ data.minutes[hover].pageviews }} pageviews</span
+                    {{
+                        plural(
+                            data.minutes[hover].visitors,
+                            ':count visitor',
+                            ':count visitors',
+                        )
+                    }},
+                    {{
+                        plural(
+                            data.minutes[hover].pageviews,
+                            ':count pageview',
+                            ':count pageviews',
+                        )
+                    }}</span
                 >
-                <span>Now</span>
+                <span>{{ t('Now') }}</span>
             </div>
         </div>
     </section>

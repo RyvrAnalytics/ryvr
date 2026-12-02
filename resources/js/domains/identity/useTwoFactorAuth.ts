@@ -2,6 +2,7 @@ import { useHttp } from '@inertiajs/vue3';
 import type { ComputedRef, Ref } from 'vue';
 import { computed, ref } from 'vue';
 import { twoFactor as twoFactorRoutes } from '@/shared/routes';
+import { t } from '@/shared/i18n';
 
 const qrCode = twoFactorRoutes.qrCode;
 const recoveryCodes = twoFactorRoutes.recoveryCodes;
@@ -43,7 +44,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             qrCodeSvg.value = svg;
         } catch {
-            errors.value.push('Failed to fetch QR code');
+            errors.value.push(t('Failed to fetch QR code'));
             qrCodeSvg.value = null;
         }
     };
@@ -56,7 +57,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             manualSetupKey.value = key;
         } catch {
-            errors.value.push('Failed to fetch a setup key');
+            errors.value.push(t('Failed to fetch a setup key'));
             manualSetupKey.value = null;
         }
     };
@@ -84,7 +85,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
                 recoveryCodes(),
             )) as string[];
         } catch {
-            errors.value.push('Failed to fetch recovery codes');
+            errors.value.push(t('Failed to fetch recovery codes'));
             recoveryCodesList.value = [];
         }
     };

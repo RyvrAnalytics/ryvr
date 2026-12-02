@@ -6,15 +6,16 @@ import { appearance as appearanceRoutes } from '@/shared/routes';
 import { profile as profileRoutes } from '@/shared/routes';
 import { security as securityRoutes } from '@/shared/routes';
 import type { NavItem } from '@/shared/types';
+import { translatable } from '@/shared/i18n';
 
 const editAppearance = appearanceRoutes.edit;
 const editProfile = profileRoutes.edit;
 const editSecurity = securityRoutes.edit;
 
 const items: NavItem[] = [
-    { title: 'Profile', href: editProfile() },
-    { title: 'Security', href: editSecurity() },
-    { title: 'Appearance', href: editAppearance() },
+    { title: translatable('Profile'), href: editProfile() },
+    { title: translatable('Security'), href: editSecurity() },
+    { title: translatable('Appearance'), href: editAppearance() },
 ];
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
@@ -23,10 +24,12 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 <template>
     <div>
         <div class="mb-8">
-            <h1 class="text-3xl font-light tracking-tight">Your account</h1>
+            <h1 class="text-3xl font-light tracking-tight">
+                {{ t('Your account') }}
+            </h1>
             <nav
                 class="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-b border-border"
-                aria-label="Account"
+                :aria-label="t('Account')"
             >
                 <Link
                     v-for="item in items"
@@ -42,7 +45,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
                         isCurrentOrParentUrl(item.href) ? 'page' : undefined
                     "
                 >
-                    {{ item.title }}
+                    {{ t(item.title) }}
                 </Link>
             </nav>
         </div>

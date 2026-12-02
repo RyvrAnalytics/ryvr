@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue';
 import { queryParams } from '@/domains/reporting/useAnalyticsQuery';
 import type { QueryState } from '@/domains/reporting/useAnalyticsQuery';
 import { formatNumber, formatPercent } from '@/domains/reporting/format';
+import Trans from '@/shared/components/Trans.vue';
+import { plural, t } from '@/shared/i18n';
 
 type EventRow = { value: string; visitors: number; events?: number };
 type Goal = {
@@ -25,6 +27,21 @@ const props = defineProps<{
     canManageGoals: boolean;
 }>();
 const emit = defineEmits<{ filter: [dimension: string, value: string] }>();
+
+/** "Page /thanks, 12 visitors" under a goal's name. */
+function goalLine(goal: Goal): string {
+    const visitors = plural(
+        goal.visitors,
+        ':count visitor',
+        ':count visitors',
+        {
+            count: formatNumber(goal.visitors),
+        },
+    );
+    return goal.type === 'event'
+        ? t('Event :value, :visitors', { value: goal.value, visitors })
+        : t('Page :value, :visitors', { value: goal.value, visitors });
+}
 
 const open = ref<string | null>(null);
 const keys = ref<string[]>([]);
@@ -78,8 +95,10 @@ function toggle(event: string) {
         <div class="grid gap-8 lg:grid-cols-[3fr_2fr]">
             <div>
                 <div class="mb-3 flex items-baseline justify-between">
-                    <h2 class="text-sm">Events</h2>
-                    <span class="text-xs text-muted-foreground">Count</span>
+                    <h2 class="text-sm">{{ t('Events') }}</h2>
+                    <span class="text-xs text-muted-foreground">{{
+                        t('Count')
+                    }}</span>
                 </div>
                 <ul v-if="events.length" class="space-y-0.5">
                     <li v-for="event in events" :key="event.value">
@@ -98,12 +117,16 @@ function toggle(event: string) {
                                     class="min-w-4 flex-1 translate-y-[-3px] border-b border-dotted border-muted-foreground/40"
                                     aria-hidden="true"
                                 />
-                                <span class="text-xs text-muted-foreground"
-                                    >{{
-                                        formatNumber(event.visitors)
-                                    }}
-                                    visitors</span
-                                >
+                                <span class="text-xs text-muted-foreground">{{
+                                    plural(
+                                        event.visitors,
+                                        ':count visitor',
+                                        ':count visitors',
+                                        {
+                                            count: formatNumber(event.visitors),
+                                        },
+                                    )
+                                }}</span>
                                 <span
                                     class="w-12 text-right"
                                     :style="{
@@ -119,10 +142,14 @@ function toggle(event: string) {
                             <button
                                 type="button"
                                 class="rounded px-1.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-                                :title="`Filter by ${event.value}`"
+                                :title="
+                                    t('Filter by :value', {
+                                        value: event.value,
+                                    })
+                                "
                                 @click="emit('filter', 'event', event.value)"
                             >
-                                Filter
+                                {{ t('Filter') }}
                             </button>
                         </div>
 
@@ -134,9 +161,9 @@ function toggle(event: string) {
                                 v-if="keys.length"
                                 class="mb-2 flex flex-wrap gap-x-3 text-xs"
                             >
-                                <span class="text-muted-foreground"
-                                    >Property</span
-                                >
+                                <span class="text-muted-foreground">{{
+                                    t('Property')
+                                }}</span>
                                 <button
                                     v-for="key in keys"
                                     :key="key"
@@ -155,7 +182,7 @@ function toggle(event: string) {
                                 v-else-if="!loading"
                                 class="pb-2 text-xs text-muted-foreground"
                             >
-                                This event has no properties.
+                                {{ t('This event has no properties.') }}
                             </p>
                             <ul
                                 class="space-y-0.5"
@@ -168,7 +195,7 @@ function toggle(event: string) {
                                 >
                                     <span
                                         class="max-w-[70%] min-w-0 truncate"
-                                        >{{ row.value || '(empty)' }}</span
+                                        >{{ row.value || t('(empty)') }}</span
                                     >
                                     <span
                                         class="min-w-4 flex-1 translate-y-[-3px] border-b border-dotted border-muted-foreground/40"
@@ -189,25 +216,34 @@ function toggle(event: string) {
                     </li>
                 </ul>
                 <p v-else class="px-2 py-6 text-sm text-muted-foreground">
-                    No custom events yet. Send one with
-                    <code class="rounded bg-muted px-1"
-                        >ryvr.track('Signup', {{ '{' }} plan: 'pro'
-                        {{ '}' }})</code
+                    <Trans
+                        :text="
+                            t(
+                                'No custom events yet. Send one with :call or add :attribute to a link.',
+                            )
+                        "
                     >
-                    or add
-                    <code class="rounded bg-muted px-1"
-                        >data-ryvr-event="Signup"</code
-                    >
-                    to a link.
+                        <template #call
+                            ><code class="rounded bg-muted px-1"
+                                >ryvr.track('Signup', {{ '{' }} plan: 'pro'
+                                {{ '}' }})</code
+                            ></template
+                        >
+                        <template #attribute
+                            ><code class="rounded bg-muted px-1"
+                                >data-ryvr-event="Signup"</code
+                            ></template
+                        >
+                    </Trans>
                 </p>
             </div>
 
             <div>
                 <div class="mb-3 flex items-baseline justify-between">
-                    <h2 class="text-sm">Goals</h2>
-                    <span class="text-xs text-muted-foreground"
-                        >Conversion</span
-                    >
+                    <h2 class="text-sm">{{ t('Goals') }}</h2>
+                    <span class="text-xs text-muted-foreground">{{
+                        t('Conversion')
+                    }}</span>
                 </div>
                 <ul v-if="goals.length" class="divide-y divide-border">
                     <li
@@ -218,9 +254,7 @@ function toggle(event: string) {
                         <div class="min-w-0 flex-1">
                             <div class="truncate">{{ goal.name }}</div>
                             <div class="truncate text-xs text-muted-foreground">
-                                {{ goal.type === 'event' ? 'Event' : 'Page' }}
-                                {{ goal.value }},
-                                {{ formatNumber(goal.visitors) }} visitors
+                                {{ goalLine(goal) }}
                             </div>
                         </div>
                         <span class="text-lg font-light">{{
@@ -229,14 +263,23 @@ function toggle(event: string) {
                     </li>
                 </ul>
                 <p v-else class="py-6 text-sm text-muted-foreground">
-                    No goals yet.
-                    <a
+                    {{ t('No goals yet.') }}
+                    <Trans
                         v-if="canManageGoals"
-                        :href="`${settingsUrl}#goals`"
-                        class="text-foreground underline underline-offset-4"
-                        >Add a goal</a
+                        :text="
+                            t(
+                                ':link to track conversion rates for a page or an event.',
+                            )
+                        "
                     >
-                    to track conversion rates for a page or an event.
+                        <template #link
+                            ><a
+                                :href="`${settingsUrl}#goals`"
+                                class="text-foreground underline underline-offset-4"
+                                >{{ t('Add a goal') }}</a
+                            ></template
+                        >
+                    </Trans>
                 </p>
             </div>
         </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { translatable } from '@/shared/i18n';
 import { Head, useForm } from '@inertiajs/vue3';
 
 const props = defineProps<{ timezones: string[] }>();
@@ -13,23 +14,27 @@ const form = useForm({
 
 defineOptions({
     layout: {
-        title: 'Set up RYVR',
-        description: 'Name your workspace and add your first site.',
+        title: translatable('Set up RYVR'),
+        description: translatable(
+            'Name your workspace and add your first site.',
+        ),
     },
 });
 </script>
 
 <template>
-    <Head title="Get started" />
+    <Head :title="t('Get started')" />
     <form class="space-y-5" @submit.prevent="form.post('/start')">
         <div>
-            <label class="field-label" for="workspace">Workspace name</label>
+            <label class="field-label" for="workspace">{{
+                t('Workspace name')
+            }}</label>
             <input
                 id="workspace"
                 v-model="form.workspace"
                 v-focus
                 class="field-input"
-                placeholder="Your name or company"
+                :placeholder="t('Your name or company')"
                 required
                 maxlength="100"
             />
@@ -38,7 +43,9 @@ defineOptions({
             </p>
         </div>
         <div>
-            <label class="field-label" for="timezone">Timezone</label>
+            <label class="field-label" for="timezone">{{
+                t('Timezone')
+            }}</label>
             <select id="timezone" v-model="form.timezone" class="field-input">
                 <option v-for="tz in timezones" :key="tz" :value="tz">
                     {{ tz }}
@@ -49,9 +56,13 @@ defineOptions({
             </p>
         </div>
         <fieldset class="space-y-3 border-t border-border pt-5">
-            <legend class="text-sm text-muted-foreground">First site</legend>
+            <legend class="text-sm text-muted-foreground">
+                {{ t('First site') }}
+            </legend>
             <div>
-                <label class="field-label" for="domain">Domain</label>
+                <label class="field-label" for="domain">{{
+                    t('Domain')
+                }}</label>
                 <input
                     id="domain"
                     v-model="form.domain"
@@ -64,12 +75,14 @@ defineOptions({
                 </p>
             </div>
             <div>
-                <label class="field-label" for="site_name">Site name</label>
+                <label class="field-label" for="site_name">{{
+                    t('Site name')
+                }}</label>
                 <input
                     id="site_name"
                     v-model="form.site_name"
                     class="field-input"
-                    placeholder="Example"
+                    :placeholder="t('Example')"
                     required
                     maxlength="100"
                 />
@@ -83,7 +96,7 @@ defineOptions({
             class="btn-primary w-full"
             :disabled="form.processing"
         >
-            Continue
+            {{ t('Continue') }}
         </button>
     </form>
 </template>

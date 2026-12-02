@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { translatable } from '@/shared/i18n';
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/shared/components/InputError.vue';
 import PasswordInput from '@/domains/identity/components/PasswordInput.vue';
@@ -20,21 +21,27 @@ defineProps<{
 
 defineOptions({
     layout: {
-        title: 'Create an account',
-        description: 'Enter your details below to create your account',
+        title: translatable('Create an account'),
+        description: translatable(
+            'Enter your details below to create your account',
+        ),
     },
 });
 </script>
 
 <template>
-    <Head title="Register" />
+    <Head :title="t('Register')" />
 
     <div v-if="!registrationOpen" class="space-y-4 text-center text-sm">
-        <p>Sign-ups are closed on this instance.</p>
+        <p>{{ t('Sign-ups are closed on this instance.') }}</p>
         <p class="text-muted-foreground">
-            Ask an admin to invite you, then open the link from your invitation.
+            {{
+                t(
+                    'Ask an admin to invite you, then open the link from your invitation.',
+                )
+            }}
         </p>
-        <TextLink :href="login()">Sign in instead</TextLink>
+        <TextLink :href="login()">{{ t('Sign in instead') }}</TextLink>
     </div>
 
     <Form
@@ -46,7 +53,7 @@ defineOptions({
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="name">Name</Label>
+                <Label for="name">{{ t('Name') }}</Label>
                 <Input
                     id="name"
                     type="text"
@@ -55,13 +62,13 @@ defineOptions({
                     :tabindex="1"
                     autocomplete="name"
                     name="name"
-                    placeholder="Full name"
+                    :placeholder="t('Full name')"
                 />
                 <InputError :message="errors.name" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">{{ t('Email address') }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -76,28 +83,30 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="password">Password</Label>
+                <Label for="password">{{ t('Password') }}</Label>
                 <PasswordInput
                     id="password"
                     required
                     :tabindex="3"
                     autocomplete="new-password"
                     name="password"
-                    placeholder="Password"
+                    :placeholder="t('Password')"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
+                <Label for="password_confirmation">{{
+                    t('Confirm password')
+                }}</Label>
                 <PasswordInput
                     id="password_confirmation"
                     required
                     :tabindex="4"
                     autocomplete="new-password"
                     name="password_confirmation"
-                    placeholder="Confirm password"
+                    :placeholder="t('Confirm password')"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password_confirmation" />
@@ -111,17 +120,17 @@ defineOptions({
                 data-test="register-user-button"
             >
                 <Spinner v-if="processing" />
-                Create account
+                {{ t('Create account') }}
             </Button>
         </div>
 
         <div class="text-center text-sm text-muted-foreground">
-            Already have an account?
+            {{ t('Already have an account?') }}
             <TextLink
                 :href="login()"
                 class="underline underline-offset-4"
                 :tabindex="6"
-                >Log in</TextLink
+                >{{ t('Log in') }}</TextLink
             >
         </div>
     </Form>

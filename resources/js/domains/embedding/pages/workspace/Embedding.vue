@@ -2,6 +2,7 @@
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import WorkspaceNav from '@/shared/layouts/WorkspaceNav.vue';
+import { formatDate, formatNumberWith, t } from '@/shared/i18n';
 import {
     Dialog,
     DialogContent,
@@ -39,13 +40,22 @@ const props = defineProps<{
 const page = usePage();
 const created = computed(() => page.props.once?.newEmbedKey);
 
-const WIDGET_LABELS: Record<string, string> = {
-    kpi: 'Totals: visitors, visits, pageviews, bounce rate',
-    trend: 'Visitors over time',
-    top_pages: 'Top pages',
-    top_sources: 'Top sources',
-    realtime: 'Visitors online now',
-};
+function widgetLabel(widget: string): string {
+    switch (widget) {
+        case 'kpi':
+            return t('Totals: visitors, visits, pageviews, bounce rate');
+        case 'trend':
+            return t('Visitors over time');
+        case 'top_pages':
+            return t('Top pages');
+        case 'top_sources':
+            return t('Top sources');
+        case 'realtime':
+            return t('Visitors online now');
+        default:
+            return widget;
+    }
+}
 
 const originsText = ref('');
 const form = useForm({
@@ -71,20 +81,23 @@ function submit() {
 }
 
 const date = (iso: string | null) =>
-    iso
-        ? new Date(iso).toLocaleDateString('en', { dateStyle: 'medium' })
-        : 'Never';
+    iso ? formatDate(iso, { dateStyle: 'medium' }) : t('Never');
 const siteNames = (ids: string[] | null) =>
     ids
         ? ids
               .map(
                   (id) =>
                       props.projects.find((p) => p.id === id)?.name ??
-                      'Removed site',
+                      t('Removed site'),
               )
               .join(', ')
-        : 'All sites';
-const minutes = (s: number) => `${Math.round(s / 60)} min`;
+        : t('All sites');
+const minutes = (s: number) =>
+    formatNumberWith(Math.round(s / 60), {
+        style: 'unit',
+        unit: 'minute',
+        unitDisplay: 'short',
+    });
 
 const errorFor = (prefix: string) =>
     Object.entries(form.errors).find(([k]) => k.startsWith(prefix))?.[1];
@@ -154,7 +167,9 @@ ${end}`;
 function revoke(key: EmbedKey) {
     if (
         !window.confirm(
-            `Revoke "${key.name}"? Every embed using it stops working now.`,
+            t('Revoke “:name”? Every embed using it stops working now.', {
+                name: key.name,
+            }),
         )
     ) {
         return;
@@ -178,16 +193,18 @@ async function copy(text: string) {
 </script>
 
 <template>
-    <Head title="Embedding" />
+    <Head :title="t('Embedding')" />
     <WorkspaceNav />
 
     <section class="settings-section">
         <div>
-            <h2 class="font-medium">Embed keys</h2>
+            <h2 class="font-medium">{{ t('Embed keys') }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                Show read-only charts in your own app. Your server signs a
-                short-lived token for each viewer with an embed key. The secret
-                stays on your server.
+                {{
+                    t(
+                        'Show read-only charts in your own app. Your server signs a short-lived token for each viewer with an embed key. The secret stays on your server.',
+                    )
+                }}
             </p>
         </div>
         <div class="space-y-6">
@@ -196,12 +213,14 @@ async function copy(text: string) {
                 class="rounded-lg border border-river p-4 text-sm"
             >
                 <p class="mb-2 font-medium">
-                    Copy the secret now. You will not see it again.
+                    {{ t('Copy the secret now. You will not see it again.') }}
                 </p>
                 <p class="mb-2 text-muted-foreground">
-                    Store both values as environment variables on your server.
-                    Never put the secret in a browser, a mobile app or a public
-                    repository.
+                    {{
+                        t(
+                            'Store both values as environment variables on your server. Never put the secret in a browser, a mobile app or a public repository.',
+                        )
+                    }}
                 </p>
                 <div class="flex gap-2">
                     <textarea
@@ -209,7 +228,7 @@ async function copy(text: string) {
                         readonly
                         rows="2"
                         class="field-input font-mono text-[12px]"
-                        aria-label="New embed key"
+                        :aria-label="t('New embed key')"
                         @focus="($event.target as HTMLTextAreaElement).select()"
                     />
                     <button
@@ -217,11 +236,11 @@ async function copy(text: string) {
                         class="btn-primary shrink-0 self-start"
                         @click="copy(envSnippet)"
                     >
-                        Copy
+                        {{ t('Copy') }}
                     </button>
                 </div>
                 <p class="mt-4 mb-2 text-muted-foreground">
-                    Then add the widgets to a page of your app:
+                    {{ t('Then add the widgets to a page of your app:') }}
                 </p>
                 <pre
                     class="overflow-x-auto rounded-md bg-foreground p-3 text-[12px] text-background"
@@ -246,8 +265,12 @@ async function copy(text: string) {
                         </div>
                         <div class="mt-0.5 text-xs text-muted-foreground">
                             <code>{{ key.preview }}</code>,
-                            {{ siteNames(key.projects) }}, tokens up to
-                            {{ minutes(key.max_ttl_seconds) }}
+                            {{
+                                t(':sites, tokens up to :minutes', {
+                                    sites: siteNames(key.projects),
+                                    minutes: minutes(key.max_ttl_seconds),
+                                })
+                            }}
                         </div>
                         <div
                             class="mt-0.5 text-xs break-all text-muted-foreground"
@@ -259,8 +282,20 @@ async function copy(text: string) {
                         </div>
                     </div>
                     <div class="text-right text-xs text-muted-foreground">
-                        <div>Last used {{ date(key.last_used_at) }}</div>
-                        <div>Created {{ date(key.created_at) }}</div>
+                        <div>
+                            {{
+                                t('Last used :date', {
+                                    date: date(key.last_used_at),
+                                })
+                            }}
+                        </div>
+                        <div>
+                            {{
+                                t('Created :date', {
+                                    date: date(key.created_at),
+                                })
+                            }}
+                        </div>
                     </div>
                     <div v-if="key.manageable" class="flex gap-3">
                         <button
@@ -268,31 +303,34 @@ async function copy(text: string) {
                             class="hover:underline"
                             @click="edit(key)"
                         >
-                            Edit
+                            {{ t('Edit') }}
                         </button>
                         <button
                             type="button"
                             class="hover:underline"
                             @click="rotate(key)"
                         >
-                            Rotate
+                            {{ t('Rotate') }}
                         </button>
                         <button
                             type="button"
                             class="text-destructive hover:underline"
                             @click="revoke(key)"
                         >
-                            Revoke
+                            {{ t('Revoke') }}
                         </button>
                     </div>
                 </li>
             </ul>
             <p v-else class="text-sm text-muted-foreground">
-                No embed keys yet.
+                {{ t('No embed keys yet.') }}
             </p>
             <p class="text-xs text-muted-foreground">
-                Rotate creates a new key with the same settings. Deploy it, then
-                revoke the old one. Both keep working in the meantime.
+                {{
+                    t(
+                        'Rotate creates a new key with the same settings. Deploy it, then revoke the old one. Both keep working in the meantime.',
+                    )
+                }}
             </p>
         </div>
     </section>
@@ -300,16 +338,20 @@ async function copy(text: string) {
     <Dialog v-model:open="editOpen">
         <DialogContent class="max-h-[90dvh] overflow-y-auto">
             <DialogHeader>
-                <DialogTitle>Edit embed key</DialogTitle>
+                <DialogTitle>{{ t('Edit embed key') }}</DialogTitle>
                 <DialogDescription>
-                    Changes apply to existing tokens on their next request.
+                    {{
+                        t(
+                            'Changes apply to existing tokens on their next request.',
+                        )
+                    }}
                 </DialogDescription>
             </DialogHeader>
             <form class="space-y-4" @submit.prevent="saveEdit">
                 <div>
-                    <label class="field-label" for="edit-embed-name"
-                        >Name</label
-                    >
+                    <label class="field-label" for="edit-embed-name">{{
+                        t('Name')
+                    }}</label>
                     <input
                         id="edit-embed-name"
                         v-model="editForm.name"
@@ -323,7 +365,7 @@ async function copy(text: string) {
                 </div>
                 <div>
                     <label class="field-label" for="edit-embed-origins">
-                        Allowed origins
+                        {{ t('Allowed origins') }}
                     </label>
                     <textarea
                         id="edit-embed-origins"
@@ -333,8 +375,11 @@ async function copy(text: string) {
                         required
                     />
                     <p class="field-help">
-                        One per line. Use https://*.example.com for subdomains,
-                        and http://localhost:3000 while developing.
+                        {{
+                            t(
+                                'One per line. Use https://*.example.com for subdomains, and http://localhost:3000 while developing.',
+                            )
+                        }}
                     </p>
                     <p
                         v-if="editErrorFor('allowed_origins')"
@@ -344,7 +389,7 @@ async function copy(text: string) {
                     </p>
                 </div>
                 <fieldset>
-                    <legend class="field-label">Widgets</legend>
+                    <legend class="field-label">{{ t('Widgets') }}</legend>
                     <label
                         v-for="widget in widgets"
                         :key="widget"
@@ -356,14 +401,14 @@ async function copy(text: string) {
                             :value="widget"
                             class="mt-1"
                         />
-                        <span>{{ WIDGET_LABELS[widget] }}</span>
+                        <span>{{ widgetLabel(widget) }}</span>
                     </label>
                     <p v-if="editErrorFor('widgets')" class="field-error">
                         {{ editErrorFor('widgets') }}
                     </p>
                 </fieldset>
                 <fieldset>
-                    <legend class="field-label">Sites</legend>
+                    <legend class="field-label">{{ t('Sites') }}</legend>
                     <p class="field-help mb-2">
                         {{
                             canCreateUnlimited
@@ -391,7 +436,7 @@ async function copy(text: string) {
                 </fieldset>
                 <div>
                     <label class="field-label" for="edit-embed-ttl">
-                        Longest token lifetime
+                        {{ t('Longest token lifetime') }}
                     </label>
                     <select
                         id="edit-embed-ttl"
@@ -415,14 +460,14 @@ async function copy(text: string) {
                 </div>
                 <div class="flex justify-end gap-3">
                     <button type="button" @click="editOpen = false">
-                        Cancel
+                        {{ t('Cancel') }}
                     </button>
                     <button
                         type="submit"
                         class="btn-primary"
                         :disabled="editForm.processing"
                     >
-                        Save changes
+                        {{ t('Save changes') }}
                     </button>
                 </div>
             </form>
@@ -431,30 +476,34 @@ async function copy(text: string) {
 
     <section class="settings-section">
         <div>
-            <h2 class="font-medium">Create an embed key</h2>
+            <h2 class="font-medium">{{ t('Create an embed key') }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                These are the limits. Each token can only narrow them.
+                {{
+                    t('These are the limits. Each token can only narrow them.')
+                }}
             </p>
         </div>
         <form class="max-w-xl space-y-4" @submit.prevent="submit">
             <div>
-                <label class="field-label" for="embed-name">Name</label>
+                <label class="field-label" for="embed-name">{{
+                    t('Name')
+                }}</label>
                 <input
                     id="embed-name"
                     v-model="form.name"
                     class="field-input"
                     required
                     maxlength="100"
-                    placeholder="Customer portal"
+                    :placeholder="t('Customer portal')"
                 />
                 <p v-if="form.errors.name" class="field-error">
                     {{ form.errors.name }}
                 </p>
             </div>
             <div>
-                <label class="field-label" for="embed-origins"
-                    >Allowed origins</label
-                >
+                <label class="field-label" for="embed-origins">{{
+                    t('Allowed origins')
+                }}</label>
                 <textarea
                     id="embed-origins"
                     v-model="originsText"
@@ -464,16 +513,18 @@ async function copy(text: string) {
                     placeholder="https://app.example.com"
                 />
                 <p class="field-help">
-                    One per line. Pages on these origins may show the charts.
-                    Use https://*.example.com for subdomains, and
-                    http://localhost:3000 while developing.
+                    {{
+                        t(
+                            'One per line. Pages on these origins may show the charts. Use https://*.example.com for subdomains, and http://localhost:3000 while developing.',
+                        )
+                    }}
                 </p>
                 <p v-if="errorFor('allowed_origins')" class="field-error">
                     {{ errorFor('allowed_origins') }}
                 </p>
             </div>
             <fieldset>
-                <legend class="field-label">Widgets</legend>
+                <legend class="field-label">{{ t('Widgets') }}</legend>
                 <label
                     v-for="widget in widgets"
                     :key="widget"
@@ -488,7 +539,7 @@ async function copy(text: string) {
                     <span
                         ><code>{{ widget }}</code>
                         <span class="block text-xs text-muted-foreground">{{
-                            WIDGET_LABELS[widget]
+                            widgetLabel(widget)
                         }}</span></span
                     >
                 </label>
@@ -497,12 +548,12 @@ async function copy(text: string) {
                 </p>
             </fieldset>
             <fieldset>
-                <legend class="field-label">Sites</legend>
+                <legend class="field-label">{{ t('Sites') }}</legend>
                 <p v-if="canCreateUnlimited" class="field-help mb-2">
-                    Leave all unchecked for every site you can see.
+                    {{ t('Leave all unchecked for every site you can see.') }}
                 </p>
                 <p v-else class="field-help mb-2">
-                    Choose the sites this key may show.
+                    {{ t('Choose the sites this key may show.') }}
                 </p>
                 <div class="grid gap-1 sm:grid-cols-2">
                     <label
@@ -520,9 +571,9 @@ async function copy(text: string) {
                 </div>
             </fieldset>
             <div>
-                <label class="field-label" for="embed-ttl"
-                    >Longest token lifetime</label
-                >
+                <label class="field-label" for="embed-ttl">{{
+                    t('Longest token lifetime')
+                }}</label>
                 <select
                     id="embed-ttl"
                     v-model="form.max_ttl_seconds"
@@ -533,8 +584,11 @@ async function copy(text: string) {
                     </option>
                 </select>
                 <p class="field-help">
-                    Short lifetimes limit the damage of a leaked token. The
-                    library refreshes tokens before they expire.
+                    {{
+                        t(
+                            'Short lifetimes limit the damage of a leaked token. The library refreshes tokens before they expire.',
+                        )
+                    }}
                 </p>
             </div>
             <button
@@ -542,32 +596,41 @@ async function copy(text: string) {
                 class="btn-primary"
                 :disabled="form.processing"
             >
-                Create embed key
+                {{ t('Create embed key') }}
             </button>
         </form>
     </section>
 
     <section class="settings-section">
         <div>
-            <h2 class="font-medium">Endpoints</h2>
+            <h2 class="font-medium">{{ t('Endpoints') }}</h2>
         </div>
         <dl class="max-w-xl space-y-3 text-sm">
             <div>
-                <dt class="text-muted-foreground">Embed library</dt>
+                <dt class="text-muted-foreground">{{ t('Embed library') }}</dt>
                 <dd>
                     <code>{{ scriptUrl }}</code>
                 </dd>
             </div>
             <div>
-                <dt class="text-muted-foreground">Embed API and iframe</dt>
+                <dt class="text-muted-foreground">
+                    {{ t('Embed API and iframe') }}
+                </dt>
                 <dd>
-                    <code>{{ embedUrl }}/&lt;key id&gt;/dashboard</code>
+                    <code
+                        >{{ embedUrl }}/&lt;{{
+                            t('key id')
+                        }}&gt;/dashboard</code
+                    >
                 </dd>
             </div>
             <div>
                 <dt class="text-muted-foreground">
-                    Mint tokens without a JWT library (server only, needs an API
-                    key with embed:mint)
+                    {{
+                        t(
+                            'Mint tokens without a JWT library (server only, needs an API key with embed:mint)',
+                        )
+                    }}
                 </dt>
                 <dd>
                     <code>POST {{ mintUrl }}</code>

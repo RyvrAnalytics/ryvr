@@ -14,14 +14,14 @@ const form = useForm({ ...props.settings });
 </script>
 
 <template>
-    <Head title="Workspace" />
+    <Head :title="t('Workspace')" />
     <WorkspaceNav />
 
     <section class="settings-section">
         <div>
-            <h2 class="font-medium">General</h2>
+            <h2 class="font-medium">{{ t('General') }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                The timezone is used when sites are added together.
+                {{ t('The timezone is used when sites are added together.') }}
             </p>
         </div>
         <form
@@ -30,7 +30,9 @@ const form = useForm({ ...props.settings });
         >
             <fieldset :disabled="!canManage" class="space-y-4">
                 <div>
-                    <label class="field-label" for="workspace-name">Name</label>
+                    <label class="field-label" for="workspace-name">{{
+                        t('Name')
+                    }}</label>
                     <input
                         id="workspace-name"
                         v-model="form.name"
@@ -43,9 +45,9 @@ const form = useForm({ ...props.settings });
                     </p>
                 </div>
                 <div>
-                    <label class="field-label" for="workspace-timezone"
-                        >Timezone</label
-                    >
+                    <label class="field-label" for="workspace-timezone">{{
+                        t('Timezone')
+                    }}</label>
                     <select
                         id="workspace-timezone"
                         v-model="form.timezone"
@@ -66,11 +68,14 @@ const form = useForm({ ...props.settings });
                         class="mt-0.5"
                     />
                     <span
-                        >Allow AI assistants to read analytics over MCP
-                        <span class="block text-xs text-muted-foreground"
-                            >Members still need a key, and assistants only see
-                            the sites that key allows.</span
-                        ></span
+                        >{{
+                            t('Allow AI assistants to read analytics over MCP')
+                        }}
+                        <span class="block text-xs text-muted-foreground">{{
+                            t(
+                                'Members still need a key, and assistants only see the sites that key allows.',
+                            )
+                        }}</span></span
                     >
                 </label>
                 <button
@@ -79,7 +84,7 @@ const form = useForm({ ...props.settings });
                     class="btn-primary"
                     :disabled="form.processing"
                 >
-                    Save changes
+                    {{ t('Save changes') }}
                 </button>
             </fieldset>
         </form>
@@ -87,9 +92,9 @@ const form = useForm({ ...props.settings });
 
     <section v-if="archived.length" class="settings-section">
         <div>
-            <h2 class="font-medium">Archived sites</h2>
+            <h2 class="font-medium">{{ t('Archived sites') }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                These sites stopped collecting. Their data is kept.
+                {{ t('These sites stopped collecting. Their data is kept.') }}
             </p>
         </div>
         <ul
@@ -118,7 +123,7 @@ const form = useForm({ ...props.settings });
                         )
                     "
                 >
-                    Restore
+                    {{ t('Restore') }}
                 </button>
             </li>
         </ul>

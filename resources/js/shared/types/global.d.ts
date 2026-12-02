@@ -25,6 +25,8 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            locale: string;
+            strings: Record<string, string>;
             auth: Auth;
             workspace: Workspace | null;
             rail: { id: string; name: string; domain: string; live: number }[];
@@ -45,6 +47,8 @@ declare module 'vue' {
     }
 
     interface ComponentCustomProperties {
+        t: typeof import('@/shared/i18n').t;
+        plural: typeof import('@/shared/i18n').plural;
         $inertia: typeof Router;
         $page: Page;
         $headManager: ReturnType<typeof createHeadManager>;

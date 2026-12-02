@@ -2,6 +2,8 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import WorkspaceNav from '@/shared/layouts/WorkspaceNav.vue';
+import { roleLabel } from '@/domains/identity/roles';
+import { formatDate, t } from '@/shared/i18n';
 
 type Member = {
     id: number;
@@ -26,12 +28,20 @@ const props = defineProps<{
     canManage: boolean;
 }>();
 
-const ROLE_HELP: Record<string, string> = {
-    owner: 'Everything, including workspace settings and other owners.',
-    admin: 'Manages sites, exclusions, members, keys and embeds.',
-    analyst: 'Reads analytics, manages goals and uses the API.',
-    viewer: 'Reads and exports analytics.',
-};
+function roleHelp(role: string): string {
+    switch (role) {
+        case 'owner':
+            return t(
+                'Everything, including workspace settings and other owners.',
+            );
+        case 'admin':
+            return t('Manages sites, exclusions, members, keys and embeds.');
+        case 'analyst':
+            return t('Reads analytics, manages goals and uses the API.');
+        default:
+            return t('Reads and exports analytics.');
+    }
+}
 
 const page = usePage();
 const invitationLink = computed(() => page.props.once?.invitationLink);
@@ -57,7 +67,7 @@ function saveEdit(member: Member) {
 }
 
 function remove(member: Member) {
-    if (window.confirm(`Remove ${member.name}?`))
+    if (window.confirm(t('Remove :name?', { name: member.name })))
         router.delete(`/workspace/members/${member.id}`, {
             preserveScroll: true,
         });
@@ -74,15 +84,18 @@ async function copy(text: string) {
 </script>
 
 <template>
-    <Head title="Members" />
+    <Head :title="t('Members')" />
     <WorkspaceNav />
 
     <section class="settings-section">
         <div>
-            <h2 class="font-medium">Members</h2>
+            <h2 class="font-medium">{{ t('Members') }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                Everyone here can see every site. Roles decide what else they
-                can do.
+                {{
+                    t(
+                        'Everyone here can see every site. Roles decide what else they can do.',
+                    )
+                }}
             </p>
         </div>
         <ul class="divide-y divide-border rounded-lg border border-border">
@@ -98,7 +111,7 @@ async function copy(text: string) {
                             <span
                                 v-if="member.is_you"
                                 class="text-muted-foreground"
-                                >(you)</span
+                                >{{ t('(you)') }}</span
                             >
                         </div>
                         <div class="text-xs text-muted-foreground">
@@ -106,12 +119,12 @@ async function copy(text: string) {
                         </div>
                     </div>
                     <div class="text-right">
-                        <div class="capitalize">{{ member.role }}</div>
+                        <div>{{ roleLabel(member.role) }}</div>
                         <div class="text-xs text-muted-foreground">
                             {{
                                 member.two_factor
-                                    ? 'Two-factor on'
-                                    : 'Two-factor off'
+                                    ? t('Two-factor on')
+                                    : t('Two-factor off')
                             }}
                         </div>
                     </div>
@@ -122,7 +135,7 @@ async function copy(text: string) {
                             class="text-muted-foreground hover:text-foreground"
                             @click="startEdit(member)"
                         >
-                            Edit
+                            {{ t('Edit') }}
                         </button>
                         <button
                             v-if="member.manageable"
@@ -130,14 +143,14 @@ async function copy(text: string) {
                             class="text-destructive hover:underline"
                             @click="remove(member)"
                         >
-                            Remove
+                            {{ t('Remove') }}
                         </button>
                         <Link
                             v-if="member.is_you && !onlyOwner(member)"
                             href="/settings/profile"
                             class="text-muted-foreground hover:text-foreground"
                         >
-                            Leave
+                            {{ t('Leave') }}
                         </Link>
                     </div>
                 </div>
@@ -147,9 +160,9 @@ async function copy(text: string) {
                     @submit.prevent="saveEdit(member)"
                 >
                     <div>
-                        <label class="field-label" :for="`role-${member.id}`"
-                            >Role</label
-                        >
+                        <label class="field-label" :for="`role-${member.id}`">{{
+                            t('Role')
+                        }}</label>
                         <select
                             :id="`role-${member.id}`"
                             v-model="edit.role"
@@ -160,10 +173,10 @@ async function copy(text: string) {
                                 :key="r.value"
                                 :value="r.value"
                             >
-                                {{ r.label }}
+                                {{ roleLabel(r.value) }}
                             </option>
                         </select>
-                        <p class="field-help">{{ ROLE_HELP[edit.role] }}</p>
+                        <p class="field-help">{{ roleHelp(edit.role) }}</p>
                         <p v-if="edit.errors.role" class="field-error">
                             {{ edit.errors.role }}
                         </p>
@@ -174,14 +187,14 @@ async function copy(text: string) {
                             class="btn-primary"
                             :disabled="edit.processing"
                         >
-                            Save
+                            {{ t('Save') }}
                         </button>
                         <button
                             type="button"
                             class="btn-secondary"
                             @click="editing = null"
                         >
-                            Cancel
+                            {{ t('Cancel') }}
                         </button>
                     </div>
                 </form>
@@ -191,9 +204,9 @@ async function copy(text: string) {
 
     <section v-if="canManage" class="settings-section">
         <div>
-            <h2 class="font-medium">Invite</h2>
+            <h2 class="font-medium">{{ t('Invite') }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                Invitations expire after 7 days.
+                {{ t('Invitations expire after 7 days.') }}
             </p>
         </div>
         <div class="max-w-xl space-y-5">
@@ -202,15 +215,18 @@ async function copy(text: string) {
                 class="rounded-lg border border-border p-3 text-sm"
             >
                 <p class="mb-2">
-                    Share this link with the person you invited. It is shown
-                    only once.
+                    {{
+                        t(
+                            'Share this link with the person you invited. It is shown only once.',
+                        )
+                    }}
                 </p>
                 <div class="flex gap-2">
                     <input
                         :value="invitationLink"
                         readonly
                         class="field-input font-normal"
-                        aria-label="Invitation link"
+                        :aria-label="t('Invitation link')"
                         @focus="($event.target as HTMLInputElement).select()"
                     />
                     <button
@@ -218,7 +234,7 @@ async function copy(text: string) {
                         class="btn-secondary shrink-0"
                         @click="copy(invitationLink)"
                     >
-                        {{ copied ? 'Copied' : 'Copy' }}
+                        {{ copied ? t('Copied') : t('Copy') }}
                     </button>
                 </div>
             </div>
@@ -236,9 +252,9 @@ async function copy(text: string) {
             >
                 <div class="grid gap-4 sm:grid-cols-[1fr_10rem]">
                     <div>
-                        <label class="field-label" for="invite-email"
-                            >Email</label
-                        >
+                        <label class="field-label" for="invite-email">{{
+                            t('Email')
+                        }}</label>
                         <input
                             id="invite-email"
                             v-model="invite.email"
@@ -251,9 +267,9 @@ async function copy(text: string) {
                         </p>
                     </div>
                     <div>
-                        <label class="field-label" for="invite-role"
-                            >Role</label
-                        >
+                        <label class="field-label" for="invite-role">{{
+                            t('Role')
+                        }}</label>
                         <select
                             id="invite-role"
                             v-model="invite.role"
@@ -264,18 +280,18 @@ async function copy(text: string) {
                                 :key="r.value"
                                 :value="r.value"
                             >
-                                {{ r.label }}
+                                {{ roleLabel(r.value) }}
                             </option>
                         </select>
                     </div>
                 </div>
-                <p class="field-help">{{ ROLE_HELP[invite.role] }}</p>
+                <p class="field-help">{{ roleHelp(invite.role) }}</p>
                 <button
                     type="submit"
                     class="btn-primary"
                     :disabled="invite.processing"
                 >
-                    Invite
+                    {{ t('Invite') }}
                 </button>
             </form>
         </div>
@@ -283,7 +299,7 @@ async function copy(text: string) {
 
     <section v-if="invitations.length" class="settings-section">
         <div>
-            <h2 class="font-medium">Pending invitations</h2>
+            <h2 class="font-medium">{{ t('Pending invitations') }}</h2>
         </div>
         <ul class="divide-y divide-border rounded-lg border border-border">
             <li
@@ -294,12 +310,17 @@ async function copy(text: string) {
                 <span class="min-w-0 flex-1 truncate">{{
                     invitation.email
                 }}</span>
-                <span class="text-muted-foreground capitalize">{{
-                    invitation.role
+                <span class="text-muted-foreground">{{
+                    roleLabel(invitation.role)
                 }}</span>
                 <span class="text-xs text-muted-foreground">
-                    until
-                    {{ new Date(invitation.expires_at).toLocaleDateString() }}
+                    {{
+                        t('until :date', {
+                            date: formatDate(invitation.expires_at, {
+                                dateStyle: 'medium',
+                            }),
+                        })
+                    }}
                 </span>
                 <button
                     v-if="invitation.revocable"
@@ -312,7 +333,7 @@ async function copy(text: string) {
                         )
                     "
                 >
-                    Revoke
+                    {{ t('Revoke') }}
                 </button>
             </li>
         </ul>

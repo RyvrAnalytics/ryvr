@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
+import Trans from '@/shared/components/Trans.vue';
 import { Eye, EyeOff, LockKeyhole, RefreshCw } from '@lucide/vue';
 import { nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import AlertError from '@/shared/components/AlertError.vue';
@@ -44,11 +45,14 @@ onMounted(async () => {
     <Card class="w-full">
         <CardHeader>
             <CardTitle class="flex gap-3">
-                <LockKeyhole class="size-4" />2FA recovery codes
+                <LockKeyhole class="size-4" />{{ t('2FA recovery codes') }}
             </CardTitle>
             <CardDescription>
-                Recovery codes let you regain access if you lose your 2FA
-                device. Store them in a secure password manager.
+                {{
+                    t(
+                        'Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.',
+                    )
+                }}
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -60,8 +64,11 @@ onMounted(async () => {
                         :is="isRecoveryCodesVisible ? EyeOff : Eye"
                         class="size-4"
                     />
-                    {{ isRecoveryCodesVisible ? 'Hide' : 'View' }} recovery
-                    codes
+                    {{
+                        isRecoveryCodesVisible
+                            ? t('Hide recovery codes')
+                            : t('View recovery codes')
+                    }}
                 </Button>
 
                 <Form
@@ -77,7 +84,7 @@ onMounted(async () => {
                         type="submit"
                         :disabled="processing"
                     >
-                        <RefreshCw /> Regenerate codes
+                        <RefreshCw /> {{ t('Regenerate codes') }}
                     </Button>
                 </Form>
             </div>
@@ -113,10 +120,19 @@ onMounted(async () => {
                         </div>
                     </div>
                     <p class="text-xs text-muted-foreground select-none">
-                        Each recovery code can be used once to access your
-                        account and will be removed after use. If you need more,
-                        click
-                        <span class="font-bold">Regenerate codes</span> above.
+                        <Trans
+                            :text="
+                                t(
+                                    'Each recovery code can be used once to access your account and will be removed after use. If you need more, choose :action above.',
+                                )
+                            "
+                        >
+                            <template #action
+                                ><span class="font-bold">{{
+                                    t('Regenerate codes')
+                                }}</span></template
+                            >
+                        </Trans>
                     </p>
                 </div>
             </div>

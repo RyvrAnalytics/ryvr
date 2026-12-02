@@ -3,6 +3,7 @@ import type { DefineComponent } from 'vue';
 import SettingsLayout from '@/domains/identity/layouts/SettingsLayout.vue';
 import { initializeTheme } from '@/shared/composables/useAppearance';
 import { initializeFlashToast } from '@/shared/flashToast';
+import { plural, t } from '@/shared/i18n';
 import AppLayout from '@/shared/layouts/AppLayout.vue';
 import AuthLayout from '@/shared/layouts/AuthLayout.vue';
 import './app.css';
@@ -31,6 +32,8 @@ void createInertiaApp({
         return AppLayout;
     },
     withApp: (app) => {
+        app.config.globalProperties.t = t;
+        app.config.globalProperties.plural = plural;
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) el.focus();
