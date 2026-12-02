@@ -39,6 +39,7 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 | `RYVR_TRUST_CDN_COUNTRY`   | `false`   | Use the CDN's country header when the location database has no answer               |
 | `RYVR_GEOIP_DATABASE`      |           | Path of a city database in MaxMind format, such as `/data/city.mmdb`. It is read again when it changes |
 | `MAIL_MAILER`              | `log`     | `resend` or `ses` to send email. Otherwise links are shown in the app               |
+| `RYVR_RETENTION_MONTHS`    | keep all  | Delete events older than this many whole months, once a day                         |
 | `RYVR_SESSION_TIMEOUT`     | `30`      | Minutes without a hit that end a visit                                              |
 | `RYVR_INGEST_RATE_LIMIT`   | `300`     | Hits a minute from one network for one site                                         |
 | `RYVR_INGEST_MAX_BUFFERED` | `2000000` | Queued hits after which new ones are refused and counted                            |
@@ -57,11 +58,15 @@ Put your proxy in front of Caddy, or in place of it on port 8000 of the `ryvr` c
 
 Run them with `docker compose run --rm ryvr <command>`.
 
-| Command        | What it does                                         |
-| -------------- | ---------------------------------------------------- |
-| `ryvr:demo`    | Fill an empty install with example sites and traffic |
-| `ryvr:migrate` | Update the ClickHouse schema (done on start as well) |
-| `migrate`      | Update the SQLite tables (done on start as well)     |
+| Command                       | What it does                                         |
+| ----------------------------- | ---------------------------------------------------- |
+| `ryvr:site-add <domain>`      | Add a site and print its tracking key                |
+| `ryvr:reset-password <email>` | Print a link that sets a new password, for one hour  |
+| `ryvr:disable-2fa <email>`    | Turn off someone's two-factor authentication         |
+| `ryvr:prune`                  | Delete events past the retention period now          |
+| `ryvr:demo`                   | Fill an empty install with example sites and traffic |
+| `ryvr:migrate`                | Update the ClickHouse schema (done on start as well) |
+| `migrate`                     | Update the SQLite tables (done on start as well)     |
 
 ## Health
 

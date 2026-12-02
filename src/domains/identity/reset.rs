@@ -23,6 +23,11 @@ pub async fn add(user: i64) -> laravel::Result<String> {
     Ok(token)
 }
 
+/// A link that sets a new password, for one hour.
+pub async fn link(user: i64) -> laravel::Result<String> {
+    Ok(format!("{}/reset-password/{}", mail::base_url(), add(user).await?))
+}
+
 /// The user a reset token belongs to.
 pub async fn find(token: &str) -> laravel::Result<Option<User>> {
     let (hash, now) = (digest(token), now());
@@ -56,10 +61,9 @@ pub async fn send(limits: Inject<Limiter>, request: Request) -> laravel::Result<
     if limits.allow(&format!("reset address|{email}"), 2)
         && let Some(user) = User::by_email(&email).await?
     {
-        let token = add(user.id).await?;
         let body = format!(
-            "Someone asked to reset the password for your RYVR account.\n\nChoose a new password:\n{}/reset-password/{token}\n\nThe link works for one hour. If this was not you, ignore this message.\n",
-            mail::base_url()
+            "Someone asked to reset the password for your RYVR account.\n\nChoose a new password:\n{}\n\nThe link works for one hour. If this was not you, ignore this message.\n",
+            link(user.id).await?
         );
         mail::notify(user.email, "Reset your RYVR password", body)?;
     }

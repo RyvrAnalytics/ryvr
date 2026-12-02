@@ -29,7 +29,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_commands(|commands, _| {
             commands.add::<console::Serve>();
         })
-        .with_ticks(|ticks, _| {
+        .with_ticks(|ticks, config| {
             identity::ticks(ticks);
             ingestion::ticks(ticks);
             embedding::ticks(ticks);
@@ -37,6 +37,13 @@ pub fn configure() -> ApplicationBuilder {
                 .every(5.minutes(), erase)
                 .name("sites.erase")
                 .when(|host| host.is_server());
+            if config.section::<Ryvr>().retention_months > 0 {
+                ticks
+                    .every(1.days(), console::prune)
+                    .immediately()
+                    .name("events.prune")
+                    .when(|host| host.is_server());
+            }
         })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();

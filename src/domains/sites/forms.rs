@@ -14,6 +14,11 @@ static DOMAIN: LazyLock<Regex> = LazyLock::new(|| {
 static HOSTNAME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i-u)^(\*\.)?[a-z0-9.-]+\.[a-z]{2,}$").expect("constant hostname pattern"));
 
+/// Says whether a value names a site, as the form to add one asks.
+pub fn is_domain(value: &str) -> bool {
+    value.len() <= 255 && DOMAIN.is_match(value.trim())
+}
+
 pub fn timezones() -> Vec<&'static str> {
     include_str!("timezones.txt").split_whitespace().collect()
 }
@@ -77,7 +82,7 @@ impl Form {
 
     pub fn domain(&mut self) -> String {
         let domain = self.required("domain", 255);
-        if !domain.is_empty() && !DOMAIN.is_match(&domain) {
+        if !domain.is_empty() && !is_domain(&domain) {
             self.fail("domain", "Enter a domain such as example.com.");
         }
         normalize_host(&domain)

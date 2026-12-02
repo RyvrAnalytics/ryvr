@@ -1,12 +1,17 @@
 //! Commands of the server.
 
+mod accounts;
 mod demo;
+mod retention;
+mod sites;
 
 use laravel::Application;
 use laravel::console::{Console, clap, command};
 use laravel::prelude::*;
 
 use crate::platform::clickhouse::{self, Client};
+
+pub(crate) use retention::daily as prune;
 
 /// Update the schema of the event store.
 #[command("ryvr:migrate")]
