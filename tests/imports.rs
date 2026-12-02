@@ -1,14 +1,17 @@
-//! Moving an install of ryvr-php into this one.
+//! Moving an install of ryvr-php or of the Go version into this one.
 
-use app::domains::embedding;
-use app::domains::identity::{Role, User, keys, two_factor};
+use std::path::{Path, PathBuf};
+
+use app::domains::identity::{Role, User, invitations, keys, two_factor};
 use app::domains::installation::{self, import};
+use app::domains::{embedding, exclusions};
 use hmac::{Hmac, Mac};
 use laravel::config::database::ConnectionConfig;
 use laravel::db::sqlx::AssertSqlSafe;
 use laravel::db::{self, AnyConnection, DatabaseManager};
 use laravel::testing::prelude::*;
-use sha2::Sha256;
+use sha2::{Digest, Sha256};
+use uuid::Uuid;
 
 /// The APP_KEY of the old install, and the key the test values were encrypted with.
 const PHP_KEY: &str = "base64:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
@@ -71,6 +74,10 @@ fn hmac(key: &str, token: &str) -> String {
     let mut mac = Hmac::<Sha256>::new_from_slice(key.as_bytes()).unwrap();
     mac.update(token.as_bytes());
     hex::encode(mac.finalize().into_bytes())
+}
+
+fn sha256(token: &str) -> String {
+    hex::encode(Sha256::digest(token))
 }
 
 async fn count(table: &str) -> i64 {
@@ -332,4 +339,322 @@ async fn the_php_import_needs_its_settings(app: Application) {
         .await
         .assert_exit_code(1)
         .assert_error_output_contains("RYVR_IMPORT_DATABASE");
+}
+
+/// The key of the Go install: bytes 32 to 63.
+fn go_key() -> Vec<u8> {
+    (32..64).collect()
+}
+
+/// Sealed by the Go version with the key above.
+const GO_SECRET: &str = "pc1LjUtrG/SVsHl5sfnAAIJ25ky7/pI57fyxT0ox2tNPP9Gss9pZgGft/5s=";
+const GO_CODES: &str = "GCPCpni6rgCc3C5s+78eP9cYkzklmayo31Sk+TQJXpZb+tOkpKKJw+HgyzB+POSslKpxdA==";
+const GO_EMBED: &str = "NG/RVeRhLfNppmPUXHtaF19gwN9KS6GsmIdp6hHJis7QR9Cbq6vH4wNH5b8=";
+/// The app key of ryvr-php, which the Go install kept after its own import.
+const GO_LEGACY: &str =
+    "sCWQOPiTVVo1k3kd+AUZPgQ9Rl5duCoAeChWmVNL0I0pwO6idtFLv2TlRjNjM3/785Ga65hmB3rM6glCNahMKItNOo+RlHVMOkCdKtwqUg==";
+
+/// The tables of the last Go version, as far as the import reads them.
+const GO_SCHEMA: [&str; 16] = [
+    "CREATE TABLE schema_versions (domain TEXT PRIMARY KEY, version INTEGER NOT NULL)",
+    "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+    "CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        password TEXT NOT NULL, role TEXT NOT NULL, totp_secret TEXT NOT NULL DEFAULT '', totp_confirmed INTEGER NOT NULL DEFAULT 0,
+        totp_last INTEGER NOT NULL DEFAULT 0, recovery_codes TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL,
+        totp_failures INTEGER NOT NULL DEFAULT 0, totp_locked_until INTEGER NOT NULL DEFAULT 0)",
+    "CREATE TABLE invitations (id INTEGER PRIMARY KEY, email TEXT NOT NULL COLLATE NOCASE, role TEXT NOT NULL,
+        token_hash TEXT NOT NULL UNIQUE, inviter TEXT NOT NULL, expires_at INTEGER NOT NULL, inviter_id INTEGER)",
+    "CREATE TABLE passkeys (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, credential_id TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL, credential TEXT NOT NULL, created_at INTEGER NOT NULL, last_used_at INTEGER)",
+    "CREATE TABLE api_keys (id INTEGER PRIMARY KEY, user_id INTEGER, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
+        last_four TEXT NOT NULL, scopes TEXT NOT NULL, site_ids TEXT, created_at INTEGER NOT NULL, last_used_at INTEGER,
+        expires_at INTEGER)",
+    "CREATE TABLE sites (id TEXT PRIMARY KEY, name TEXT NOT NULL, domain TEXT NOT NULL, ingest_key TEXT NOT NULL UNIQUE,
+        allowed_hostnames TEXT NOT NULL DEFAULT '[]', hash_routing INTEGER NOT NULL DEFAULT 0,
+        timezone TEXT NOT NULL DEFAULT 'UTC', environment TEXT NOT NULL DEFAULT 'production',
+        created_at INTEGER NOT NULL, archived_at INTEGER)",
+    "CREATE TABLE goals (id INTEGER PRIMARY KEY, site_id TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL,
+        value TEXT NOT NULL)",
+    "CREATE TABLE erasures (site_id TEXT PRIMARY KEY, deleted_at INTEGER NOT NULL)",
+    "CREATE TABLE exclusion_rules (id INTEGER PRIMARY KEY, site_id TEXT, field TEXT NOT NULL, operator TEXT NOT NULL,
+        value TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1)",
+    "CREATE TABLE embed_keys (id INTEGER PRIMARY KEY, public_id TEXT NOT NULL UNIQUE, name TEXT NOT NULL, secret TEXT NOT NULL,
+        last_four TEXT NOT NULL, origins TEXT NOT NULL, site_ids TEXT, widgets TEXT NOT NULL, max_ttl INTEGER NOT NULL,
+        creator TEXT NOT NULL, created_at INTEGER NOT NULL, last_used_at INTEGER)",
+    "CREATE TABLE revoked_tokens (jti TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)",
+    "CREATE TABLE secret_keys (id INTEGER PRIMARY KEY, site_id TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
+        last_four TEXT NOT NULL)",
+    "CREATE TABLE daily_salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL)",
+    "CREATE TABLE queue (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, data TEXT NOT NULL)",
+    "CREATE TABLE logins (id TEXT PRIMARY KEY, user_id INTEGER, data TEXT NOT NULL, expires_at INTEGER NOT NULL)",
+];
+
+const GO_INVITATION: &str = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCd";
+const GO_API_TOKEN: &str = "ryvr_pat_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCd";
+const GO_EMBED_ID: &str = "ek_go000000000000000000";
+
+/// Files that the test removes when it ends.
+struct Files(Vec<PathBuf>);
+
+impl Drop for Files {
+    fn drop(&mut self) {
+        for file in &self.0 {
+            let _ = std::fs::remove_file(file);
+        }
+    }
+}
+
+async fn fill_go(go: &AnyConnection) -> laravel::Result<()> {
+    for statement in GO_SCHEMA {
+        go.query(statement).statement().await?;
+    }
+    let (now, old) = (
+        laravel::now().timestamp().as_second(),
+        old_password().await.replacen("$2y$", "$2a$", 1),
+    );
+    let (later, earlier) = (now + 3600, now - 3600);
+    for (domain, version) in [
+        ("identity", 3),
+        ("sites", 2),
+        ("exclusions", 1),
+        ("embedding", 1),
+        ("ingestion", 2),
+    ] {
+        db::query!(go, "INSERT INTO schema_versions VALUES ({domain}, {version})")
+            .insert()
+            .await?;
+    }
+    for (key, value) in [
+        ("organization_id", ORG),
+        ("install_id", THEIRS),
+        ("setting.name", "Go install"),
+        ("setting.timezone", "Europe/Paris"),
+        ("setting.mcp", "off"),
+        ("setting.legacy_tokens", GO_LEGACY),
+    ] {
+        db::query!(go, "INSERT INTO meta VALUES ({key}, {value})")
+            .insert()
+            .await?;
+    }
+    let (secret, codes) = (GO_SECRET, GO_CODES);
+    db::query!(
+        go,
+        "INSERT INTO users (id, name, email, password, role, totp_secret, totp_confirmed, totp_last, recovery_codes, created_at)
+        VALUES (1, 'Ada', 'Ada@Example.com', {old}, 'owner', {secret}, 1, 12345, {codes}, 1700000000),
+        (2, 'Bob', 'bob@example.com', {old}, 'viewer', '', 0, 0, '', 1700000000)"
+    )
+    .insert()
+    .await?;
+    db::query!(
+        go,
+        "INSERT INTO passkeys VALUES (1, 1, 'cred', 'Laptop', 'x', 1700000000, NULL)"
+    )
+    .insert()
+    .await?;
+    db::query!(
+        go,
+        "INSERT INTO sites VALUES ({SITE}, 'Site', 'example.com', 'ryvr_ingest_x', '[\"*.example.com\"]', 1, 'UTC',
+        'production', 1700000000, NULL), ({THEIRS}, 'Old', 'old.example.com', 'ryvr_ingest_y', '[]', 0, 'UTC', 'staging',
+        1700000000, 1710000000)"
+    )
+    .insert()
+    .await?;
+    db::query!(
+        go,
+        "INSERT INTO erasures VALUES ('01900000-0000-7000-8000-00000000000a', 1720000000)"
+    )
+    .insert()
+    .await?;
+    db::query!(go, "INSERT INTO goals VALUES (1, {SITE}, 'Signup', 'event', 'Signup')")
+        .insert()
+        .await?;
+    db::query!(
+        go,
+        "INSERT INTO exclusion_rules VALUES (1, NULL, 'path', 'regex', '^/(?=x)', '', 1),
+        (2, {SITE}, 'path', 'starts_with', '/admin', 'ours', 1)"
+    )
+    .insert()
+    .await?;
+    let (mine, theirs, read, both, sites) = (
+        sha256(GO_API_TOKEN),
+        hmac(PHP_KEY, OLD_API_TOKEN),
+        r#"["analytics:read"]"#,
+        r#"["analytics:read","embed:mint"]"#,
+        format!("[\"{SITE}\"]"),
+    );
+    db::query!(
+        go,
+        "INSERT INTO api_keys (user_id, name, token_hash, last_four, scopes, site_ids, created_at, expires_at) VALUES
+        (2, 'mine', {mine}, 'AbCd', {both}, {sites}, 1700000000, NULL),
+        (NULL, 'from php', {theirs}, '6789', {read}, NULL, 1700000000, {later})"
+    )
+    .insert()
+    .await?;
+    let digest = sha256(OLD_SECRET_KEY);
+    db::query!(go, "INSERT INTO secret_keys VALUES (1, {SITE}, {digest}, '4567')")
+        .insert()
+        .await?;
+    let embed = GO_EMBED;
+    db::query!(
+        go,
+        "INSERT INTO embed_keys VALUES (1, {GO_EMBED_ID}, 'wall', {embed}, 'lain', '[\"https://app.example\"]', NULL,
+        '[\"kpi\"]', 600, 'Ada', 1700000000, NULL)"
+    )
+    .insert()
+    .await?;
+    let (gone, kept) = (sha256("gone"), sha256("kept"));
+    db::query!(
+        go,
+        "INSERT INTO revoked_tokens VALUES ({gone}, {earlier}), ({kept}, {later})"
+    )
+    .insert()
+    .await?;
+    db::query!(go, "INSERT INTO daily_salts VALUES ('2026-12-01', 'salty')")
+        .insert()
+        .await?;
+    let token = sha256(GO_INVITATION);
+    db::query!(
+        go,
+        "INSERT INTO invitations (email, role, token_hash, inviter, expires_at, inviter_id) VALUES
+        ('New@Example.com', 'analyst', {token}, 'Ada', {later}, 1), ('late@example.com', 'viewer', 'x', 'Ada', {earlier}, 1)"
+    )
+    .insert()
+    .await?;
+    db::query!(go, "INSERT INTO queue (kind, data) VALUES ('hit', 'x')")
+        .insert()
+        .await?;
+    db::query!(go, "INSERT INTO logins VALUES ('a', 1, 'x', {later})")
+        .insert()
+        .await?;
+    Ok(())
+}
+
+fn command(data: &Path, key: &Path) -> String {
+    format!("ryvr:import-go {} {}", data.display(), key.display())
+}
+
+#[laravel::test]
+async fn an_install_moves_from_go(app: Application) -> laravel::Result<()> {
+    let dir = std::env::temp_dir();
+    let name = Uuid::new_v4();
+    let (data, key, short, wrong) = (
+        dir.join(format!("go-{name}.db")),
+        dir.join(format!("go-{name}.db.key")),
+        dir.join(format!("go-{name}.short")),
+        dir.join(format!("go-{name}.wrong")),
+    );
+    let _files = Files(vec![data.clone(), key.clone(), short.clone(), wrong.clone()]);
+    std::fs::write(&key, go_key())?;
+    std::fs::write(&short, [1; 16])?;
+    std::fs::write(&wrong, [1; 32])?;
+    let go = connect(
+        &app,
+        ConnectionConfig::new(format!("sqlite://{}?mode=rwc", data.display())),
+    )
+    .await?;
+    fill_go(&go).await?;
+
+    // Hits that are still queued must reach the event store first.
+    app.command(&command(&data, &key))
+        .await
+        .assert_exit_code(1)
+        .assert_error_output_contains("queue");
+    db::query!(go, "DELETE FROM queue").delete().await?;
+    // An older Go version lacks columns the import reads.
+    db::query!(go, "UPDATE schema_versions SET version = 2 WHERE domain = 'identity'")
+        .update()
+        .await?;
+    app.command(&command(&data, &key))
+        .await
+        .assert_exit_code(1)
+        .assert_error_output_contains("last Go version");
+    db::query!(go, "UPDATE schema_versions SET version = 3 WHERE domain = 'identity'")
+        .update()
+        .await?;
+    for (file, problem) in [(&short, "32 bytes"), (&wrong, "does not belong")] {
+        app.command(&command(&data, file))
+            .await
+            .assert_exit_code(1)
+            .assert_error_output_contains(problem);
+    }
+    app.command(&command(&dir.join("missing.db"), &key))
+        .await
+        .assert_exit_code(1)
+        .assert_error_output_contains("no data file");
+    untouched(0).await;
+
+    let done = app.command(&command(&data, &key)).await;
+    done.assert_successful()
+        .assert_output_missing("GEZDGNBVGY3TQOJQ")
+        .assert_output_missing("ryvr_embed_plain");
+    let out = done.output();
+    for reported in ["Left out 1 passkeys", "(?=x)", "Members: 2", "Invitations: 1"] {
+        assert!(out.contains(reported), "{reported} is not reported:\n{out}");
+    }
+    for (table, want) in [
+        ("users", 2),
+        ("passkeys", 0),
+        ("logins", 0),
+        ("sites", 2),
+        ("sites WHERE archived_at = 1710000000", 1),
+        ("sites WHERE hash_routing = 1", 1),
+        ("erasures", 1),
+        ("goals", 1),
+        ("exclusion_rules WHERE enabled = 1", 1),
+        ("exclusion_rules WHERE enabled = 0 AND value = '^/(?=x)'", 1),
+        ("api_keys", 2),
+        ("secret_keys", 1),
+        ("embed_keys", 1),
+        ("revoked_tokens", 1),
+        ("daily_salts WHERE salt = 'salty'", 1),
+        ("invitations", 1),
+        ("queue", 0),
+    ] {
+        assert_eq!(count(table).await, want, "{table}");
+    }
+
+    let ada = User::by_email("ada@example.com").await?.unwrap();
+    assert_eq!((ada.id, ada.role), (1, Role::Owner));
+    assert!(laravel::hash::check("an old password", &ada.password).await);
+    let two = two_factor::find(ada.id).await?.unwrap();
+    assert!(two.confirmed && two.secret == "GEZDGNBVGY3TQOJQ");
+    assert!(two_factor::use_recovery_code(ada.id, "three-four").await?);
+    assert_eq!(count("users WHERE totp_last = 12345").await, 1);
+
+    let settings = installation::settings().await?;
+    assert_eq!(
+        (settings.name.as_str(), settings.timezone.as_str(), settings.mcp_enabled),
+        ("Go install", "Europe/Paris", false)
+    );
+    let org: Option<String> = db::query!("SELECT value FROM settings WHERE name = 'organization_id'")
+        .scalar()
+        .await?;
+    assert_eq!(org.as_deref(), Some(ORG));
+    let rules = exclusions::store::own(SITE).await?;
+    assert_eq!(rules.len(), 1);
+
+    let embed = embedding::store::by_public_id(GO_EMBED_ID).await?.unwrap();
+    assert_eq!(embed.secret()?, "ryvr_embed_plain");
+    assert!(embedding::store::revoked("kept").await?);
+    let mine = keys::find(GO_API_TOKEN).await?.unwrap();
+    assert_eq!((mine.user_id, mine.site_ids), (Some(2), Some(vec![SITE.to_owned()])));
+    assert_eq!(mine.scopes, ["analytics:read", "embed:mint"]);
+    // The Go install had come from ryvr-php, and its keys still work.
+    assert!(keys::find(OLD_API_TOKEN).await?.is_some());
+    app.post("/v1/batch")
+        .token(OLD_SECRET_KEY)
+        .body("[]")
+        .await
+        .assert_status(202);
+    let invited = invitations::find(GO_INVITATION).await?.unwrap();
+    assert_eq!(
+        (invited.email.as_str(), invited.role),
+        ("new@example.com", Role::Analyst)
+    );
+
+    app.command(&command(&data, &key))
+        .await
+        .assert_exit_code(1)
+        .assert_error_output_contains("already has accounts");
+    Ok(())
 }

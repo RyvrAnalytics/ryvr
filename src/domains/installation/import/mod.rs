@@ -2,6 +2,7 @@
 //! with every secret sealed again with this install's key; [`write`] adds it all in one
 //! transaction, and only while the install still has no account.
 
+pub mod go;
 pub mod php;
 
 use laravel::time::Timestamp;
@@ -17,12 +18,15 @@ pub struct Moved {
     settings: Vec<Setting>,
     users: Vec<Account>,
     sites: Vec<Site>,
+    erasures: Vec<Erasure>,
     goals: Vec<Goal>,
     rules: Vec<ExclusionRule>,
     api_keys: Vec<ApiKey>,
     secret_keys: Vec<SecretKey>,
     embed_keys: Vec<EmbedKey>,
+    revoked_tokens: Vec<Revoked>,
     salts: Vec<Salt>,
+    invitations: Vec<Invitation>,
     /// What was moved, left out or changed, for the person who runs the import.
     pub report: Vec<String>,
 }
@@ -59,6 +63,11 @@ struct Site {
     environment: String,
     created_at: i64,
     archived_at: Option<i64>,
+}
+
+struct Erasure {
+    site_id: String,
+    deleted_at: i64,
 }
 
 struct Goal {
@@ -110,9 +119,23 @@ struct EmbedKey {
     last_used_at: Option<i64>,
 }
 
+struct Revoked {
+    jti: String,
+    expires_at: i64,
+}
+
 struct Salt {
     day: String,
     salt: String,
+}
+
+struct Invitation {
+    email: String,
+    role: Role,
+    token_hash: String,
+    inviter: String,
+    inviter_id: i64,
+    expires_at: i64,
 }
 
 impl Moved {
@@ -271,6 +294,14 @@ pub async fn write(moved: &Moved) -> laravel::Result<()> {
             .insert()
             .await?;
         }
+        for erasure in &moved.erasures {
+            db::query!(
+                tx,
+                "INSERT OR REPLACE INTO erasures (site_id, deleted_at) VALUES ({erasure.site_id}, {erasure.deleted_at})"
+            )
+            .insert()
+            .await?;
+        }
         for goal in &moved.goals {
             db::query!(
                 tx,
@@ -316,11 +347,29 @@ pub async fn write(moved: &Moved) -> laravel::Result<()> {
             .insert()
             .await?;
         }
+        for token in &moved.revoked_tokens {
+            db::query!(
+                tx,
+                "INSERT OR REPLACE INTO revoked_tokens (jti, expires_at) VALUES ({token.jti}, {token.expires_at})"
+            )
+            .insert()
+            .await?;
+        }
         // The old salts keep today's visitors from being counted twice.
         for Salt { day, salt } in &moved.salts {
             db::query!(tx, "INSERT OR REPLACE INTO daily_salts (day, salt) VALUES ({day}, {salt})")
                 .insert()
                 .await?;
+        }
+        for invitation in &moved.invitations {
+            db::query!(
+                tx,
+                "INSERT INTO invitations (email, role, token_hash, inviter, inviter_id, expires_at)
+                VALUES ({invitation.email}, {invitation.role}, {invitation.token_hash}, {invitation.inviter},
+                {invitation.inviter_id}, {invitation.expires_at})"
+            )
+            .insert()
+            .await?;
         }
         Ok(())
     })
