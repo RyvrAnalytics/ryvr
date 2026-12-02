@@ -17,8 +17,18 @@ jobs:
           CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
         ports: ["8123:8123"]
         options: --health-cmd "wget -qO- http://127.0.0.1:8123/ping" --health-interval 3s --health-retries 30
+      # ryvr-php's database, for the import.
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: ryvr
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: ryvr
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U ryvr" --health-interval 3s --health-retries 30
     env:
       RYVR_TEST_CLICKHOUSE_URL: http://127.0.0.1:8123
+      RYVR_TEST_POSTGRES_URL: postgres://ryvr:test@127.0.0.1:5432/ryvr
       RYVR_TEST_CLICKHOUSE_USER: ryvr
       RYVR_TEST_CLICKHOUSE_PASSWORD: test
       CARGO_INCREMENTAL: "0"
