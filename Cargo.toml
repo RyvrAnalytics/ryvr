@@ -23,7 +23,7 @@ lettre = { version = "0.11", default-features = false, features = ["builder", "s
 # The framework is a beta: the exact version is pinned so that an update is a decision.
 # PostgreSQL only to read the database of ryvr-php once, during an import.
 laravel-rust = { version = "=0.1.3", features = ["database-sqlite", "database-postgres"] }
-maxminddb = "0.26"
+maxminddb = "0.33"
 percent-encoding = "2"
 qrcode = { version = "0.14", default-features = false }
 rand = "0.9"
