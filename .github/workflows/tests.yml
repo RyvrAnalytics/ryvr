@@ -1,7 +1,7 @@
 name: tests
 on:
   push:
-    branches: [main, rust, features, imports]
+    branches: [main, rust, features, imports, cleanup]
   pull_request:
 permissions:
   contents: read
