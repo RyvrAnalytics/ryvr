@@ -281,7 +281,17 @@ async fn site_settings_match_the_vue_contract_and_manager_visibility(app: Applic
     let page = page_of(&visit(&app, &path).acting_as(&manager).with_ip([203, 0, 113, 9]).await);
     assert_eq!(page["component"], "sites/Settings");
     let props = &page["props"];
-    let shared = ["name", "auth", "workspace", "rail", "once", "errors", "head"];
+    let shared = [
+        "name",
+        "locale",
+        "strings",
+        "auth",
+        "workspace",
+        "rail",
+        "once",
+        "errors",
+        "head",
+    ];
     let settings: BTreeSet<_> = keys(props).into_iter().filter(|s| !shared.contains(s)).collect();
     assert_eq!(
         settings,

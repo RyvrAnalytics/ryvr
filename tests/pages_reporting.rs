@@ -34,7 +34,17 @@ fn migrating() -> Application {
 }
 
 fn props(page: &Value) -> BTreeSet<&str> {
-    let shared = ["name", "auth", "workspace", "rail", "once", "errors", "head"];
+    let shared = [
+        "name",
+        "locale",
+        "strings",
+        "auth",
+        "workspace",
+        "rail",
+        "once",
+        "errors",
+        "head",
+    ];
     let all = page["props"].as_object().unwrap().keys().map(String::as_str);
     all.filter(|name| !shared.contains(name)).collect()
 }
