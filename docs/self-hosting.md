@@ -61,16 +61,18 @@ Put your proxy in front of Caddy, or in place of it on port 8000 of the `ryvr` c
 
 Run them with `docker compose run --rm ryvr <command>`.
 
-| Command                       | What it does                                         |
-| ----------------------------- | ---------------------------------------------------- |
-| `ryvr:site-add <domain>`      | Add a site and print its tracking key                |
-| `ryvr:reset-password <email>` | Print a link that sets a new password, for one hour  |
-| `ryvr:disable-2fa <email>`    | Turn off someone's two-factor authentication         |
-| `ryvr:prune`                  | Delete events past the retention period now          |
-| `ryvr:geoip-update`           | Download the free location database now              |
-| `ryvr:demo`                   | Fill an empty install with example sites and traffic |
-| `ryvr:migrate`                | Update the ClickHouse schema (done on start as well) |
-| `migrate`                     | Update the SQLite tables (done on start as well)     |
+| Command                                 | What it does                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------ |
+| `ryvr:site-add <domain>`                | Add a site and print its tracking key                                                |
+| `ryvr:reset-password <email>`           | Print a link that sets a new password, for one hour                                  |
+| `ryvr:disable-2fa <email>`              | Turn off someone's two-factor authentication                                         |
+| `ryvr:prune`                            | Delete events past the retention period now                                          |
+| `ryvr:geoip-update`                     | Download the free location database now                                              |
+| `ryvr:demo`                             | Fill an empty install with example sites and traffic                                 |
+| `ryvr:import-php [organization]`        | Move an organization from ryvr-php into an empty install ([how](moving-from-php.md)) |
+| `ryvr:import-go <data file> <key file>` | Move an install of the Go version into an empty install ([how](moving-from-go.md))   |
+| `ryvr:migrate`                          | Update the ClickHouse schema (done on start as well)                                 |
+| `migrate`                               | Update the SQLite tables (done on start as well)                                     |
 
 ## Health
 

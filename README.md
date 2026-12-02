@@ -251,7 +251,7 @@ See [docs/self-hosting.md](docs/self-hosting.md) for the details, upgrades and b
 
 ## Earlier versions
 
-RYVR was first written in [PHP](https://github.com/RyvrAnalytics/ryvr-php), then in Go (the [`go-final`](https://github.com/RyvrAnalytics/ryvr/tree/go-final) tag). The tracker, the API and the event tables are the same, and the tests compare this version's numbers with answers recorded from the first. A command that moves accounts and settings across is not ready yet.
+RYVR was first written in [PHP](https://github.com/RyvrAnalytics/ryvr-php), then in Go (the [`go-final`](https://github.com/RyvrAnalytics/ryvr/tree/go-final) tag). The tracker, the API and the event tables are the same, and the tests compare this version's numbers with answers recorded from the first. To move an install across, see [Moving from ryvr-php](docs/moving-from-php.md) or [Moving from the Go version](docs/moving-from-go.md).
 
 ## Learn more
 
