@@ -23,7 +23,16 @@ const GUEST: i64 = 3600;
 const MAX_BYTES: usize = 32 << 10;
 
 /// What a session needs to work. The rest is messages.
-const NEEDED: [&str; 6] = ["_auth", "proof", "remember", "confirmed", "challenge", "invitation"];
+const NEEDED: [&str; 8] = [
+    "_auth",
+    "proof",
+    "remember",
+    "confirmed",
+    "challenge",
+    "invitation",
+    "passkey_registration",
+    "passkey_challenge",
+];
 
 /// Sessions are always kept on the server, so that ending one ends it.
 #[config::section]
@@ -208,12 +217,17 @@ pub(super) fn confirm(session: &Session) {
 /// Opens a new session, so what was there before signing in is worthless.
 pub async fn sign_in(auth: &Auth<User>, session: &Session, user: &User, remember: bool) -> laravel::Result<Response> {
     let to = Redirect::intended(super::home, ()).status(303);
+    open(auth, session, user, remember).await?;
+    Ok(to.with_cookie(device::remember(user)).into_response())
+}
+
+pub(super) async fn open(auth: &Auth<User>, session: &Session, user: &User, remember: bool) -> laravel::Result<()> {
     session.flush();
     auth.login(user).await?;
     session.put("proof", password::fingerprint(&user.password));
     session.put("remember", remember);
     confirm(session);
-    Ok(to.with_cookie(device::remember(user)).into_response())
+    Ok(())
 }
 
 /// Keeps this browser signed in after its user's password changed.

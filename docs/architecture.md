@@ -11,12 +11,13 @@ src/
     exclusions      rules that keep traffic out of the numbers
     ingestion       the tracker endpoint, batches, filtering, the queue and the writer
     reporting       queries, dashboard pages, REST API, MCP
-    identity        accounts, roles, sign-in, two-factor, members, API keys
+    identity        accounts, roles, sign-in, two-factor, passkeys, members, API keys
     embedding       embed keys, signed tokens, widget endpoints
     installation    this install's settings and first run
   platform/         plumbing that knows nothing about any domain
     clickhouse      the event store: queries, inserts, schema
     health
+    mail            email over SMTP
   console/          commands, and the example data
 database/migrations the SQLite tables
 resources/js/       the dashboard, in Vue

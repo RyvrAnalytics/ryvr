@@ -179,7 +179,7 @@ A read-only REST API and an MCP server, both scoped by keys that never see more 
 
 - Owner, admin, analyst and viewer roles
 - Invitations by email or by link
-- Two-factor authentication
+- Two-factor authentication and passkeys
 - Sign-out everywhere when a password changes
 
 </td>
@@ -251,7 +251,7 @@ See [docs/self-hosting.md](docs/self-hosting.md) for the details, upgrades and b
 
 ## Earlier versions
 
-RYVR was first written in [PHP](https://github.com/RyvrAnalytics/ryvr-php), then in Go (the [`go-final`](https://github.com/RyvrAnalytics/ryvr/tree/go-final) tag). The tracker, the API and the event tables are the same, and the tests compare this version's numbers with answers recorded from the first. A command that moves accounts and settings across is not ready yet, and neither are passkeys.
+RYVR was first written in [PHP](https://github.com/RyvrAnalytics/ryvr-php), then in Go (the [`go-final`](https://github.com/RyvrAnalytics/ryvr/tree/go-final) tag). The tracker, the API and the event tables are the same, and the tests compare this version's numbers with answers recorded from the first. A command that moves accounts and settings across is not ready yet.
 
 ## Learn more
 

@@ -6,8 +6,12 @@ import { Button } from '@/shared/components/ui/button';
 import { Label } from '@/shared/components/ui/label';
 import { Spinner } from '@/shared/components/ui/spinner';
 import { passwordConfirm as passwordConfirmRoutes } from '@/shared/routes';
+import { passkeyConfirm as passkeyConfirmRoutes } from '@/shared/routes';
+import PasskeyVerify from '@/domains/identity/components/PasskeyVerify.vue';
 
 const store = passwordConfirmRoutes.store;
+const confirmOptions = passkeyConfirmRoutes.index;
+const confirmStore = passkeyConfirmRoutes.store;
 
 defineOptions({
     layout: {
@@ -20,6 +24,16 @@ defineOptions({
 
 <template>
     <Head title="Confirm password" />
+
+    <PasskeyVerify
+        :routes="{
+            options: confirmOptions(),
+            submit: confirmStore(),
+        }"
+        label="Confirm with passkey"
+        loading-label="Confirming..."
+        separator="Or confirm with password"
+    />
 
     <Form
         v-bind="store.form()"

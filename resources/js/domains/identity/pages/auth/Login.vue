@@ -11,6 +11,7 @@ import { Spinner } from '@/shared/components/ui/spinner';
 import { register } from '@/shared/routes';
 import { loginForm as loginFormRoutes } from '@/shared/routes';
 import { password as passwordRoutes } from '@/shared/routes';
+import PasskeyVerify from '@/domains/identity/components/PasskeyVerify.vue';
 
 const store = loginFormRoutes.store;
 const request = passwordRoutes.request;
@@ -37,6 +38,8 @@ defineProps<{
     >
         {{ status }}
     </div>
+
+    <PasskeyVerify />
 
     <Form
         v-bind="store.form()"

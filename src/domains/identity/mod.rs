@@ -10,6 +10,7 @@ mod login;
 mod mail;
 pub mod members;
 mod model;
+pub mod passkeys;
 mod password;
 mod profile;
 mod registration;
@@ -66,11 +67,15 @@ pub fn routes(route: &mut Router) {
         route.post("/forgot-password", reset::send);
         route.get("/reset-password/{token}", reset::edit);
         route.post("/reset-password", reset::update);
+        route.get("/passkeys/login/options", passkeys::challenge);
+        route.post("/passkeys/login", passkeys::sign_in);
     });
 
     route.middleware(Authenticate).group(|route| {
         route.get("/user/confirm-password", security::confirm_password);
         route.post("/user/confirm-password", security::check_password);
+        route.get("/passkeys/confirm/options", passkeys::challenge);
+        route.post("/passkeys/confirm", passkeys::confirm);
         route.get("/settings/profile", profile::edit);
         route.patch("/settings/profile", profile::update);
         route.delete("/settings/profile", profile::destroy);
@@ -95,6 +100,9 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(confirmed).group(|route| {
         route.get("/settings/security", security::edit);
+        route.get("/user/passkeys/options", passkeys::options);
+        route.post("/user/passkeys", passkeys::store);
+        route.delete("/user/passkeys/{id}", passkeys::destroy);
         route.prefix("/user").group(|route| {
             route.post("/two-factor-authentication", security::enable);
             route.delete("/two-factor-authentication", security::disable);

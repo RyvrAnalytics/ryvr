@@ -1853,3 +1853,353 @@ mod smtp {
         Ok(())
     }
 }
+
+// Passkeys.
+
+mod passkeys {
+    use base64::Engine;
+    use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+    use laravel::http::Method;
+    use laravel::testing::TestResponse;
+    use laravel::testing::prelude::*;
+    use p256::ecdsa::signature::Signer;
+    use p256::ecdsa::{Signature, SigningKey};
+    use serde_json::{Value, json};
+    use sha2::{Digest, Sha256};
+
+    use super::{Browser, member, page_of, secure};
+    use app::domains::identity::Role;
+
+    const ORIGIN: &str = "https://analytics.example.com";
+    const PARTY: &str = "analytics.example.com";
+
+    fn at_address() -> Application {
+        app::testing::configure().with_env("APP_URL", ORIGIN).create()
+    }
+
+    fn b64(bytes: &[u8]) -> String {
+        URL_SAFE_NO_PAD.encode(bytes)
+    }
+
+    /// CBOR, as much as an authenticator's answer needs.
+    fn text(value: &str) -> Vec<u8> {
+        [vec![0x60 | value.len() as u8], value.as_bytes().to_vec()].concat()
+    }
+
+    fn bytes(value: &[u8]) -> Vec<u8> {
+        let head = match value.len() {
+            n if n < 24 => vec![0x40 | n as u8],
+            n if n < 256 => vec![0x58, n as u8],
+            n => [vec![0x59], (n as u16).to_be_bytes().to_vec()].concat(),
+        };
+        [head, value.to_vec()].concat()
+    }
+
+    fn client_data(kind: &str, options: &Value) -> Vec<u8> {
+        let challenge = options["challenge"].as_str().unwrap_or_default();
+        json!({"type": kind, "challenge": challenge, "origin": ORIGIN, "crossOrigin": false})
+            .to_string()
+            .into_bytes()
+    }
+
+    /// A software authenticator with one ES256 key, as a browser would drive it.
+    struct Authenticator {
+        key: SigningKey,
+        id: Vec<u8>,
+        counter: u32,
+        handle: Vec<u8>,
+    }
+
+    impl Authenticator {
+        fn new(seed: u8) -> Self {
+            Self {
+                key: SigningKey::from_slice(&[seed; 32]).unwrap(),
+                id: vec![seed; 16],
+                counter: 0,
+                handle: Vec::new(),
+            }
+        }
+
+        fn register(&mut self, options: &Value) -> Value {
+            self.handle = URL_SAFE_NO_PAD
+                .decode(options["user"]["id"].as_str().unwrap_or_default())
+                .unwrap();
+            let point = self.key.verifying_key().to_sec1_point(false);
+            let xy = point.as_bytes();
+            let mut public = vec![0xa5, 0x01, 0x02, 0x03, 0x26, 0x20, 0x01, 0x21];
+            public.extend(bytes(&xy[1..33]));
+            public.push(0x22);
+            public.extend(bytes(&xy[33..65]));
+            let mut data = Sha256::digest(PARTY).to_vec();
+            // Present, verified, with a credential.
+            data.push(0x45);
+            data.extend(self.counter.to_be_bytes());
+            data.extend([0; 16]);
+            data.extend((self.id.len() as u16).to_be_bytes());
+            data.extend(&self.id);
+            data.extend(public);
+            let mut object = vec![0xa3];
+            for part in [
+                text("fmt"),
+                text("none"),
+                text("attStmt"),
+                vec![0xa0],
+                text("authData"),
+                bytes(&data),
+            ] {
+                object.extend(part);
+            }
+            json!({
+                "id": b64(&self.id), "rawId": b64(&self.id), "type": "public-key",
+                "response": {"attestationObject": b64(&object), "clientDataJSON": b64(&client_data("webauthn.create", options))},
+                "clientExtensionResults": {},
+            })
+        }
+
+        fn sign(&mut self, options: &Value) -> Value {
+            self.counter += 1;
+            let mut data = Sha256::digest(PARTY).to_vec();
+            data.push(0x05);
+            data.extend(self.counter.to_be_bytes());
+            let client = client_data("webauthn.get", options);
+            let signed = [data.clone(), Sha256::digest(&client).to_vec()].concat();
+            let signature: Signature = self.key.sign(&signed);
+            json!({
+                "id": b64(&self.id), "rawId": b64(&self.id), "type": "public-key",
+                "response": {
+                    "authenticatorData": b64(&data), "clientDataJSON": b64(&client),
+                    "signature": b64(signature.to_der().as_bytes()), "userHandle": b64(&self.handle),
+                },
+                "clientExtensionResults": {},
+            })
+        }
+    }
+
+    async fn options(browser: &mut Browser, path: &str) -> Value {
+        let response = browser.get(path).await;
+        response.assert_ok();
+        response.json()["options"].clone()
+    }
+
+    /// Adds a passkey the way the security page does.
+    async fn add<'a>(browser: &'a mut Browser, key: &mut Authenticator, name: &str) -> &'a TestResponse {
+        let options = options(browser, "/user/passkeys/options").await;
+        let credential = key.register(&options);
+        answer(
+            browser,
+            "/user/passkeys",
+            json!({"name": name, "credential": credential}),
+        )
+        .await
+    }
+
+    async fn answer<'a>(browser: &'a mut Browser, path: &str, body: Value) -> &'a TestResponse {
+        let request = browser
+            .request(Method::POST, path)
+            .header("accept", "application/json")
+            .header("content-type", "application/json")
+            .body(body.to_string());
+        browser.keep(request).await
+    }
+
+    fn last(browser: &Browser) -> &TestResponse {
+        browser.seen.last().unwrap()
+    }
+
+    /// Signs in with a passkey, in a browser of its own.
+    async fn sign_in(app: &Application, key: &mut Authenticator) -> Browser {
+        let mut guest = Browser::new(app);
+        let challenge = options(&mut guest, "/passkeys/login/options").await;
+        let credential = key.sign(&challenge);
+        answer(&mut guest, "/passkeys/login", json!({ "credential": credential })).await;
+        guest
+    }
+
+    #[laravel::test(app = at_address)]
+    async fn passkeys_are_added_listed_and_removed(app: Application) -> laravel::Result<()> {
+        let ada = member(Role::Owner, "ada@example.com").await?;
+        let mut browser = Browser::signed_in(&app, &ada).await;
+        let page = browser.page("/settings/security").await;
+        assert_eq!(page["props"]["canManagePasskeys"], true);
+        assert_eq!(page["props"]["passkeys"], json!([]));
+
+        let created = options(&mut browser, "/user/passkeys/options").await;
+        assert_eq!(created["rp"]["id"], PARTY);
+        assert_eq!(created["authenticatorSelection"]["residentKey"], "required");
+        assert_eq!(created["authenticatorSelection"]["userVerification"], "required");
+
+        let mut key = Authenticator::new(7);
+        let added = add(&mut browser, &mut key, "Laptop").await;
+        added.assert_ok();
+        assert_eq!(added.json(), json!({"ok": true}));
+        let page = browser.page("/settings/security").await;
+        let listed = &page["props"]["passkeys"][0];
+        assert_eq!(listed["name"], "Laptop");
+        assert_eq!(listed["created_at_diff"], "just now");
+        assert!(listed["last_used_at_diff"].is_null());
+
+        // The same key again is refused, and the browser is told not to offer it.
+        let again = options(&mut browser, "/user/passkeys/options").await;
+        assert_eq!(again["excludeCredentials"][0]["id"], b64(&key.id));
+        add(&mut browser, &mut key, "Laptop again").await.assert_status(422);
+        add(&mut browser, &mut Authenticator::new(8), " ")
+            .await
+            .assert_invalid(&["name"]);
+        // An answer works once.
+        let copy = key.register(&created);
+        answer(
+            &mut browser,
+            "/user/passkeys",
+            json!({"name": "Copy", "credential": copy}),
+        )
+        .await
+        .assert_status(422);
+
+        let bo = member(Role::Owner, "bo@example.com").await?;
+        let mut other = Browser::signed_in(&app, &bo).await;
+        let id = listed["id"].as_i64().unwrap_or_default();
+        other
+            .send(Method::DELETE, &format!("/user/passkeys/{id}"), json!({}))
+            .await
+            .assert_not_found();
+        browser
+            .send(Method::DELETE, &format!("/user/passkeys/{id}"), json!({}))
+            .await
+            .assert_status(303);
+        assert_eq!(browser.page("/settings/security").await["props"]["passkeys"], json!([]));
+        Ok(())
+    }
+
+    #[laravel::test(app = at_address)]
+    async fn a_passkey_signs_in_and_confirms(app: Application) -> laravel::Result<()> {
+        app.freeze_time();
+        let ada = member(Role::Owner, "ada@example.com").await?;
+        let mut browser = Browser::signed_in(&app, &ada).await;
+        let mut key = Authenticator::new(7);
+        add(&mut browser, &mut key, "Laptop").await.assert_ok();
+        // A passkey needs no second factor.
+        secure(&ada).await?;
+
+        let mut guest = sign_in(&app, &mut key).await;
+        last(&guest).assert_ok();
+        assert_eq!(last(&guest).json(), json!({"redirect": "/sites"}));
+        assert!(guest.is_signed_in().await);
+        let page = browser.page("/settings/security").await;
+        assert_eq!(page["props"]["passkeys"][0]["last_used_at_diff"], "just now");
+
+        app.travel(4.hours());
+        guest
+            .get("/settings/security")
+            .await
+            .assert_redirect_to("/user/confirm-password");
+        let challenge = options(&mut guest, "/passkeys/confirm/options").await;
+        let credential = key.sign(&challenge);
+        let confirmed = answer(&mut guest, "/passkeys/confirm", json!({ "credential": credential })).await;
+        confirmed.assert_ok();
+        assert_eq!(confirmed.json(), json!({"redirect": "/settings/security"}));
+        guest.get("/settings/security").await.assert_ok();
+
+        // Someone else's passkey confirms nothing.
+        let bo = member(Role::Owner, "bo@example.com").await?;
+        let mut theirs = Browser::signed_in(&app, &bo).await;
+        let mut their_key = Authenticator::new(9);
+        add(&mut theirs, &mut their_key, "Phone").await.assert_ok();
+        app.travel(4.hours());
+        let challenge = options(&mut guest, "/passkeys/confirm/options").await;
+        let credential = their_key.sign(&challenge);
+        answer(&mut guest, "/passkeys/confirm", json!({ "credential": credential }))
+            .await
+            .assert_status(422);
+        guest
+            .get("/settings/security")
+            .await
+            .assert_redirect_to("/user/confirm-password");
+        Ok(())
+    }
+
+    #[laravel::test(app = at_address)]
+    async fn a_counter_that_goes_backwards_is_refused(app: Application) -> laravel::Result<()> {
+        let ada = member(Role::Owner, "ada@example.com").await?;
+        let mut browser = Browser::signed_in(&app, &ada).await;
+        let mut key = Authenticator::new(7);
+        add(&mut browser, &mut key, "Laptop").await.assert_ok();
+        last(&sign_in(&app, &mut key).await).assert_ok();
+        last(&sign_in(&app, &mut key).await).assert_ok();
+
+        // A copy of the key, which has not counted the last two sign-ins.
+        key.counter = 0;
+        let mut guest = sign_in(&app, &mut key).await;
+        last(&guest).assert_status(422);
+        assert_eq!(last(&guest).json()["message"], "The passkey could not be verified.");
+        assert!(!guest.is_signed_in().await);
+        key.counter = 1;
+        last(&sign_in(&app, &mut key).await).assert_status(422);
+        last(&sign_in(&app, &mut key).await).assert_ok();
+        Ok(())
+    }
+
+    #[laravel::test(app = at_address)]
+    async fn only_a_fresh_answer_from_the_right_key_signs_in(app: Application) -> laravel::Result<()> {
+        app.freeze_time();
+        let ada = member(Role::Owner, "ada@example.com").await?;
+        let mut browser = Browser::signed_in(&app, &ada).await;
+        let mut key = Authenticator::new(7);
+        add(&mut browser, &mut key, "Laptop").await.assert_ok();
+
+        // Without a challenge, or answering it twice.
+        let mut guest = Browser::new(&app);
+        let stray = key.sign(&json!({"challenge": "AAAA"}));
+        answer(&mut guest, "/passkeys/login", json!({ "credential": stray }))
+            .await
+            .assert_status(422);
+        let challenge = options(&mut guest, "/passkeys/login/options").await;
+        let credential = key.sign(&challenge);
+        answer(
+            &mut guest,
+            "/passkeys/login",
+            json!({ "credential": credential.clone() }),
+        )
+        .await
+        .assert_ok();
+        let mut late = Browser::new(&app);
+        options(&mut late, "/passkeys/login/options").await;
+        answer(&mut late, "/passkeys/login", json!({ "credential": credential }))
+            .await
+            .assert_status(422);
+
+        // An answer for another challenge, after its time, or naming another account.
+        let mut guest = Browser::new(&app);
+        let challenge = options(&mut guest, "/passkeys/login/options").await;
+        app.travel(6.minutes());
+        let credential = key.sign(&challenge);
+        answer(&mut guest, "/passkeys/login", json!({ "credential": credential }))
+            .await
+            .assert_status(422);
+        let challenge = options(&mut guest, "/passkeys/login/options").await;
+        let real = key.handle.clone();
+        key.handle = b"someone else".to_vec();
+        let credential = key.sign(&challenge);
+        key.handle = real;
+        answer(&mut guest, "/passkeys/login", json!({ "credential": credential }))
+            .await
+            .assert_status(422);
+        // Unreadable answers leave the challenge; an unknown key uses it up.
+        let challenge = options(&mut guest, "/passkeys/login/options").await;
+        answer(&mut guest, "/passkeys/login", json!({ "credential": {"id": "x"} }))
+            .await
+            .assert_status(422);
+        answer(&mut guest, "/passkeys/login", json!({}))
+            .await
+            .assert_status(400);
+        let mut stranger = Authenticator::new(8);
+        stranger.handle = key.handle.clone();
+        let credential = stranger.sign(&challenge);
+        answer(&mut guest, "/passkeys/login", json!({ "credential": credential }))
+            .await
+            .assert_status(422);
+        assert!(!guest.is_signed_in().await);
+        let page = page_of(guest.get("/login").await);
+        assert_eq!(page["component"], "auth/Login");
+        Ok(())
+    }
+}

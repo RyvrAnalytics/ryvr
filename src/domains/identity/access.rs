@@ -54,6 +54,14 @@ pub async fn intended(request: Request, next: Next) -> laravel::Result<Response>
     })
 }
 
+/// Where to go after signing in or confirming, for pages that answer with JSON.
+pub(super) fn intended_path(session: &Session, fallback: &str) -> String {
+    session
+        .pull::<String>(INTENDED)
+        .and_then(|url| local(&url))
+        .unwrap_or_else(|| fallback.to_owned())
+}
+
 fn local(url: &str) -> Option<String> {
     let path = match Url::parse(url) {
         Ok(url) => match url.query() {

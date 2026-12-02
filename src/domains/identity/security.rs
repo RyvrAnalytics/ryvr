@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use super::form::Form;
 use super::limits::Limiter;
 use super::two_factor::{self, TwoFactor};
-use super::{User, password, profile, session};
+use super::{User, passkeys, password, profile, session};
 use crate::shell::toast;
 
 async fn two_factor(user: &User) -> laravel::Result<TwoFactor> {
@@ -16,11 +16,12 @@ async fn two_factor(user: &User) -> laravel::Result<TwoFactor> {
 }
 
 pub async fn edit(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
-    let passkeys: [Value; 0] = [];
+    let can_manage_passkeys = passkeys::relying_party().is_some();
+    let passkeys = passkeys::props(user.id).await?;
     Ok(inertia::render(
         "settings/Security",
         props! {
-            canManageTwoFactor => true, canManagePasskeys => false, passkeys, passwordRules => password::RULES,
+            canManageTwoFactor => true, canManagePasskeys => can_manage_passkeys, passkeys, passwordRules => password::RULES,
             twoFactorEnabled => two_factor(&user).await?.confirmed, requiresConfirmation => true,
         },
     ))

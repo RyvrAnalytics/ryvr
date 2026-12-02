@@ -37,6 +37,8 @@ tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "sync", "
 tracing = "0.1"
 url = "2"
 uuid = { version = "1", features = ["v4", "v5"] }
+# Pure Rust since 0.6. The ceremony's state is kept in the session between its two requests.
+webauthn-rs = { version = "0.6", features = ["danger-allow-state-serialisation", "conditional-ui"] }
 
 [profile.dev]
 debug = "line-tables-only"
@@ -49,4 +51,6 @@ lto = "thin"
 strip = true
 
 [dev-dependencies]
+# A software authenticator for the passkey tests, on the curve the server already uses.
+p256 = "0.14"
 tokio = { version = "1", features = ["full"] }
