@@ -17,12 +17,12 @@ async fn the_server_talks_to_the_event_store(_app: Application) -> laravel::Resu
     let password = std::env::var("RYVR_TEST_CLICKHOUSE_PASSWORD").unwrap_or_default();
     let admin = Client::new(&url, "default", &user, &password);
     for sql in [
-        "DROP DATABASE IF EXISTS ryvr_rust_client_test",
-        "CREATE DATABASE ryvr_rust_client_test",
+        "DROP DATABASE IF EXISTS ryvr_test_client",
+        "CREATE DATABASE ryvr_test_client",
     ] {
         admin.exec(sql, &Params::new()).await.unwrap();
     }
-    let store = Client::new(&url, "ryvr_rust_client_test", &user, &password);
+    let store = Client::new(&url, "ryvr_test_client", &user, &password);
     assert_eq!(store.migrate().await.unwrap().len(), 5);
     assert!(store.migrate().await.unwrap().is_empty());
 

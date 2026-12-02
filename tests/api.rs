@@ -8,8 +8,8 @@ use laravel::{db, http::client, testing::prelude::*};
 use serde_json::Value;
 use support::{Event, builder, check, event_store, key, seed, unreachable, use_keys, view};
 
-const REST: &str = "ryvr_rust_api_rest";
-const MCP: &str = "ryvr_rust_api_mcp";
+const REST: &str = "ryvr_test_api_rest";
+const MCP: &str = "ryvr_test_api_mcp";
 
 fn rest() -> Application {
     builder(REST).create()

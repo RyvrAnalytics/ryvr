@@ -10,12 +10,12 @@ use laravel::{db, http::client, testing::prelude::*};
 use serde_json::Value;
 use support::{Event, builder, check, event_store, member, page_of, recreate, seed, unreachable, view};
 
-const DASHBOARD: &str = "ryvr_rust_pages_dashboard";
-const OVERVIEW: &str = "ryvr_rust_pages_overview";
-const EXPORT: &str = "ryvr_rust_pages_export";
-const DEMO: &str = "ryvr_rust_pages_demo";
-const MIGRATE: &str = "ryvr_rust_pages_migrate";
-const HEALTH: &str = "ryvr_rust_pages_health";
+const DASHBOARD: &str = "ryvr_test_pages_dashboard";
+const OVERVIEW: &str = "ryvr_test_pages_overview";
+const EXPORT: &str = "ryvr_test_pages_export";
+const DEMO: &str = "ryvr_test_pages_demo";
+const MIGRATE: &str = "ryvr_test_pages_migrate";
+const HEALTH: &str = "ryvr_test_pages_health";
 
 fn dashboard() -> Application {
     builder(DASHBOARD).create()

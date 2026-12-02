@@ -47,7 +47,7 @@ tests/              one file for each domain; tests/data holds recorded answers
 
 `src/domains/reporting/analytics.rs` holds every query. The sites of a query are the access boundary and are filled from what the reader may see, never from the request. Column names come from one fixed list, and every value is a bound parameter.
 
-`tests/data` holds answers from ryvr-php on the same data. The tests compare against them, so both versions count the same way.
+`tests/data` holds recorded expected answers for a fixed set of events. The tests compare every query with them, so a change in how something is counted is always deliberate.
 
 ## Pages
 

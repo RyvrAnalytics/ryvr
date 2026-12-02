@@ -15,8 +15,8 @@ use serde_json::Value;
 use sha2::Sha256;
 use support::{builder, check, event_store, key, member, page_of, seed, unreachable, use_keys, view};
 
-const EMBEDS: &str = "ryvr_rust_embed_widgets";
-const REALTIME: &str = "ryvr_rust_embed_realtime";
+const EMBEDS: &str = "ryvr_test_embed_widgets";
+const REALTIME: &str = "ryvr_test_embed_realtime";
 const ORIGIN: &str = "https://app.customer.example";
 
 fn embeds() -> Application {

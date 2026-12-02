@@ -10,7 +10,7 @@ use tokio::{
 };
 use url::{Position, Url};
 
-const DATABASE: &str = "ryvr_rust_analytics_test";
+const DATABASE: &str = "ryvr_test_analytics";
 const SITE: &str = "01960000-0000-7000-8000-000000000001";
 
 #[derive(Clone)]
@@ -108,7 +108,7 @@ impl Case {
     }
 }
 
-// The PHP fixture omits zero events and encodes empty collections both ways.
+// The recorded answers omit zero events and encode empty collections both ways.
 fn normal(v: Value) -> Value {
     match v {
         Value::Object(map) => {
@@ -236,27 +236,27 @@ async fn filter_queries(a: &Analytics<TestHttp>, dimension: &str, value: &str) -
 }
 
 #[tokio::test]
-async fn reporting_parity() {
+async fn reporting_matches_recorded_answers() {
     let (Ok(url), Ok(user), Ok(password)) = (
         env::var("RYVR_TEST_CLICKHOUSE_URL"),
         env::var("RYVR_TEST_CLICKHOUSE_USER"),
         env::var("RYVR_TEST_CLICKHOUSE_PASSWORD"),
     ) else {
-        eprintln!("Skipping live reporting parity because the ClickHouse test settings are absent");
+        eprintln!("Skipping the live reporting test because the ClickHouse test settings are absent");
         return;
     };
     if url.is_empty() {
-        eprintln!("Skipping live reporting parity because RYVR_TEST_CLICKHOUSE_URL is empty");
+        eprintln!("Skipping the live reporting test because RYVR_TEST_CLICKHOUSE_URL is empty");
         return;
     }
     let http = TestHttp;
     let admin = Client::with_transport(&url, "default", &user, &password, http.clone());
     admin
-        .exec("DROP DATABASE IF EXISTS ryvr_rust_analytics_test", &Params::new())
+        .exec("DROP DATABASE IF EXISTS ryvr_test_analytics", &Params::new())
         .await
         .unwrap();
     admin
-        .exec("CREATE DATABASE ryvr_rust_analytics_test", &Params::new())
+        .exec("CREATE DATABASE ryvr_test_analytics", &Params::new())
         .await
         .unwrap();
     let ch = Client::with_transport(&url, DATABASE, &user, &password, http);

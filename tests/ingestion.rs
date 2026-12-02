@@ -456,8 +456,8 @@ async fn batch_claims_and_key_rotation(app: Application) -> laravel::Result<()> 
     let rotated = ingestion::add_secret_key(SITE, &id.id).await?;
     batch(&app, &key, json!([])).await.assert_status(401);
     assert_eq!(batch(&app, &rotated, json!([event])).await.json()["accepted"], 0);
-    let legacy = hex::encode(Sha256::digest(&rotated));
-    db::query!("UPDATE secret_keys SET token_hash={legacy}")
+    let unpeppered = hex::encode(Sha256::digest(&rotated));
+    db::query!("UPDATE secret_keys SET token_hash={unpeppered}")
         .update()
         .await?;
     batch(&app, &rotated, json!([])).await.assert_status(202);

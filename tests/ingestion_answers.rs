@@ -52,7 +52,7 @@ struct Vectors {
     uint60: String,
 }
 
-// All expected vectors come from the original shared fixture.
+// The expected answers are recorded in tests/data/ingestion.json.
 static VECTORS: LazyLock<Vectors> = LazyLock::new(|| {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/ingestion.json");
     serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
@@ -331,7 +331,7 @@ fn hostname_twins_and_wildcards() {
 }
 
 #[test]
-fn rule_validation_and_legacy_ip_matching() {
+fn rule_validation_and_ip_matching() {
     let mut country = rule(" country ", " equals ", " ca ");
     country.note = " note ".into();
     country.validate().unwrap();

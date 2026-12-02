@@ -19,7 +19,7 @@
 //     { "name": "dashboard", "path": "/admin" },
 //     { "name": "table", "path": "/admin/orders", "click": ["tbody input[type=checkbox] >> nth=1"] },
 //     { "name": "search", "path": "/admin", "fill": { "input[type=search]": "acme" }, "wait": 800 },
-//     { "name": "legacy", "png": "existing-light.png", "mode": "light", "url": "your-app.com/x" }
+//     { "name": "existing", "png": "existing-light.png", "mode": "light", "url": "your-app.com/x" }
 //   ]
 // }
 //

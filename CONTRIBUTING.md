@@ -44,7 +44,7 @@ cargo clippy --all-targets && cargo fmt --check
 npm test && npm run check
 ```
 
-Tests that need ClickHouse run when these are set. They drop and recreate databases named `ryvr_rust_*`.
+Tests that need ClickHouse run when these are set. They drop and recreate databases named `ryvr_test_*`.
 
 ```bash
 export RYVR_TEST_CLICKHOUSE_URL=http://127.0.0.1:8123
@@ -58,7 +58,7 @@ npx playwright install chromium
 APP_URL=http://localhost:8000 npx playwright test -c e2e flows
 ```
 
-The expected numbers in `tests/data` come from ryvr-php. The `.php` file beside each one makes it again.
+The expected numbers in `tests/data` are recorded answers. A change that means to count differently updates them in the same commit.
 
 ## Screenshots
 
