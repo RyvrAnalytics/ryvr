@@ -2,15 +2,18 @@
 
 ## What you need
 
-- A Linux server with Docker and Docker Compose. 2 GB of memory is enough to run RYVR for small sites. Building it takes more: 4 GB, or add swap.
+- A Linux server (amd64 or arm64) with Docker and Docker Compose 2.23 or later. 2 GB of memory is enough for small sites. Building the image yourself takes more: 4 GB, or add swap.
 - A hostname for RYVR (for example `analytics.example.com`) whose DNS points at the server.
 - Ports 80 and 443 open. Caddy gets and renews a TLS certificate from Let's Encrypt.
 
 ## Install
 
+Each release has the two files an install needs. Put them in a folder of their own:
+
 ```bash
-git clone https://github.com/RyvrAnalytics/ryvr.git && cd ryvr
-cp .env.example .env
+mkdir ryvr && cd ryvr
+curl -fsSLO https://github.com/RyvrAnalytics/ryvr/releases/latest/download/compose.yaml
+curl -fsSL -o .env https://github.com/RyvrAnalytics/ryvr/releases/latest/download/env.example
 ```
 
 Edit `.env`. Three settings are required:
@@ -21,10 +24,10 @@ Edit `.env`. Three settings are required:
 | `APP_KEY`             | `echo "base64:$(openssl rand -base64 32)"`. Keep it: it seals sessions and secrets |
 | `CLICKHOUSE_PASSWORD` | A long random string: `openssl rand -hex 32`                                   |
 
-Then start it. The first build takes several minutes.
+Then start it:
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
 Open `https://your-hostname`. The first account becomes the owner. After that, sign-ups are closed and people join by invitation.
@@ -87,12 +90,20 @@ Accepted hits go into a queue on disk before RYVR answers, and from there to Cli
 
 ## Upgrades
 
+Each release's `compose.yaml` names its own version of the image. To update, make a backup, then fetch the new file and start again:
+
 ```bash
-git pull
-docker compose up -d --build
+curl -fsSLO https://github.com/RyvrAnalytics/ryvr/releases/latest/download/compose.yaml
+docker compose up -d
 ```
 
-RYVR updates its SQLite and ClickHouse tables before it starts serving. Make a backup first.
+RYVR updates its SQLite and ClickHouse tables before it starts serving. To stay on a version or go to a particular one, set `RYVR_VERSION` in `.env` (for example `RYVR_VERSION=0.1.0`). The releases are listed on [GitHub](https://github.com/RyvrAnalytics/ryvr/releases).
+
+To run your own changes instead of a release, build the image from a checkout:
+
+```bash
+COMPOSE_FILE=compose.yaml:compose.build.yaml docker compose up -d --build
+```
 
 ## Backups
 

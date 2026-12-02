@@ -1,0 +1,6 @@
+# Builds the image from this checkout instead of pulling a release:
+#   COMPOSE_FILE=compose.yaml:compose.build.yaml docker compose up -d --build
+services:
+  ryvr:
+    build: .
+    image: ryvr/server:local

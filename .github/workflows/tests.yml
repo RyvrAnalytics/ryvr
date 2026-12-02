@@ -1,8 +1,10 @@
 name: tests
 on:
   push:
-    branches: [main, rust, features, imports, cleanup]
+    branches: [main, release]
   pull_request:
+  # The release runs these first.
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -45,6 +47,9 @@ jobs:
       - run: npm run build
   browser:
     runs-on: ubuntu-latest
+    env:
+      # The image under test is built from this checkout.
+      COMPOSE_FILE: compose.yaml:compose.build.yaml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -223,12 +223,14 @@ A read-only REST API and an MCP server, both scoped by keys that never see more 
 
 ## Quick start
 
-Requires a Linux server with Docker and Docker Compose, and a hostname that points at it.
+Requires a Linux server (amd64 or arm64) with Docker and Docker Compose 2.23 or later, and a hostname that points at it. Each release publishes the image `ghcr.io/ryvranalytics/ryvr` and the two files below.
 
 ```bash
-git clone https://github.com/RyvrAnalytics/ryvr.git && cd ryvr
-cp .env.example .env   # fill in the hostname, a key and a password
-docker compose up -d --build
+mkdir ryvr && cd ryvr
+curl -fsSLO https://github.com/RyvrAnalytics/ryvr/releases/latest/download/compose.yaml
+curl -fsSL -o .env https://github.com/RyvrAnalytics/ryvr/releases/latest/download/env.example
+nano .env              # fill in the hostname, a key and a password
+docker compose up -d
 ```
 
 Open your hostname, create the first account, add a site and paste the tracking snippet into its `<head>`:
