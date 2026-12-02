@@ -7,7 +7,6 @@ use uuid::Uuid;
 
 use super::source::Source;
 use crate::config::Ryvr;
-use crate::domains::legacy;
 use crate::domains::sites::Site;
 
 pub const QUEUE_LENGTH: &str = "SELECT ifnull((SELECT max(id) FROM queue) - (SELECT min(id) FROM queue) + 1, 0)";
@@ -133,10 +132,9 @@ pub(super) async fn site_by_key(key: &str) -> Result<Option<Site>> {
 pub(super) async fn site_for_secret(key: &str) -> Result<Option<Site>> {
     let current = secret_digest(key)?;
     let plain = hex::encode(Sha256::digest(key));
-    let moved = legacy::digest(key).await?.unwrap_or_else(|| plain.clone());
     db::query!(
         "SELECT s.id, domain, allowed_hostnames, hash_routing FROM sites s JOIN secret_keys k ON k.site_id = s.id
-                WHERE token_hash IN ({current}, {plain}, {moved}) AND archived_at IS NULL LIMIT 1"
+                WHERE token_hash IN ({current}, {plain}) AND archived_at IS NULL LIMIT 1"
     )
     .select_one()
     .await?

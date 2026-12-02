@@ -11,12 +11,12 @@ use super::form::Form;
 use super::limits::Limiter;
 use super::{User, digest, now};
 use crate::domains::gate::Capability::{ManageApiKeys, ManageEmbeds, UseApi};
-use crate::domains::{legacy, sites};
+use crate::domains::sites;
 use crate::shell::{once, toast};
 
 pub const SCOPE_READ: &str = "analytics:read";
 pub const SCOPE_EMBED: &str = "embed:mint";
-pub const SCOPES: &[&str] = &[SCOPE_READ, SCOPE_EMBED];
+const SCOPES: &[&str] = &[SCOPE_READ, SCOPE_EMBED];
 
 #[derive(Clone, Default)]
 pub struct ApiKey {
@@ -105,10 +105,9 @@ pub async fn find(token: &str) -> laravel::Result<Option<ApiKey>> {
         return Ok(None);
     }
     let (hash, now) = (digest(token), now());
-    let legacy = legacy::digest(token).await?.unwrap_or_else(|| hash.clone());
     let key: Option<ApiKey> = db::query!(
         "SELECT k.*, ifnull(u.name, '') AS owner FROM api_keys k LEFT JOIN users u ON u.id = k.user_id
-        WHERE k.token_hash IN ({hash}, {legacy}) AND (k.expires_at IS NULL OR k.expires_at > {now})"
+        WHERE k.token_hash = {hash} AND (k.expires_at IS NULL OR k.expires_at > {now})"
     )
     .select_one_as()
     .await?;
