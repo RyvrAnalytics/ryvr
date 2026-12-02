@@ -312,8 +312,9 @@ async fn traffic(
             rows.clear();
         }
     }
+    // Inside the dashboard's five live minutes, so each one counts.
     for _ in 0..demo.live {
-        let start = now - Duration::seconds(r.random_range(30..1500));
+        let start = now - Duration::seconds(r.random_range(30..240));
         visit(&mut rows, r, site, organization, start, now);
     }
     events.insert("events", &rows, &token()).await?;

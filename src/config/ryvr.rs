@@ -25,6 +25,12 @@ pub struct Ryvr {
     pub geoip_database: Option<String>,
     #[env("RYVR_GEOIP_AUTO_UPDATE", default = false)]
     pub geoip_auto_update: bool,
+    /// A file of more referrer spam domains, one a line, read again when it changes.
+    #[env("RYVR_REFERRER_SPAM_FILE")]
+    pub referrer_spam_file: Option<String>,
+    /// Where to download that file from every week.
+    #[env("RYVR_REFERRER_SPAM_URL")]
+    pub referrer_spam_url: Option<String>,
     #[env("RYVR_RETENTION_MONTHS", default = 0)]
     pub retention_months: u32,
     #[env("RYVR_TRACKER_URL")]

@@ -40,7 +40,7 @@ tests/              one file for each domain; tests/data holds recorded answers
 ## Following a hit
 
 1. `r.js` sends a hit to `POST /e` (`src/domains/ingestion`).
-2. The site is found by its key. The hostname, the user agent, known spam and the exclusion rules decide whether the hit counts. A dropped hit becomes a counter.
+2. The site is found by its key. The hostname, the user agent, known referrer spam (`ingestion/referrer-spam.txt` and the install's own file) and the exclusion rules decide whether the hit counts. A dropped hit becomes a counter.
 3. The hit is enriched: source and channel, browser and device, place, the daily visitor id and the visit.
 4. It is queued in SQLite and the answer is 202, whether it was counted or not, so bots learn nothing.
 5. The writer sends batches to ClickHouse every second, with a token, so a retry is not counted twice.
