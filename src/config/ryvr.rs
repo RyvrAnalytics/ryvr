@@ -23,6 +23,8 @@ pub struct Ryvr {
     pub trust_cdn_country: bool,
     #[env("RYVR_GEOIP_DATABASE")]
     pub geoip_database: Option<String>,
+    #[env("RYVR_GEOIP_AUTO_UPDATE", default = false)]
+    pub geoip_auto_update: bool,
     #[env("RYVR_RETENTION_MONTHS", default = 0)]
     pub retention_months: u32,
     #[env("RYVR_TRACKER_URL")]

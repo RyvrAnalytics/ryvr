@@ -37,7 +37,8 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 | `APP_URL`                  | `https://` and the hostname | The public address. Other hostnames are refused                   |
 | `RYVR_TRUSTED_PROXIES`     | the compose network | Addresses or networks of proxies that may say who the visitor is, separated by commas |
 | `RYVR_TRUST_CDN_COUNTRY`   | `false`   | Use the CDN's country header when the location database has no answer               |
-| `RYVR_GEOIP_DATABASE`      |           | Path of a city database in MaxMind format, such as `/data/city.mmdb`. It is read again when it changes |
+| `RYVR_GEOIP_DATABASE`      | `/data/city.mmdb` | Path of a city database in MaxMind format. It is read again when it changes |
+| `RYVR_GEOIP_AUTO_UPDATE`   | `false`   | Download the free [DB-IP](https://db-ip.com) city database to that path every month (CC BY 4.0) |
 | `MAIL_MAILER`              | `log`     | `resend` or `ses` to send email. Otherwise links are shown in the app               |
 | `RYVR_RETENTION_MONTHS`    | keep all  | Delete events older than this many whole months, once a day                         |
 | `RYVR_SESSION_TIMEOUT`     | `30`      | Minutes without a hit that end a visit                                              |
@@ -64,6 +65,7 @@ Run them with `docker compose run --rm ryvr <command>`.
 | `ryvr:reset-password <email>` | Print a link that sets a new password, for one hour  |
 | `ryvr:disable-2fa <email>`    | Turn off someone's two-factor authentication         |
 | `ryvr:prune`                  | Delete events past the retention period now          |
+| `ryvr:geoip-update`           | Download the free location database now              |
 | `ryvr:demo`                   | Fill an empty install with example sites and traffic |
 | `ryvr:migrate`                | Update the ClickHouse schema (done on start as well) |
 | `migrate`                     | Update the SQLite tables (done on start as well)     |

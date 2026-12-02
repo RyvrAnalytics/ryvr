@@ -626,3 +626,180 @@ async fn byte_and_row_limits_and_concurrent_flush(app: Application) -> laravel::
     assert_eq!(writer.flush(&c).await?, 1);
     Ok(())
 }
+
+/// The free location database: downloads, the monthly update and the command.
+mod locations {
+    use std::io::Write;
+    use std::path::{Path, PathBuf};
+
+    use app::domains::ingestion::geo::{self, Geo, Place};
+    use chrono::{DateTime, Utc};
+    use flate2::{Compression, write::GzEncoder};
+    use laravel::http::client;
+    use laravel::testing::prelude::*;
+
+    fn text(value: &str) -> Vec<u8> {
+        [vec![0x40 | value.len() as u8], value.as_bytes().to_vec()].concat()
+    }
+
+    fn map(entries: &[(&str, Vec<u8>)]) -> Vec<u8> {
+        let mut out = vec![0xe0 | entries.len() as u8];
+        for (key, value) in entries {
+            out.extend(text(key));
+            out.extend(value);
+        }
+        out
+    }
+
+    /// A city database in MaxMind's format whose only entry covers 0.0.0.0/1.
+    fn city_database() -> Vec<u8> {
+        // One node of two 24-bit records: the first points at the data, the second is empty.
+        let mut db = vec![0, 0, 17, 0, 0, 1];
+        db.extend([0; 16]);
+        db.extend(map(&[
+            ("country", map(&[("iso_code", text("CA"))])),
+            ("city", map(&[("names", map(&[("en", text("Toronto"))]))])),
+        ]));
+        db.extend(b"\xab\xcd\xefMaxMind.com");
+        db.extend(map(&[
+            ("binary_format_major_version", vec![0xa1, 2]),
+            ("binary_format_minor_version", vec![0xa0]),
+            ("build_epoch", vec![0x00, 0x02]),
+            ("database_type", text("DBIP-City-Lite")),
+            ("description", map(&[("en", text("A test"))])),
+            ("ip_version", vec![0xa1, 4]),
+            ("languages", [vec![0x01, 0x04], text("en")].concat()),
+            ("node_count", vec![0xc1, 1]),
+            ("record_size", vec![0xa1, 24]),
+        ]));
+        db
+    }
+
+    fn packed(bytes: &[u8]) -> Vec<u8> {
+        let mut gz = GzEncoder::new(Vec::new(), Compression::fast());
+        gz.write_all(bytes).unwrap();
+        gz.finish().unwrap()
+    }
+
+    /// A folder of its own, emptied first.
+    fn folder(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(name);
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn leftovers(dir: &Path) -> Vec<String> {
+        std::fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|name| name != "city.mmdb")
+            .collect()
+    }
+
+    async fn place(path: &Path) -> Place {
+        let geo = Geo::new(Some(path.to_owned()));
+        geo.reload().await.unwrap();
+        geo.locate("1.2.3.4".parse().unwrap())
+    }
+
+    fn january() -> DateTime<Utc> {
+        DateTime::parse_from_rfc3339("2026-01-31T12:00:00Z").unwrap().to_utc()
+    }
+
+    #[laravel::test]
+    async fn last_months_file_is_used_until_this_months_is_out(_app: Application) -> laravel::Result<()> {
+        let http = client::fake().with("dbip-city-lite-2026-01.mmdb.gz", 404).with(
+            "https://download.db-ip.com/free/dbip-city-lite-2025-12.mmdb.gz",
+            client::response().body(packed(&city_database())),
+        );
+        let dir = folder("ryvr-geo-fallback");
+        let path = dir.join("city.mmdb");
+        assert_eq!(geo::update(&path, january()).await?, "dbip-city-lite-2025-12");
+        http.assert_sent_count(2);
+        let found = place(&path).await;
+        assert_eq!((found.country.as_str(), found.city.as_str()), ("CA", "Toronto"));
+        assert!(leftovers(&dir).is_empty(), "{:?}", leftovers(&dir));
+        Ok(())
+    }
+
+    #[laravel::test]
+    async fn a_broken_download_keeps_the_working_file(_app: Application) -> laravel::Result<()> {
+        let dir = folder("ryvr-geo-broken");
+        let path = dir.join("city.mmdb");
+        std::fs::write(&path, "the working file").unwrap();
+        for answer in [
+            client::response().body("not a database"),
+            client::response().body(packed(b"not a database either")),
+            client::response().status(500),
+            client::response().status(404),
+        ] {
+            let _http = client::fake().with("download.db-ip.com/*", answer);
+            assert!(geo::update(&path, january()).await.is_err());
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), "the working file");
+            assert!(leftovers(&dir).is_empty(), "{:?}", leftovers(&dir));
+        }
+        let _http = client::fake().with("download.db-ip.com/*", client::failed_connection());
+        assert!(geo::update(&path, january()).await.is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "the working file");
+        // A missing file is not an error: there is no location until one is downloaded.
+        assert_eq!(place(&dir.join("missing.mmdb")).await, Place::default());
+        Ok(())
+    }
+
+    fn updating() -> Application {
+        let path = std::env::temp_dir().join("ryvr-geo-monthly").join("city.mmdb");
+        app::testing::configure()
+            .with_envs([
+                ("RYVR_GEOIP_AUTO_UPDATE", "true".to_owned()),
+                ("RYVR_GEOIP_DATABASE", path.display().to_string()),
+            ])
+            .create()
+    }
+
+    #[laravel::test(app = updating)]
+    async fn the_database_is_kept_fresh_each_month(app: Application) -> laravel::Result<()> {
+        let dir = folder("ryvr-geo-monthly");
+        let path = dir.join("city.mmdb");
+        let http = client::fake().with(
+            "download.db-ip.com/*",
+            client::response().body(packed(&city_database())),
+        );
+        app.tick("ingestion.locations").await?;
+        http.assert_sent_count(1);
+        assert_eq!(place(&path).await.country, "CA");
+        app.tick("ingestion.locations").await?;
+        http.assert_sent_count(1);
+
+        // Over a month old.
+        let old = std::time::SystemTime::now() - std::time::Duration::from_secs(32 * 24 * 3600);
+        std::fs::File::options().write(true).open(&path)?.set_modified(old)?;
+        app.tick("ingestion.locations").await?;
+        http.assert_sent_count(2);
+        drop(http);
+
+        let _http = client::fake().with(
+            "download.db-ip.com/*",
+            client::response().body(packed(&city_database())),
+        );
+        app.command("ryvr:geoip-update")
+            .await
+            .assert_successful()
+            .assert_output_contains("Installed dbip-city-lite-");
+        assert_eq!(place(&path).await.city, "Toronto");
+        Ok(())
+    }
+
+    #[laravel::test]
+    async fn without_the_setting_nothing_is_downloaded(app: Application) -> laravel::Result<()> {
+        let http = client::fake();
+        app.tick("ingestion.locations").await?;
+        http.assert_nothing_sent();
+        app.command("ryvr:geoip-update")
+            .await
+            .assert_exit_code(1)
+            .assert_error_output_contains("RYVR_GEOIP_DATABASE");
+        http.assert_nothing_sent();
+        Ok(())
+    }
+}

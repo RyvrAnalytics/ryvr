@@ -2,6 +2,7 @@
 
 mod accounts;
 mod demo;
+mod geoip;
 mod retention;
 mod sites;
 

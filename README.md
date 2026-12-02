@@ -199,7 +199,7 @@ A read-only REST API and an MCP server, both scoped by keys that never see more 
 
 - Three containers, with automatic TLS
 - Survives a ClickHouse outage without losing hits
-- Configurable retention and a MaxMind or DB-IP location database
+- Configurable retention and free location updates
 - About 1.4 KB tracker (gzipped) that works with single-page apps
 
 </td>

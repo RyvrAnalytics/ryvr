@@ -14,6 +14,8 @@ pub mod useragent;
 pub mod visitor;
 mod writer;
 
+use std::path::Path;
+
 use crate::config::Ryvr;
 use crate::platform::clickhouse::Client;
 pub use collector::Collector;
@@ -26,6 +28,7 @@ use laravel::axum::{
     body::{Body, to_bytes},
     extract::Request as RawRequest,
 };
+use laravel::config::Section;
 use laravel::prelude::*;
 use serde_json::Value;
 
@@ -48,6 +51,11 @@ pub fn ticks(ticks: &mut laravel::task::Ticks) {
         .name("ingestion.refresh")
         .when(|host| host.is_server());
     ticks
+        .every(1.days(), locations)
+        .immediately()
+        .name("ingestion.locations")
+        .when(|host| host.is_server());
+    ticks
         .every(1.hours(), purge)
         .immediately()
         .name("ingestion.purge")
@@ -57,6 +65,14 @@ pub fn ticks(ticks: &mut laravel::task::Ticks) {
 async fn refresh(c: Inject<Collector>) -> laravel::Result<()> {
     c.refresh().await
 }
+/// The free location database is kept up to date when the install asks for it.
+async fn locations(config: Section<Ryvr>) -> laravel::Result<()> {
+    match config.geoip_database.as_deref().filter(|path| !path.is_empty()) {
+        Some(path) if config.geoip_auto_update => geo::keep_fresh(Path::new(path), collector::now()).await,
+        _ => Ok(()),
+    }
+}
+
 async fn purge() -> laravel::Result<()> {
     store::purge(collector::now()).await
 }
