@@ -8,6 +8,7 @@
 !build.rs
 !src
 !database
+!lang
 !resources
 !public
 public/build

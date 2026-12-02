@@ -12,6 +12,7 @@ WORKDIR /src
 COPY Cargo.toml Cargo.lock build.rs ./
 COPY src src
 COPY database database
+COPY lang lang
 COPY public/embed.js public/embed.js
 RUN cargo build --release --locked
 
