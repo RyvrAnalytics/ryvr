@@ -1,17 +1,27 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { ref, watch } from 'vue';
 
 const props = defineProps<{ timezone: string; timezones: string[] }>();
 const form = useForm({ name: '', domain: '', timezone: props.timezone });
 
-function guessName() {
-    if (form.name || !form.domain) return;
-    const host = form.domain
+// The name follows the domain as it is typed, until the person writes one of their own.
+const named = ref(false);
+watch(
+    () => form.domain,
+    (domain) => {
+        if (!named.value) form.name = guessName(domain);
+    },
+);
+
+function guessName(domain: string): string {
+    const host = domain
+        .trim()
         .replace(/^https?:\/\//, '')
         .replace(/^www\./, '')
         .split('/')[0];
-    const base = host.split('.')[0] ?? '';
-    form.name = base.charAt(0).toUpperCase() + base.slice(1);
+    const base = host?.split('.')[0] ?? '';
+    return base.charAt(0).toUpperCase() + base.slice(1);
 }
 </script>
 
@@ -38,7 +48,6 @@ function guessName() {
                     class="field-input"
                     placeholder="example.com"
                     required
-                    @blur="guessName"
                 />
                 <p v-if="form.errors.domain" class="field-error">
                     {{ form.errors.domain }}
@@ -53,6 +62,7 @@ function guessName() {
                     :placeholder="t('Example')"
                     required
                     maxlength="100"
+                    @input="named = form.name !== ''"
                 />
                 <p v-if="form.errors.name" class="field-error">
                     {{ form.errors.name }}
