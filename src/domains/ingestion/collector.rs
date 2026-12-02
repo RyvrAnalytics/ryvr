@@ -15,6 +15,7 @@ use super::hit_url::{page_path, parse_query, split_url, truncate};
 use super::limits::{Capacity, Limiter, locked};
 use super::rules::Rules;
 use super::source::resolve_source;
+use super::spam::Spam;
 use super::store;
 use super::useragent::parse_user_agent;
 use super::visitor::visitor_id;
@@ -63,6 +64,7 @@ pub struct Collector {
     pub(super) config: Ryvr,
     organization: String,
     geo: Geo,
+    spam: Spam,
     rules: Rules,
     salt: Mutex<Option<DaySalt>>,
     capacity: Capacity,
@@ -81,12 +83,22 @@ impl Collector {
         );
         // A location database is optional, including while it is being installed.
         let _ = geo.reload().await;
+        let spam = Spam::new(
+            config
+                .referrer_spam_file
+                .as_deref()
+                .filter(|p| !p.is_empty())
+                .map(Into::into),
+        );
+        // A broken extra list must not stop collection: the one that ships still applies.
+        let _ = spam.reload().await;
         let rules = Rules::default();
         rules.reload().await?;
         Ok(Self {
             config,
             organization: store::organization().await?,
             geo,
+            spam,
             rules,
             salt: Mutex::default(),
             capacity: Capacity::default(),
@@ -97,6 +109,9 @@ impl Collector {
 
     pub(super) async fn refresh(&self) -> Result<()> {
         self.rules.reload().await?;
+        if let Err(error) = self.spam.reload().await {
+            laravel::report(error);
+        }
         self.geo.reload().await
     }
 
@@ -142,7 +157,7 @@ impl Collector {
             REASON_AUTOMATION
         } else if !agent.is_empty() {
             agent
-        } else if is_spam_referrer(&src.referrer_domain) {
+        } else if self.spam.is_spam(&src.referrer_domain) {
             REASON_SPAM
         } else if self.rules.excludes(
             &hit.site.id,

@@ -1,4 +1,3 @@
-use super::source::matches_host;
 use crate::domains::lowercase;
 use crate::domains::text::decoded_text;
 
@@ -223,22 +222,6 @@ const GROUPS: &[(&str, &[&str])] = &[
     ),
 ];
 
-const SPAM_REFERRERS: &[&str] = &[
-    "semalt.com",
-    "buttons-for-website.com",
-    "darodar.com",
-    "ilovevitaly.com",
-    "priceg.com",
-    "hulfingtonpost.com",
-    "best-seo-offer.com",
-    "free-social-buttons.com",
-    "get-free-traffic-now.com",
-    "social-buttons.com",
-    "trafficmonetize.com",
-    "event-tracking.com",
-    "floating-share-buttons.com",
-];
-
 pub fn classify_agent(user_agent: impl AsRef<[u8]>) -> &'static str {
     let ua = lowercase(decoded_text(user_agent.as_ref()).trim());
     if ua.is_empty() {
@@ -253,8 +236,4 @@ pub fn classify_agent(user_agent: impl AsRef<[u8]>) -> &'static str {
         return REASON_BOT;
     }
     ""
-}
-
-pub fn is_spam_referrer(domain: &str) -> bool {
-    matches_host(&lowercase(domain), SPAM_REFERRERS)
 }

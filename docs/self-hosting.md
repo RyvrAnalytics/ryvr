@@ -43,6 +43,8 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 | `RYVR_SMTP_URL`            |           | `smtp://user:password@host:587` (STARTTLS) or `smtps://` (TLS). Invitations, reset links and security notices then go by email; without it, links are shown in the app. A password is only sent over TLS |
 | `RYVR_MAIL_FROM`           |           | The sender, such as `RYVR <analytics@example.com>`. Needed with `RYVR_SMTP_URL`     |
 | `MAIL_MAILER`              | `log`     | `resend` or `ses` to send email through those services instead of SMTP              |
+| `RYVR_REFERRER_SPAM_FILE`  |           | A file of more referrer spam domains, one a line, added to the list RYVR ships. It is read again when it changes |
+| `RYVR_REFERRER_SPAM_URL`   |           | An `https://` address to download that file from every week. The old file stays if a download fails or lists no domains |
 | `RYVR_RETENTION_MONTHS`    | keep all  | Delete events older than this many whole months, once a day                         |
 | `RYVR_SESSION_TIMEOUT`     | `30`      | Minutes without a hit that end a visit                                              |
 | `RYVR_INGEST_RATE_LIMIT`   | `300`     | Hits a minute from one network for one site                                         |

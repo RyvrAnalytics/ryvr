@@ -156,7 +156,7 @@ A read-only REST API and an MCP server, both scoped by keys that never see more 
 **Traffic you can trust**
 
 - Crawlers, AI agents, monitoring probes and automated browsers filtered
-- Referrer spam and unknown hostnames dropped
+- Referrer spam (a list of over 2,000 domains, plus your own) and unknown hostnames dropped
 - Exclusion rules for one site or all of them, with notes and pause
 - A count of what was kept out, on the dashboard
 

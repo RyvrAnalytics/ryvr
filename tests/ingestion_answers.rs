@@ -3,9 +3,10 @@ use std::{collections::HashMap, fs, path::Path, sync::LazyLock};
 use app::domains::{
     exclusions::{Rule, field_options},
     ingestion::{
-        bots::{classify_agent, is_spam_referrer},
+        bots::classify_agent,
         hit_url::{Query, page_path, parse_query, split_url},
         source::{Source, resolve_source},
+        spam::is_spam_referrer,
         useragent::{Client, parse_user_agent},
         visitor::visitor_id,
     },

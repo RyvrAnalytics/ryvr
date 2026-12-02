@@ -9,6 +9,7 @@ mod limits;
 mod queue;
 mod rules;
 pub mod source;
+pub mod spam;
 mod store;
 pub mod useragent;
 pub mod visitor;
@@ -56,6 +57,11 @@ pub fn ticks(ticks: &mut laravel::task::Ticks) {
         .name("ingestion.locations")
         .when(|host| host.is_server());
     ticks
+        .every(1.days(), referrer_spam)
+        .immediately()
+        .name("ingestion.referrer_spam")
+        .when(|host| host.is_server());
+    ticks
         .every(1.hours(), purge)
         .immediately()
         .name("ingestion.purge")
@@ -69,6 +75,19 @@ async fn refresh(c: Inject<Collector>) -> laravel::Result<()> {
 async fn locations(config: Section<Ryvr>) -> laravel::Result<()> {
     match config.geoip_database.as_deref().filter(|path| !path.is_empty()) {
         Some(path) if config.geoip_auto_update => geo::keep_fresh(Path::new(path), collector::now()).await,
+        _ => Ok(()),
+    }
+}
+
+/// The install's own referrer spam list is downloaded again when the install names where from.
+async fn referrer_spam(config: Section<Ryvr>) -> laravel::Result<()> {
+    let url = config.referrer_spam_url.as_deref().filter(|url| !url.is_empty());
+    let path = config.referrer_spam_file.as_deref().filter(|path| !path.is_empty());
+    match (url, path) {
+        (Some(url), Some(path)) => spam::keep_fresh(url, Path::new(path), collector::now()).await,
+        (Some(_), None) => Err(laravel::Error::msg(
+            "RYVR_REFERRER_SPAM_URL needs RYVR_REFERRER_SPAM_FILE to say where to keep the list.",
+        )),
         _ => Ok(()),
     }
 }
