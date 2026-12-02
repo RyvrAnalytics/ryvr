@@ -1,7 +1,7 @@
 name: tests
 on:
   push:
-    branches: [main, release]
+    branches: [main]
   pull_request:
   # The release runs these first.
   workflow_call:
