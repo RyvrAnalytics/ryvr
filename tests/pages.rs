@@ -11,6 +11,14 @@ async fn an_empty_install_asks_for_the_first_account(app: Application) {
 }
 
 #[laravel::test]
+async fn pages_carry_the_product_name_before_scripts_run(app: Application) {
+    app.get("/register")
+        .await
+        .assert_ok()
+        .assert_see_html(r#"<title data-inertia="title">RYVR</title>"#);
+}
+
+#[laravel::test]
 async fn only_the_first_visitor_can_claim_an_install(app: Application) -> laravel::Result<()> {
     let account = |email: &'static str| {
         [

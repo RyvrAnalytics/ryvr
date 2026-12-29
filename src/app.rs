@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use laravel::foundation::ApplicationBuilder;
+use laravel::head::Head;
 use laravel::http::middleware::{HandleCors, PreventRequestForgery};
 use laravel::prelude::*;
 use laravel::{Application, inertia, model};
@@ -51,6 +52,10 @@ pub fn configure() -> ApplicationBuilder {
                     .name("events.prune")
                     .when(|host| host.is_server());
             }
+        })
+        .with_head(|head, _| {
+            // Shown until the page's script sets its own title, and to readers without scripts.
+            head.defaults(Head::new().title("RYVR"));
         })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
