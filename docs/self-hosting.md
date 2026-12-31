@@ -109,11 +109,21 @@ COMPOSE_FILE=compose.yaml:compose.build.yaml docker compose up -d --build
 
 ## Backups
 
-Back up three things:
+For the bundled Compose stack, keep the two data volumes from the same point in time. A separate ClickHouse server needs its own backup.
 
-1. The `data` volume: the SQLite file. Stop RYVR while you copy it: `docker compose stop ryvr`.
-2. ClickHouse: `docker compose exec clickhouse clickhouse-client --query "BACKUP DATABASE ryvr TO File('backup.zip')"` (needs a `backups` disk), or snapshot the `events` volume while the stack is stopped.
-3. Your `.env` file. Without its `APP_KEY`, two-factor and embed secrets cannot be read.
+1. Keep a private copy of `.env` and the matching `compose.yaml`. Record the image versions with `docker compose images`. Without the original `APP_KEY`, two-factor and embed secrets cannot be read.
+2. Stop the stack with `docker compose stop`. Schedule downtime because collection also stops.
+3. Snapshot the complete `data` and `events` volumes, preserving file ownership and permissions. The first holds SQLite and queued hits, the second holds ClickHouse. Include `certificates` to retain Caddy's TLS state. Store these snapshots and the configuration together in protected storage.
+4. Start the stack with `docker compose start` and check `/health`.
+
+### Restore a stopped-stack snapshot
+
+Test the restore on an isolated host first. Keep the original volumes until you have checked the restored reports.
+
+1. Restore the saved `.env` and `compose.yaml` in an empty directory. Use the backed-up image versions before attempting an upgrade. Keep incoming traffic away from this stack.
+2. Run `docker compose create` on a host with no existing volumes for this project. This creates the volumes without starting services. The default project name is `ryvr-server`. Run `docker compose config --volumes` to check the volume keys.
+3. Restore each snapshot into its corresponding empty volume, including its ownership and permissions. Restore both databases before starting either service.
+4. Run `docker compose up -d` and check `docker compose ps` and `docker compose logs ryvr clickhouse`. Confirm that `/health` returns HTTP 200, sign in, and compare a known site's historical counts with the original. Only then route traffic to the restored stack.
 
 ## Privacy
 
