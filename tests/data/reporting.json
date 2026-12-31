@@ -883,13 +883,13 @@
             "events": 1386
         },
         "previous": {
-            "visitors": 2907,
-            "visits": 3050,
-            "pageviews": 7745,
+            "visitors": 2902,
+            "visits": 3044,
+            "pageviews": 7730,
             "bounce_rate": 0,
             "avg_duration": 111,
             "views_per_visit": 2.54,
-            "events": 1405
+            "events": 1402
         },
         "series": [
             {
@@ -1547,7 +1547,7 @@
                 "pageviews": 4890,
                 "bounce_rate": 0,
                 "avg_duration": 111,
-                "previous_visitors": 1963,
+                "previous_visitors": 1960,
                 "sparkline": [
                     79,
                     61,
@@ -1587,7 +1587,7 @@
                 "pageviews": 2493,
                 "bounce_rate": 0,
                 "avg_duration": 111,
-                "previous_visitors": 1002,
+                "previous_visitors": 1000,
                 "sparkline": [
                     35,
                     28,
