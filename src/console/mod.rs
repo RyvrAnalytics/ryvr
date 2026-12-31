@@ -48,7 +48,7 @@ impl Serve {
     /// The event store is updated first, so no request meets an older schema.
     async fn handle(self, app: &Application, events: Inject<Client>) -> laravel::Result<()> {
         events
-            .migrate()
+            .migrate_after(&[1, 2, 4].map(std::time::Duration::from_secs))
             .await
             .map_err(|error| laravel::Error::msg(error.summary()))?;
         let server = &app.config().server;
