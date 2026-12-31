@@ -197,7 +197,7 @@ async fn show(
     )
     .answer()?;
     let (drops, flows) = tokio::try_join!(analytics.drops(&q), analytics.flows(&data)).answer()?;
-    let currents = analytics.changes(&q).await.answer()?;
+    let currents = analytics.changes_from(&q, &summary, &previous).await.answer()?;
     let goals = goals::goals(&site.id).await?;
     let (live, goals) = tokio::try_join!(analytics.realtime(&q.sites), analytics.goals(&q, &goals)).answer()?;
     // First run: until the site records a visit, show the snippet and wait for it.

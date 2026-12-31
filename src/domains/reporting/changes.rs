@@ -1,5 +1,5 @@
 use super::{
-    Analytics, Query, Result, Row, SiteRow,
+    Analytics, Query, Result, Row, SiteRow, Summary,
     analytics::{MAX_BREAKDOWN_ROWS, round},
 };
 use crate::platform::clickhouse::Transport;
@@ -61,13 +61,19 @@ impl Finding {
 
 impl<T: Transport> Analytics<T> {
     pub async fn changes(&self, q: &Query) -> Result<Vec<Finding>> {
+        let previous = q.compared();
+        let (now, before) = tokio::try_join!(self.summary(q), self.summary(&previous))?;
+        self.changes_from(q, &now, &before).await
+    }
+
+    // An empty summary is deliberately not cached. Reuse the page's snapshot
+    // so a quiet period doesn't need a second query or change mid-response.
+    pub(super) async fn changes_from(&self, q: &Query, now: &Summary, before: &Summary) -> Result<Vec<Finding>> {
         let mut out = Vec::new();
-        if q.sites.is_empty() {
+        if q.sites.is_empty() || (!now.has_traffic() && !before.has_traffic()) {
             return Ok(out);
         }
         let mut previous = q.compared();
-        let now = self.summary(q).await?;
-        let before = self.summary(&previous).await?;
         let empty;
         let q = if now.has_traffic() {
             q
@@ -92,8 +98,10 @@ impl<T: Transport> Analytics<T> {
                 ));
             }
         }
-        let current = self.breakdowns(q, MOVER_DIMENSIONS, COMPARED).await?;
-        let past = self.breakdowns(&previous, MOVER_DIMENSIONS, COMPARED).await?;
+        let (current, past) = tokio::try_join!(
+            self.breakdowns(q, MOVER_DIMENSIONS, COMPARED),
+            self.breakdowns(&previous, MOVER_DIMENSIONS, COMPARED),
+        )?;
         for &d in MOVER_DIMENSIONS {
             let metric = match d {
                 "event" => "events",
