@@ -89,7 +89,7 @@ const NAMES: Record<string, string> = {
 
 /** A channel name in the active language. Other values stay as they are. */
 export function channelLabel(value: string): string {
-    return NAMES[value] ? t(NAMES[value]) : value;
+    return Object.hasOwn(NAMES, value) ? t(NAMES[value]) : value;
 }
 
 export function flag(code: string): string {

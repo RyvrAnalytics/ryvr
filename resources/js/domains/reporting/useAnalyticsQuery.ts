@@ -87,8 +87,9 @@ export const DIMENSION_LABELS: Record<string, string> = {
 
 /** The name of a dimension in the active language. */
 export function dimensionLabel(dimension: string): string {
-    const label = DIMENSION_LABELS[dimension];
-    return label ? t(label) : dimension;
+    return Object.hasOwn(DIMENSION_LABELS, dimension)
+        ? t(DIMENSION_LABELS[dimension])
+        : dimension;
 }
 
 /** Query-string params for the current state, optionally changed. */
