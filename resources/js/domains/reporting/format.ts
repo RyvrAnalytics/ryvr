@@ -30,9 +30,10 @@ function unit(value: number, unit: string): string {
 
 /** Seconds -> "3m 12s", in the units of the active locale. */
 export function formatDuration(seconds: number): string {
-    const h = Math.floor((seconds || 0) / 3600);
-    const m = Math.floor(((seconds || 0) % 3600) / 60);
-    const s = Math.round((seconds || 0) % 60);
+    const total = Number.isFinite(seconds) ? Math.max(0, Math.round(seconds)) : 0;
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
     if (h) return `${unit(h, 'hour')} ${unit(m, 'minute')}`;
     if (m) return `${unit(m, 'minute')} ${unit(s, 'second')}`;
     return unit(s, 'second');
