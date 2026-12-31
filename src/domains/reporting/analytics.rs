@@ -547,8 +547,10 @@ impl<T: Transport> Analytics<T> {
     }
 
     pub async fn now(&self, site: &str, zone: Tz) -> Result<Live> {
-        const WINDOW: &str = "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 30 MINUTE AND name != 'engagement'";
-        const RECENT: &str = "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 5 MINUTE AND name != 'engagement'";
+        const WINDOW: &str =
+            "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 30 MINUTE AND ts <= now64(3) AND name != 'engagement'";
+        const RECENT: &str =
+            "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 5 MINUTE AND ts <= now64(3) AND name != 'engagement'";
         let fetch = async {
             let params = Params::from([("p".into(), site.into()), ("tz".into(), zone.name().into())]);
             let sql = format!(
@@ -644,7 +646,7 @@ impl<T: Transport> Analytics<T> {
                     .ch
                     .select::<Online>(
                         "SELECT toString(project_id) AS project, uniq(visitor_id) AS visitors FROM events \
-                WHERE project_id IN {projects:Array(UUID)} AND ts >= now64(3) - INTERVAL 5 MINUTE GROUP BY project",
+                WHERE project_id IN {projects:Array(UUID)} AND ts >= now64(3) - INTERVAL 5 MINUTE AND ts <= now64(3) GROUP BY project",
                         &Params::from([("projects".into(), sites.to_vec().into())]),
                     )
                     .await?;
@@ -661,7 +663,7 @@ impl<T: Transport> Analytics<T> {
         let mut q = Query::new(sites.to_vec(), "today", chrono_tz::UTC, filters.to_vec(), "", "", now)?;
         let key = format!("rtf|{sites:?}|{:?}", q.filters());
         q.from = now - Duration::minutes(5);
-        q.to = now + Duration::minutes(5);
+        q.to = now + Duration::milliseconds(1);
         let fetch = async {
             #[derive(Deserialize)]
             struct Online {

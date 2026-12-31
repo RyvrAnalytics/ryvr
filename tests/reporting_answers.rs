@@ -353,13 +353,16 @@ async fn check_live_client(ch: &Client<TestHttp>) {
     };
     let recent = pageview(now.to_rfc3339(), 1);
     let old = pageview((now - chrono::Duration::days(2)).to_rfc3339(), 2);
-    ch.insert("events", &[recent, old], "two-pageviews").await.unwrap();
+    let future = pageview((now + chrono::Duration::minutes(4)).to_rfc3339(), 4);
+    ch.insert("events", &[recent, old, future], "two-pageviews")
+        .await
+        .unwrap();
     ch.insert("events", &[pageview(now.to_rfc3339(), 3)], "two-pageviews")
         .await
         .unwrap();
     let projects = Params::from([("site".into(), SITE.into())]);
     let count = "SELECT count() FROM events WHERE project_id = {site:UUID}";
-    assert_eq!(ch.exec(count, &projects).await.unwrap(), "2\n");
+    assert_eq!(ch.exec(count, &projects).await.unwrap(), "3\n");
     assert!(a.has_data(SITE).await.unwrap());
     let live = a.now(SITE, chrono_tz::UTC).await.unwrap();
     assert_eq!(live.online, 1);
@@ -380,7 +383,7 @@ async fn check_live_client(ch: &Client<TestHttp>) {
     ch.insert("ingest_drops", &drops, "two-drops").await.unwrap();
     let count_drops = "SELECT sum(hits) FROM ingest_drops WHERE project_id = {site:UUID}";
     ch.erase_before(SITE, now - chrono::Duration::days(1)).await.unwrap();
-    assert_eq!(ch.exec(count, &projects).await.unwrap(), "1\n");
+    assert_eq!(ch.exec(count, &projects).await.unwrap(), "2\n");
     assert_eq!(ch.exec(count_drops, &projects).await.unwrap(), "1\n");
     ch.erase_site(SITE).await.unwrap();
     assert_eq!(ch.exec(count, &projects).await.unwrap(), "0\n");
