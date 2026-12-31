@@ -118,9 +118,9 @@ pub fn create() -> Application {
     configure().create()
 }
 
-/// A large backlog means the event store is down or refusing inserts. Its length is read from the ends
+/// A large backlog, or inserts that failed for minutes, mean the event store is down or refusing them. The backlog's length is read from the ends
 /// of the queue, without a scan.
-async fn healthy(events: Inject<Client>, request: Request) -> Response {
+async fn healthy(events: Inject<Client>, writer: Inject<ingestion::Writer>, request: Request) -> Response {
     let (clickhouse, database, ingest_writer) = tokio::join!(
         health::passes(async { events.ping().await.map(|()| true) }),
         health::passes(async {
@@ -129,7 +129,7 @@ async fn healthy(events: Inject<Client>, request: Request) -> Response {
                 .await
                 .map(|one| one == Some(1))
         }),
-        health::passes(async { ingestion::queue_length().await.map(|n| n < 50_000) }),
+        health::passes(async { ingestion::queue_length().await.map(|n| n < 50_000 && !writer.stuck()) }),
     );
     let checks = [
         ("clickhouse", clickhouse),
