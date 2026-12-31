@@ -162,13 +162,14 @@ async fn show(
         q = q.with_sites(Vec::new());
     }
     let before = q.previous();
-    let summary = analytics.summary(&q).await.answer()?;
-    // Totals are compared up to this point; the chart shows the whole previous period.
-    let previous = analytics.summary(&q.compared()).await.answer()?;
+    // Read independent reports in pairs. Small installations should not have
+    // to handle every panel's query at once.
+    let compared = q.compared();
+    let (summary, previous) = tokio::try_join!(analytics.summary(&q), analytics.summary(&compared)).answer()?;
     // An empty period needs no further event reads; its dates still fill the charts.
     let quiet = |q: &Query, traffic: bool| if traffic { q.clone() } else { q.with_sites(Vec::new()) };
     let data = quiet(&q, summary.has_traffic());
-    let past = quiet(&before, previous.has_traffic() || q.compared().to != before.to);
+    let past = quiet(&before, previous.has_traffic() || compared.to != before.to);
 
     let firsts: Vec<_> = PANELS.iter().filter_map(|(_, tabs)| tabs.first().copied()).collect();
     let mut tops = analytics.breakdowns(&data, &firsts, 10).await.answer()?;
@@ -177,13 +178,12 @@ async fn show(
         .zip(firsts)
         .map(|(&(name, _), tab)| (name, tops.remove(tab).unwrap_or_default()))
         .collect();
-    let current = analytics.timeseries(&data, q.interval()).await.answer()?;
-    let mut earlier = analytics
-        .timeseries(&past, q.interval())
-        .await
-        .answer()?
-        .into_iter()
-        .map(Some);
+    let (current, earlier) = tokio::try_join!(
+        analytics.timeseries(&data, q.interval()),
+        analytics.timeseries(&past, q.interval()),
+    )
+    .answer()?;
+    let mut earlier = earlier.into_iter().map(Some);
     let series: Vec<_> = current
         .into_iter()
         .map(|point| SeriesPoint {
@@ -191,14 +191,15 @@ async fn show(
             previous: earlier.next().flatten(),
         })
         .collect();
-    let channels = analytics.channels(&data, q.interval()).await.answer()?;
-    let events = analytics.breakdown(&data, "event", 20).await.answer()?;
-    let drops = analytics.drops(&q).await.answer()?;
-    let flows = analytics.flows(&data).await.answer()?;
+    let (channels, events) = tokio::try_join!(
+        analytics.channels(&data, q.interval()),
+        analytics.breakdown(&data, "event", 20),
+    )
+    .answer()?;
+    let (drops, flows) = tokio::try_join!(analytics.drops(&q), analytics.flows(&data)).answer()?;
     let currents = analytics.changes(&q).await.answer()?;
-    let live = analytics.realtime(&q.sites).await.answer()?;
     let goals = goals::goals(&site.id).await?;
-    let goals = analytics.goals(&q, &goals).await.answer()?;
+    let (live, goals) = tokio::try_join!(analytics.realtime(&q.sites), analytics.goals(&q, &goals)).answer()?;
     // First run: until the site records a visit, show the snippet and wait for it.
     let setup = (!has_data).then(|| {
         let snippet = user.role.can(ManageSites).then(|| snippet(&site, &config, &request));
