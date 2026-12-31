@@ -100,10 +100,7 @@ declare global {
         }
         if (engaged >= 1000) {
             // On a route change the address is already the next page's.
-            send(
-                { n: 'engagement', e: engaged, u: lastUrl || loc.href },
-                true,
-            );
+            send({ n: 'engagement', e: engaged, u: lastUrl || loc.href }, true);
         }
         engaged = 0;
     };

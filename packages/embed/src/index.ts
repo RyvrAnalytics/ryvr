@@ -241,7 +241,7 @@ function picker(
 let shared: Session | null = null;
 let sharedTheme: Theme | undefined;
 const handles = new Set<Handle>();
-const waiting = new Set<RyvrWidget>();
+const connected = new Set<RyvrWidget>();
 
 function configure(opts: Omit<MountOptions, 'widgets'>): void {
     if (typeof opts?.fetchToken !== 'function')
@@ -253,7 +253,7 @@ function configure(opts: Omit<MountOptions, 'widgets'>): void {
         opts.fetchToken,
     );
     sharedTheme = opts.theme;
-    waiting.forEach((w) => w.render());
+    connected.forEach((w) => w.render());
 }
 
 function mount(el: HTMLElement, opts: MountOptions): Handle {
@@ -282,9 +282,8 @@ function destroy(): void {
     handles.forEach((handle) => handle.destroy());
     shared?.destroy();
     shared = null;
-    document
-        .querySelectorAll('ryvr-widget')
-        .forEach((el) => (el as RyvrWidget).stop());
+    // The next person to sign in must not see these numbers. configure() draws them again.
+    connected.forEach((w) => w.clear());
 }
 
 const Base = (
@@ -307,12 +306,13 @@ class RyvrWidget extends Base {
     private handle: Handle | null = null;
 
     connectedCallback(): void {
+        connected.add(this);
         this.render();
     }
 
     disconnectedCallback(): void {
         this.stop();
-        waiting.delete(this);
+        connected.delete(this);
     }
 
     attributeChangedCallback(): void {
@@ -324,13 +324,14 @@ class RyvrWidget extends Base {
         this.handle = null;
     }
 
+    clear(): void {
+        this.stop();
+        this.shadowRoot?.replaceChildren();
+    }
+
     render(): void {
         this.stop();
-        if (!shared) {
-            waiting.add(this);
-            return;
-        }
-        waiting.delete(this);
+        if (!shared) return;
         const type = this.getAttribute('type') as WidgetName;
         if (!WIDGETS.includes(type)) return;
         const session = shared;
