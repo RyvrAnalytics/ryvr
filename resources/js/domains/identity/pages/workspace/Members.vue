@@ -10,7 +10,8 @@ type Member = {
     name: string;
     email: string;
     role: string;
-    two_factor: boolean;
+    /** Only people who manage members see it for others. */
+    two_factor: boolean | null;
     is_you: boolean;
     manageable: boolean;
 };
@@ -120,7 +121,10 @@ async function copy(text: string) {
                     </div>
                     <div class="text-right">
                         <div>{{ roleLabel(member.role) }}</div>
-                        <div class="text-xs text-muted-foreground">
+                        <div
+                            v-if="member.two_factor !== null"
+                            class="text-xs text-muted-foreground"
+                        >
                             {{
                                 member.two_factor
                                     ? t('Two-factor on')

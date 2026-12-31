@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 use chrono_tz::Tz;
 use laravel::axum::Extension;
+use laravel::config::Section;
 use laravel::inertia::{self, props};
 use laravel::prelude::*;
 use serde::Serialize;
@@ -11,10 +12,11 @@ use serde_json::{Value, json};
 
 use super::input::{event_store_failed, first, now, query_pairs, read_limit};
 use super::{Analytics, Error, Filter, Limiter, PERIODS, Point, Query, SiteRef, SiteRow, dimension_column, export};
+use crate::config::Ryvr;
 use crate::domains::gate::{Capability::*, require};
 use crate::domains::identity::User;
 use crate::domains::installation;
-use crate::domains::sites::{Site, active_site, goals, store as sites};
+use crate::domains::sites::{Site, active_site, goals, snippet, store};
 use crate::platform::lang::t;
 
 /// The breakdowns on a site's dashboard. The first tab loads with the page.
@@ -114,7 +116,7 @@ pub async fn index(
         #[serde(flatten)]
         row: SiteRow,
     }
-    let list = sites::active().await?;
+    let list = store::active().await?;
     if list.is_empty() && user.role.can(ManageInstall) {
         return Ok(Redirect::to("/start").status(303).into_response());
     }
@@ -151,6 +153,7 @@ async fn show(
     Authenticated(user): Authenticated<User>,
     Extension(site): Extension<Site>,
     analytics: Inject<Analytics>,
+    config: Section<Ryvr>,
     request: Request,
 ) -> laravel::Result<Response> {
     let mut q = read_query(&request, vec![site.id.clone()], site.zone())?;
@@ -198,13 +201,7 @@ async fn show(
     let goals = analytics.goals(&q, &goals).await.answer()?;
     // First run: until the site records a visit, show the snippet and wait for it.
     let setup = (!has_data).then(|| {
-        let snippet = user.role.can(ManageSites).then(|| {
-            format!(
-                r#"<script defer src="{}/r.js" data-key="{}"></script>"#,
-                request.origin(),
-                site.ingest_key
-            )
-        });
+        let snippet = user.role.can(ManageSites).then(|| snippet(&site, &config, &request));
         json!({"snippet": snippet})
     });
     Ok(inertia::render(

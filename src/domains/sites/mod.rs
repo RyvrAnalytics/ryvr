@@ -8,4 +8,4 @@ pub mod store;
 
 pub use host::{Site, normalize_host};
 pub(crate) use pages::active_site;
-pub use pages::routes;
+pub use pages::{routes, snippet};
