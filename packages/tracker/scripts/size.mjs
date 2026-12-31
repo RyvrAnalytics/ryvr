@@ -2,9 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const BUDGET = 2560;
+const BUDGET = 1536;
 const size = gzipSync(
-    readFileSync(new URL('../../../public/r.js', import.meta.url)),
+    readFileSync(new URL('../../../src/domains/ingestion/r.js', import.meta.url)),
 ).length;
 console.log(`r.js: ${size} bytes gzipped (budget ${BUDGET})`);
 if (size > BUDGET) process.exit(1);

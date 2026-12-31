@@ -127,6 +127,18 @@ async fn accepted_hit(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test(app = fresh)]
+async fn a_visitor_who_declined_leaves_nothing_behind(app: Application) -> laravel::Result<()> {
+    seed(&app).await?;
+    let mut body = page();
+    body["c"] = json!("denied");
+    hit(&app, body).await.assert_status(202);
+    assert!(entries().await?.is_empty());
+    let visits = db::query!("SELECT count(*) FROM visits").scalar::<i64>().await?;
+    assert_eq!(visits, Some(0));
+    Ok(())
+}
+
+#[laravel::test(app = fresh)]
 async fn raw_body_and_preflight(app: Application) -> laravel::Result<()> {
     seed(&app).await?;
     let mut body = page().to_string();
