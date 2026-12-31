@@ -496,9 +496,9 @@ impl<T: Transport> Analytics<T> {
             return Ok(BTreeMap::new());
         }
         let interval = q.interval();
+        let compared = q.compared();
         let fetch = async {
-            let current = self.site_totals(q).await?;
-            let previous = self.site_totals(&q.compared()).await?;
+            let (current, previous) = tokio::try_join!(self.site_totals(q), self.site_totals(&compared))?;
             #[derive(Deserialize)]
             struct Spark {
                 project: String,
@@ -540,7 +540,10 @@ impl<T: Transport> Analytics<T> {
             }
             Ok((out, !current.is_empty()))
         };
-        self.cache.remember(q, &format!("per-site|{interval}"), fetch).await
+        // The comparison cutoff advances hourly even while the visible dates stay fixed.
+        self.cache
+            .remember(q, &format!("per-site|{interval}|{}", compared.to.timestamp()), fetch)
+            .await
     }
 
     pub async fn now(&self, site: &str, zone: Tz) -> Result<Live> {
