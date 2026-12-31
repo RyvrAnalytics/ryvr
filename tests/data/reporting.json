@@ -1747,13 +1747,13 @@
             "events": 26
         },
         "previous": {
-            "visitors": 58,
-            "visits": 61,
-            "pageviews": 153,
+            "visitors": 61,
+            "visits": 64,
+            "pageviews": 161,
             "bounce_rate": 0,
             "avg_duration": 111,
-            "views_per_visit": 2.51,
-            "events": 30
+            "views_per_visit": 2.52,
+            "events": 31
         },
         "series": [
             {
@@ -2369,7 +2369,7 @@
                 "pageviews": 144,
                 "bounce_rate": 0,
                 "avg_duration": 110,
-                "previous_visitors": 58,
+                "previous_visitors": 61,
                 "sparkline": [
                     3,
                     2,

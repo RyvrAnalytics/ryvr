@@ -117,8 +117,17 @@ impl Query {
     }
 
     pub fn previous(&self) -> Self {
+        // Calendar ranges start at the local day's boundary. The same number of
+        // seconds can reach into another date when a clock change is involved.
+        let first = self.from.with_timezone(&self.zone).date_naive();
+        let end = self.to.with_timezone(&self.zone).date_naive();
+        let from = if self.period == "24h" {
+            self.from - (self.to - self.from)
+        } else {
+            midnight(first - (end - first), self.zone)
+        };
         Self {
-            from: self.from - (self.to - self.from),
+            from,
             to: self.from,
             period: "custom".into(),
             ..self.clone()
@@ -131,7 +140,16 @@ impl Query {
         let mut previous = self.previous();
         let done = hour_start(self.now, self.zone) + Duration::hours(1);
         if done > self.from && done < self.to {
-            previous.to = previous.from + (done - self.from);
+            let local = done.with_timezone(&self.zone).naive_local();
+            let days =
+                self.to.with_timezone(&self.zone).date_naive() - self.from.with_timezone(&self.zone).date_naive();
+            // If the corresponding hour did not exist, compare to the next clock hour.
+            let cutoff = self.zone.from_local_datetime(&(local - days));
+            previous.to = cutoff
+                .earliest()
+                .map(|date| date.to_utc())
+                .unwrap_or_else(|| previous.from + (done - self.from))
+                .min(self.from);
         }
         previous
     }
@@ -316,6 +334,22 @@ mod tests {
             query("custom", "2026-05-01", "2026-05-05"),
         ] {
             assert_eq!(whole.compared().to, whole.previous().to);
+        }
+    }
+
+    #[test]
+    fn compare_calendar_days_by_local_clock_on_both_sides_of_a_clock_change() {
+        let zone = chrono_tz::America::Edmonton;
+        for (month, day) in [(3, 8), (3, 9), (11, 1), (11, 2)] {
+            let now = zone.with_ymd_and_hms(2026, month, day, 9, 15, 0).unwrap();
+            let q = Query::new(vec![], "today", zone, vec![], "", "", now.to_utc()).unwrap();
+            let yesterday = now.date_naive() - Duration::days(1);
+            assert_eq!(q.previous().from, midnight(yesterday, zone));
+            assert_eq!(q.previous().to, q.from);
+            assert_eq!(
+                q.compared().to.with_timezone(&zone).naive_local(),
+                yesterday.and_hms_opt(10, 0, 0).unwrap()
+            );
         }
     }
 
