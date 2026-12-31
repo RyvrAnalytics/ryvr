@@ -610,7 +610,7 @@ impl<T: Transport> Analytics<T> {
             ))
         };
         self.cache
-            .cached(format!("now|{site}"), Duration::seconds(5), Utc::now(), fetch)
+            .cached(format!("now|{site}|{zone}"), Duration::seconds(5), Utc::now(), fetch)
             .await
     }
 

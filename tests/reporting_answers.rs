@@ -371,6 +371,9 @@ async fn check_live_client(ch: &Client<TestHttp>) {
     assert_eq!(live.pages[0].value, "/welcome");
     assert_eq!(live.sources[0].value, "Direct");
     assert_eq!(live.countries[0].value, "CA");
+    let local = a.now(SITE, chrono_tz::Asia::Kolkata).await.unwrap();
+    assert_ne!(local.minutes[0].minute, live.minutes[0].minute);
+    assert_eq!(local.minutes.iter().map(|m| m.pageviews).sum::<i64>(), 1);
     let filters = [Filter {
         dimension: "country".into(),
         value: "CA".into(),
