@@ -5,6 +5,7 @@ import type { QueryState } from '@/domains/reporting/useAnalyticsQuery';
 import { formatNumber, formatPercent } from '@/domains/reporting/format';
 import Trans from '@/shared/components/Trans.vue';
 import { plural, t } from '@/shared/i18n';
+import { useJson } from '@/shared/composables/useJson';
 
 type EventRow = { value: string; visitors: number; events?: number };
 type Goal = {
@@ -47,7 +48,11 @@ const open = ref<string | null>(null);
 const keys = ref<string[]>([]);
 const property = ref('');
 const propRows = ref<PropRow[]>([]);
-const loading = ref(false);
+const { get, cancel, loading, failed } = useJson<{
+    keys: string[];
+    property: string;
+    rows: PropRow[];
+}>();
 
 watch([() => props.query, () => props.events], () => {
     if (open.value) void loadProps(open.value, property.value);
@@ -61,31 +66,28 @@ const maxProps = computed(() =>
 );
 
 async function loadProps(event: string, prop = '') {
-    loading.value = true;
     const params = new URLSearchParams({
         ...queryParams(props.query),
         event,
         property: prop,
         limit: '20',
     });
-    const response = await fetch(`/sites/${props.siteId}/breakdown?${params}`, {
-        headers: { Accept: 'application/json' },
-    });
-    const data = response.ok
-        ? await response.json()
-        : { keys: [], property: '', rows: [] };
-    keys.value = data.keys;
-    property.value = data.property;
-    propRows.value = data.rows;
-    loading.value = false;
+    const answer = await get(`/sites/${props.siteId}/breakdown?${params}`);
+    if (!answer && !failed.value) return;
+    keys.value = answer?.keys ?? [];
+    property.value = answer?.property ?? '';
+    propRows.value = answer?.rows ?? [];
 }
 
 function toggle(event: string) {
     if (open.value === event) {
         open.value = null;
+        cancel();
         return;
     }
     open.value = event;
+    keys.value = [];
+    propRows.value = [];
     void loadProps(event);
 }
 </script>
@@ -182,7 +184,11 @@ function toggle(event: string) {
                                 v-else-if="!loading"
                                 class="pb-2 text-xs text-muted-foreground"
                             >
-                                {{ t('This event has no properties.') }}
+                                {{
+                                    failed
+                                        ? t('This could not be loaded.')
+                                        : t('This event has no properties.')
+                                }}
                             </p>
                             <ul
                                 class="space-y-0.5"

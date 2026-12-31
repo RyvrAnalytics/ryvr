@@ -5,7 +5,6 @@ use laravel::config::Section;
 use laravel::console::{Console, command};
 use laravel::prelude::*;
 
-use super::failure;
 use crate::config::Ryvr;
 use crate::domains::reporting::now;
 use crate::domains::sites::store as sites;
@@ -31,7 +30,7 @@ async fn prune(events: &Client, before: DateTime<Utc>) -> laravel::Result<()> {
     let mut outcome = Ok(());
     for site in all {
         if let Err(error) = events.erase_before(&site.id, before).await {
-            outcome = Err(laravel::Error::msg(failure(&error)));
+            outcome = Err(laravel::Error::msg(error.summary()));
         }
     }
     outcome

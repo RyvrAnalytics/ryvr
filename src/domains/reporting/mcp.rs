@@ -89,7 +89,7 @@ async fn answer(analytics: &Analytics, key: &Key, id: &Value, method: &str, para
             let asked = params.and_then(|p| p.get("protocolVersion")).and_then(Value::as_str);
             let version = asked.filter(|v| VERSIONS.contains(v)).unwrap_or(VERSIONS[0]);
             ok(json!({"protocolVersion": version, "capabilities": {"tools": {}},
-                "serverInfo": {"name": "RYVR Analytics", "version": "0.2.0"}, "instructions": INSTRUCTIONS}))
+                "serverInfo": {"name": "RYVR Analytics", "version": env!("CARGO_PKG_VERSION")}, "instructions": INSTRUCTIONS}))
         }
         "ping" => ok(json!({})),
         "tools/list" => ok(json!({"tools": tools()})),

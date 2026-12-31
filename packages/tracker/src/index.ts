@@ -62,14 +62,15 @@ declare global {
         loc.protocol === 'file:';
 
     const send = (payload: Payload, beacon = false) => {
-        if (blocked()) return;
+        if (blocked() || consent === 'denied') return;
+        // A held hit belongs to the page it happened on, not the one where consent is given.
+        payload = { u: loc.href, ...payload };
         if (consent === 'pending') {
             pendingWhileConsent.push(payload);
             return;
         }
         const body = JSON.stringify({
             k: key,
-            u: loc.href,
             r: d.referrer,
             w: w.innerWidth,
             wd: nav.webdriver ? 1 : 0,
@@ -98,7 +99,8 @@ declare global {
             visibleSince = 0;
         }
         if (engaged >= 1000) {
-            send({ n: 'engagement', e: engaged }, true);
+            // On a route change the address is already the next page's.
+            send({ n: 'engagement', e: engaged, u: lastUrl || loc.href }, true);
         }
         engaged = 0;
     };

@@ -301,7 +301,7 @@ async fn show(request: &Request, analytics: &Analytics, g: &Grant, widget: Widge
         Widget::Summary => {
             let q = query(g, &c).await?;
             let current = analytics.summary(&q).await?;
-            let previous = analytics.summary(&q.previous()).await?;
+            let previous = analytics.summary(&q.compared()).await?;
             json!({"range": range(&q), "current": current, "previous": previous})
         }
         Widget::Trend => {

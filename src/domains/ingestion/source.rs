@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use super::hit_url::{Query, split_url, truncate};
 use crate::domains::lowercase;
+use crate::domains::sites::host::host_matches;
 use crate::domains::text::{decoded_chars, decoded_text};
 
 const SEARCH_HOSTS: &[&str] = &[
@@ -149,7 +150,7 @@ pub fn resolve_source(referrer: &str, query: &Query, own_hosts: &[impl AsRef<str
         let own = own_hosts
             .iter()
             .map(AsRef::as_ref)
-            .any(|h| h.strip_prefix("www.").unwrap_or(h) == host);
+            .any(|h| host_matches(h.strip_prefix("www.").unwrap_or(h), host));
         if !host.is_empty() && !own {
             source.referrer_domain = host.to_owned();
             source.referrer = truncate(referrer, 1024).to_owned();

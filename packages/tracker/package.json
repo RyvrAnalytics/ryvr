@@ -6,7 +6,7 @@
     "license": "MIT",
     "type": "module",
     "scripts": {
-        "build": "esbuild src/index.ts --bundle --minify --format=iife --target=es2018 --legal-comments=none --outfile=../../public/r.js",
+        "build": "esbuild src/index.ts --bundle --minify --format=iife --target=es2018 --legal-comments=none --outfile=../../src/domains/ingestion/r.js",
         "size": "node scripts/size.mjs"
     }
 }

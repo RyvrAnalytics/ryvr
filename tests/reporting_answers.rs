@@ -286,6 +286,27 @@ async fn reporting_matches_recorded_answers() {
             .unwrap_or_else(|e| panic!("case {i}: {e}"));
     }
     println!("{} live fixture cases passed", cases.len());
+    // Every signup in this fixture ends a four-hit session, 111 seconds
+    // after the first pageview. The event filter should not turn it into a bounce.
+    let signups = Query::new(
+        vec![SITE.into()],
+        "custom",
+        chrono_tz::UTC,
+        vec![Filter {
+            dimension: "event".into(),
+            value: "Signup".into(),
+        }],
+        "2026-03-01",
+        "2026-05-01",
+        Utc::now(),
+    )
+    .unwrap();
+    let summary = a.summary(&signups).await.unwrap();
+    assert!(summary.events > 0);
+    assert_eq!(summary.events, summary.visits);
+    assert_eq!(summary.pageviews, 0);
+    assert_eq!(summary.bounce_rate, 0.0);
+    assert_eq!(summary.avg_duration, 111);
     let mut count = 0;
     for &dimension in DIMENSION_NAMES {
         for value in ["x", "!x", "/a*", "it's 100%"] {
@@ -332,13 +353,16 @@ async fn check_live_client(ch: &Client<TestHttp>) {
     };
     let recent = pageview(now.to_rfc3339(), 1);
     let old = pageview((now - chrono::Duration::days(2)).to_rfc3339(), 2);
-    ch.insert("events", &[recent, old], "two-pageviews").await.unwrap();
+    let future = pageview((now + chrono::Duration::minutes(4)).to_rfc3339(), 4);
+    ch.insert("events", &[recent, old, future], "two-pageviews")
+        .await
+        .unwrap();
     ch.insert("events", &[pageview(now.to_rfc3339(), 3)], "two-pageviews")
         .await
         .unwrap();
     let projects = Params::from([("site".into(), SITE.into())]);
     let count = "SELECT count() FROM events WHERE project_id = {site:UUID}";
-    assert_eq!(ch.exec(count, &projects).await.unwrap(), "2\n");
+    assert_eq!(ch.exec(count, &projects).await.unwrap(), "3\n");
     assert!(a.has_data(SITE).await.unwrap());
     let live = a.now(SITE, chrono_tz::UTC).await.unwrap();
     assert_eq!(live.online, 1);
@@ -347,6 +371,9 @@ async fn check_live_client(ch: &Client<TestHttp>) {
     assert_eq!(live.pages[0].value, "/welcome");
     assert_eq!(live.sources[0].value, "Direct");
     assert_eq!(live.countries[0].value, "CA");
+    let local = a.now(SITE, chrono_tz::Asia::Kolkata).await.unwrap();
+    assert_ne!(local.minutes[0].minute, live.minutes[0].minute);
+    assert_eq!(local.minutes.iter().map(|m| m.pageviews).sum::<i64>(), 1);
     let filters = [Filter {
         dimension: "country".into(),
         value: "CA".into(),
@@ -359,7 +386,7 @@ async fn check_live_client(ch: &Client<TestHttp>) {
     ch.insert("ingest_drops", &drops, "two-drops").await.unwrap();
     let count_drops = "SELECT sum(hits) FROM ingest_drops WHERE project_id = {site:UUID}";
     ch.erase_before(SITE, now - chrono::Duration::days(1)).await.unwrap();
-    assert_eq!(ch.exec(count, &projects).await.unwrap(), "1\n");
+    assert_eq!(ch.exec(count, &projects).await.unwrap(), "2\n");
     assert_eq!(ch.exec(count_drops, &projects).await.unwrap(), "1\n");
     ch.erase_site(SITE).await.unwrap();
     assert_eq!(ch.exec(count, &projects).await.unwrap(), "0\n");

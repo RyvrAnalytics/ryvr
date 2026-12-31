@@ -1,5 +1,6 @@
 use super::cache::Cache;
 use super::{Error, Filter, Query, Result, SESSION_DIMENSIONS, dimension_column};
+use crate::domains::text::{stored_path, trim_path};
 use crate::platform::clickhouse::{Client, FrameworkTransport, Params, Transport};
 use chrono::{Duration, Utc};
 use chrono_tz::Tz;
@@ -495,9 +496,9 @@ impl<T: Transport> Analytics<T> {
             return Ok(BTreeMap::new());
         }
         let interval = q.interval();
+        let compared = q.compared();
         let fetch = async {
-            let current = self.site_totals(q).await?;
-            let previous = self.site_totals(&q.previous()).await?;
+            let (current, previous) = tokio::try_join!(self.site_totals(q), self.site_totals(&compared))?;
             #[derive(Deserialize)]
             struct Spark {
                 project: String,
@@ -539,12 +540,17 @@ impl<T: Transport> Analytics<T> {
             }
             Ok((out, !current.is_empty()))
         };
-        self.cache.remember(q, &format!("per-site|{interval}"), fetch).await
+        // The comparison cutoff advances hourly even while the visible dates stay fixed.
+        self.cache
+            .remember(q, &format!("per-site|{interval}|{}", compared.to.timestamp()), fetch)
+            .await
     }
 
     pub async fn now(&self, site: &str, zone: Tz) -> Result<Live> {
-        const WINDOW: &str = "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 30 MINUTE AND name != 'engagement'";
-        const RECENT: &str = "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 5 MINUTE AND name != 'engagement'";
+        const WINDOW: &str =
+            "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 30 MINUTE AND ts <= now64(3) AND name != 'engagement'";
+        const RECENT: &str =
+            "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 5 MINUTE AND ts <= now64(3) AND name != 'engagement'";
         let fetch = async {
             let params = Params::from([("p".into(), site.into()), ("tz".into(), zone.name().into())]);
             let sql = format!(
@@ -604,7 +610,7 @@ impl<T: Transport> Analytics<T> {
             ))
         };
         self.cache
-            .cached(format!("now|{site}"), Duration::seconds(5), Utc::now(), fetch)
+            .cached(format!("now|{site}|{zone}"), Duration::seconds(5), Utc::now(), fetch)
             .await
     }
 
@@ -640,7 +646,7 @@ impl<T: Transport> Analytics<T> {
                     .ch
                     .select::<Online>(
                         "SELECT toString(project_id) AS project, uniq(visitor_id) AS visitors FROM events \
-                WHERE project_id IN {projects:Array(UUID)} AND ts >= now64(3) - INTERVAL 5 MINUTE GROUP BY project",
+                WHERE project_id IN {projects:Array(UUID)} AND ts >= now64(3) - INTERVAL 5 MINUTE AND ts <= now64(3) GROUP BY project",
                         &Params::from([("projects".into(), sites.to_vec().into())]),
                     )
                     .await?;
@@ -657,7 +663,7 @@ impl<T: Transport> Analytics<T> {
         let mut q = Query::new(sites.to_vec(), "today", chrono_tz::UTC, filters.to_vec(), "", "", now)?;
         let key = format!("rtf|{sites:?}|{:?}", q.filters());
         q.from = now - Duration::minutes(5);
-        q.to = now + Duration::minutes(5);
+        q.to = now + Duration::milliseconds(1);
         let fetch = async {
             #[derive(Deserialize)]
             struct Online {
@@ -687,7 +693,7 @@ impl<T: Transport> Analytics<T> {
                 q,
                 "drops",
                 "SELECT reason, sum(hits) AS hits FROM ingest_drops WHERE project_id IN {projects:Array(UUID)} \
-            AND day >= toDate({from:DateTime64(3)}) AND day < toDate({to:DateTime64(3)}) + 1 GROUP BY reason",
+            AND day >= toDate({from:DateTime64(3)}) AND day <= toDate({to:DateTime64(3)} - INTERVAL 1 SECOND) GROUP BY reason",
                 &range_params(q),
             )
             .await?;
@@ -710,7 +716,7 @@ impl<T: Transport> Analytics<T> {
                         params.insert(format!("g{i}"), g.value.as_str().into());
                         format!("project_id = {{gp{i}:UUID}} AND name = {{g{i}:String}}")
                     } else {
-                        params.insert(format!("g{i}"), like_pattern(&g.value).into());
+                        params.insert(format!("g{i}"), like_pattern(&stored_path(&g.value)).into());
                         format!("project_id = {{gp{i}:UUID}} AND name = 'pageview' AND pathname LIKE {{g{i}:String}}")
                     };
                     selects.push(format!(
@@ -830,6 +836,29 @@ fn nodes(tally: HashMap<String, i64>) -> Vec<Node> {
 }
 
 fn sessions_sql(q: &Query) -> Result<(String, Params)> {
+    // A page or event can match just one interaction in a longer visit. Count
+    // matching views and events, but measure bounces and time across the visit.
+    // Keep both site and time boundaries on the scan.
+    if q.filters()
+        .iter()
+        .any(|f| matches!(f.dimension.as_str(), "page" | "event"))
+    {
+        let (filters, params) = filter_sql(q)?;
+        return Ok((
+            format!(
+                "WITH ({filters}) AS matched SELECT project_id, session_id, any(visitor_id) AS visitor_id, \
+                countIf(name = 'pageview' AND matched) AS pv, \
+                countIf(name NOT IN ('pageview', 'engagement') AND matched) AS ev, \
+                countIf(name != 'engagement') AS interactions, \
+                greatest(dateDiff('second', min(ts), max(ts)), intDiv(sum(engagement_ms), 1000)) AS duration, \
+                argMinIf(pathname, ts, name = 'pageview' AND matched) AS entry_page, \
+                argMaxIf(pathname, ts, name = 'pageview' AND matched) AS exit_page, \
+                anyIf(channel, matched) AS visit_channel FROM events WHERE {RANGE} \
+                GROUP BY project_id, session_id HAVING pv > 0 OR ev > 0"
+            ),
+            params,
+        ));
+    }
     let (predicate, params) = where_sql(q)?;
     Ok((
         format!(
@@ -852,14 +881,26 @@ fn range_params(q: &Query) -> Params {
     ])
 }
 
+const RANGE: &str = "project_id IN {projects:Array(UUID)} AND ts >= {from:DateTime64(3)} AND ts < {to:DateTime64(3)}";
+
 fn where_sql(q: &Query) -> Result<(String, Params)> {
+    let (filters, params) = filter_sql(q)?;
+    let sql = if filters.is_empty() {
+        RANGE.to_owned()
+    } else {
+        format!("{RANGE} AND {filters}")
+    };
+    Ok((sql, params))
+}
+
+fn filter_sql(q: &Query) -> Result<(String, Params)> {
     let mut params = range_params(q);
-    let mut sql =
-        String::from("project_id IN {projects:Array(UUID)} AND ts >= {from:DateTime64(3)} AND ts < {to:DateTime64(3)}");
+    let mut sql = String::new();
     for (i, f) in q.filters().iter().enumerate() {
         let column = dimension_column(&f.dimension).ok_or(Error::Dimension)?;
         let negate = f.value.starts_with('!');
         let value = f.value.strip_prefix('!').unwrap_or(&f.value);
+        let value = if f.dimension == "page" { trim_path(value) } else { value };
         let pattern = f.dimension == "page" && value.contains('*');
         let op = match (pattern, negate) {
             (true, true) => "NOT LIKE",
@@ -869,7 +910,10 @@ fn where_sql(q: &Query) -> Result<(String, Params)> {
         };
         let param = if pattern { like_pattern(value) } else { value.into() };
         params.insert(format!("f{i}"), param.into());
-        sql.push_str(&format!(" AND {column} {op} {{f{i}:String}}"));
+        if i > 0 {
+            sql.push_str(" AND ");
+        }
+        sql.push_str(&format!("{column} {op} {{f{i}:String}}"));
     }
     Ok((sql, params))
 }

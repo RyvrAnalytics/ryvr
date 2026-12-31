@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 
 use super::pattern;
 use crate::domains::lowercase;
+use crate::domains::text::trim_path;
 use crate::platform::lang::{t, tr, translatable};
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
@@ -161,6 +162,7 @@ impl Rule {
 
     pub fn matches(&self, subject: &str) -> bool {
         match self.operator.as_str() {
+            "equals" if self.field == "path" => lowercase(subject) == lowercase(trim_path(&self.value)),
             "equals" => lowercase(subject) == lowercase(&self.value),
             "contains" => !self.value.is_empty() && lowercase(subject).contains(&lowercase(&self.value)),
             "starts_with" => !self.value.is_empty() && lowercase(subject).starts_with(&lowercase(&self.value)),

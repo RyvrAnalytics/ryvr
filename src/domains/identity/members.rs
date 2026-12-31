@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use super::form::Form;
 use super::{Role, User, changed, has_role, invitations, toast_error};
 use crate::domains::gate::Capability::{ManageMembers, ManageOwners};
-use crate::platform::lang::t;
+use crate::platform::lang::{t, tr};
 use crate::shell::toast;
 
 /// Keeps admins from changing owners.
@@ -40,17 +40,17 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
         db::query!("SELECT id, name, email, role, totp_confirmed FROM users ORDER BY name COLLATE NOCASE, id")
             .select_as()
             .await?;
+    let can_manage = user.role.can(ManageMembers);
     let members: Vec<Value> = members
         .into_iter()
         .map(|m| {
             json!({
                 "id": m.id, "name": m.name, "email": m.email, "role": m.role, "role_label": m.role.label(),
-                "two_factor": m.totp_confirmed, "is_you": m.id == user.id,
+                "two_factor": (can_manage || m.id == user.id).then_some(m.totp_confirmed), "is_you": m.id == user.id,
                 "manageable": m.id != user.id && may_manage(user.role, m.role),
             })
         })
         .collect();
-    let can_manage = user.role.can(ManageMembers);
     let pending = if can_manage {
         invitations::pending().await?
     } else {
@@ -94,7 +94,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, request: Request)
         return Err(changed());
     }
     if remove(&user, &target).await? {
-        toast(&format!("{} was removed.", target.name))?;
+        toast(&tr(":name was removed.", &[("name", &target.name)]))?;
     } else {
         toast_error(&t("There must be at least one owner."))?;
     }

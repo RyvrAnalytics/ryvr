@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { X } from '@lucide/vue';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import BreakdownPanel from '@/domains/reporting/components/BreakdownPanel.vue';
 import type { BreakdownRow } from '@/domains/reporting/components/BreakdownPanel.vue';
 import DimensionIcon from '@/domains/reporting/components/DimensionIcon.vue';
@@ -13,6 +13,7 @@ import StreamChart from '@/domains/reporting/components/StreamChart.vue';
 import type { SeriesPoint } from '@/domains/reporting/components/TrendChart.vue';
 import WhatChanged from '@/domains/reporting/components/WhatChanged.vue';
 import type { Finding } from '@/domains/reporting/components/WhatChanged.vue';
+import { usePolling } from '@/shared/composables/usePolling';
 import { formatDate, formatNumberWith, plural, t } from '@/shared/i18n';
 import {
     dimensionLabel,
@@ -193,33 +194,53 @@ const hasData = computed(
 );
 
 function dropLabel(reason: string, count: number): string {
-    const one = (singular: string, several: string) =>
-        plural(count, singular, several, { count: formatExact(count) });
+    const shown = { count: formatExact(count) };
     switch (reason) {
         case 'bot':
-            return one(':count crawler', ':count crawlers');
+            return plural(count, ':count crawler', ':count crawlers', shown);
         case 'ai_agent':
-            return one(':count AI agent', ':count AI agents');
+            return plural(count, ':count AI agent', ':count AI agents', shown);
         case 'monitor':
-            return one(':count monitoring probe', ':count monitoring probes');
+            return plural(
+                count,
+                ':count monitoring probe',
+                ':count monitoring probes',
+                shown,
+            );
         case 'automation':
-            return one(':count automated browser', ':count automated browsers');
+            return plural(
+                count,
+                ':count automated browser',
+                ':count automated browsers',
+                shown,
+            );
         case 'rule':
-            return one(
+            return plural(
+                count,
                 ':count hit excluded by your rules',
                 ':count hits excluded by your rules',
+                shown,
             );
         case 'hostname':
-            return one(
+            return plural(
+                count,
                 ':count hit from another hostname',
                 ':count hits from other hostnames',
+                shown,
             );
         case 'referrer_spam':
-            return one(':count referrer spam hit', ':count referrer spam hits');
+            return plural(
+                count,
+                ':count referrer spam hit',
+                ':count referrer spam hits',
+                shown,
+            );
         case 'shed':
-            return one(
+            return plural(
+                count,
                 ':count hit refused while the server was overloaded',
                 ':count hits refused while the server was overloaded',
+                shown,
             );
         default:
             return `${formatExact(count)} ${reason}`;
@@ -258,16 +279,11 @@ const exportHref = computed(
 );
 
 const live = ref(props.live);
-let timer: ReturnType<typeof setInterval> | undefined;
-onMounted(() => {
-    timer = setInterval(async () => {
-        const response = await fetch(`/sites/${props.site.id}/realtime`, {
-            headers: { Accept: 'application/json' },
-        });
-        if (response.ok) live.value = (await response.json()).live;
-    }, 30_000);
-});
-onBeforeUnmount(() => clearInterval(timer));
+usePolling<{ live: number }>(
+    () => `/sites/${props.site.id}/realtime`,
+    30_000,
+    (answer) => (live.value = answer.live),
+);
 </script>
 
 <template>

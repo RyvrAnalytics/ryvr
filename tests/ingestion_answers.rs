@@ -373,3 +373,15 @@ fn rule_validation_and_ip_matching() {
         assert_eq!(r.matches(subject), matched, "{value} on {subject}");
     }
 }
+
+#[test]
+fn a_wildcard_hostname_is_the_sites_own() {
+    let site = Site {
+        domain: "example.com".into(),
+        allowed_hostnames: vec!["*.example.com".into()],
+        ..Site::default()
+    };
+    let from = |referrer| resolve_source(referrer, &Query::new(), &site.hostnames());
+    assert_eq!(from("https://blog.example.com/post").channel, "Direct");
+    assert_eq!(from("https://notexample.com/").channel, "Referral");
+}

@@ -1,4 +1,7 @@
-use super::{Analytics, Query, Result, Row, SiteRow, analytics::round};
+use super::{
+    Analytics, Query, Result, Row, SiteRow, Summary,
+    analytics::{MAX_BREAKDOWN_ROWS, round},
+};
 use crate::platform::clickhouse::Transport;
 use serde::Serialize;
 use std::{
@@ -6,6 +9,8 @@ use std::{
     collections::{BTreeMap, HashMap},
 };
 
+/// How many values of a dimension are compared.
+const COMPARED: i64 = MAX_BREAKDOWN_ROWS;
 const MOVER_DIMENSIONS: &[&str] = &["referrer", "page", "channel", "utm_campaign", "country", "event"];
 
 #[derive(Clone, Debug, Serialize)]
@@ -56,13 +61,19 @@ impl Finding {
 
 impl<T: Transport> Analytics<T> {
     pub async fn changes(&self, q: &Query) -> Result<Vec<Finding>> {
+        let previous = q.compared();
+        let (now, before) = tokio::try_join!(self.summary(q), self.summary(&previous))?;
+        self.changes_from(q, &now, &before).await
+    }
+
+    // An empty summary is deliberately not cached. Reuse the page's snapshot
+    // so a quiet period doesn't need a second query or change mid-response.
+    pub(super) async fn changes_from(&self, q: &Query, now: &Summary, before: &Summary) -> Result<Vec<Finding>> {
         let mut out = Vec::new();
-        if q.sites.is_empty() {
+        if q.sites.is_empty() || (!now.has_traffic() && !before.has_traffic()) {
             return Ok(out);
         }
-        let mut previous = q.previous();
-        let now = self.summary(q).await?;
-        let before = self.summary(&previous).await?;
+        let mut previous = q.compared();
         let empty;
         let q = if now.has_traffic() {
             q
@@ -87,8 +98,10 @@ impl<T: Transport> Analytics<T> {
                 ));
             }
         }
-        let current = self.breakdowns(q, MOVER_DIMENSIONS, 50).await?;
-        let past = self.breakdowns(&previous, MOVER_DIMENSIONS, 100).await?;
+        let (current, past) = tokio::try_join!(
+            self.breakdowns(q, MOVER_DIMENSIONS, COMPARED),
+            self.breakdowns(&previous, MOVER_DIMENSIONS, COMPARED),
+        )?;
         for &d in MOVER_DIMENSIONS {
             let metric = match d {
                 "event" => "events",
@@ -102,12 +115,18 @@ impl<T: Transport> Analytics<T> {
             };
             let was: HashMap<_, _> = past[d].iter().map(|r| (r.value.as_str(), pick(r))).collect();
             let is: HashMap<_, _> = current[d].iter().map(|r| (r.value.as_str(), pick(r))).collect();
+            // A value missing from a list that was cut off may only have slipped in rank, so nothing is
+            // said about it.
+            let complete = |rows: &[Row]| (rows.len() as i64) < COMPARED;
+            let (was_complete, is_complete) = (complete(&past[d]), complete(&current[d]));
             // Keep the query's order when two findings have equal weight.
             for r in &current[d] {
                 if r.value.is_empty() || (d == "channel" && r.value == "Direct") {
                     continue;
                 }
-                let w = was.get(r.value.as_str()).copied().unwrap_or_default();
+                let Some(w) = was.get(r.value.as_str()).copied().or(was_complete.then_some(0)) else {
+                    continue;
+                };
                 let n = pick(r);
                 if w == 0 && n >= floor {
                     out.push(Finding::new("new", Some((d, &r.value)), n, 0, metric, n));
@@ -117,7 +136,9 @@ impl<T: Transport> Analytics<T> {
             }
             for r in &past[d] {
                 let w = pick(r);
-                let n = is.get(r.value.as_str()).copied().unwrap_or_default();
+                let Some(n) = is.get(r.value.as_str()).copied().or(is_complete.then_some(0)) else {
+                    continue;
+                };
                 if !r.value.is_empty() && w >= floor * 2 && n as f64 <= w as f64 * 0.6 {
                     out.push(Finding::new("falling", Some((d, &r.value)), n, w, metric, w - n));
                 }

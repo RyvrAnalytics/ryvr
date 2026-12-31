@@ -57,7 +57,9 @@ impl Param {
                 .replace('\t', "\\t")
                 .replace('\n', "\\n")
                 .replace('\r', "\\r"),
-            Self::Time(t) => t.format("%Y-%m-%d %H:%M:%S").to_string(),
+            // DateTime64(3) filters use exclusive upper bounds. Dropping the
+            // milliseconds here would hide every hit in the current second.
+            Self::Time(t) => t.format("%Y-%m-%d %H:%M:%S%.3f").to_string(),
             Self::Strings(values) => {
                 let quoted: Vec<_> = values
                     .iter()
@@ -109,5 +111,22 @@ impl<T: Transport> Client<T> {
                         .into(),
                 )
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn realtime_bounds_retain_the_millisecond_after_the_latest_hit() {
+        let now = DateTime::parse_from_rfc3339("2026-12-31T23:59:59.123456Z").unwrap();
+        let params = Params::from([
+            ("from".into(), (now - chrono::Duration::minutes(5)).into()),
+            ("to".into(), (now + chrono::Duration::milliseconds(1)).into()),
+        ]);
+        let values = bindings(&params);
+        assert_eq!(values["param_from"], "2026-12-31 23:54:59.123");
+        assert_eq!(values["param_to"], "2026-12-31 23:59:59.124");
     }
 }

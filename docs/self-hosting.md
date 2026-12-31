@@ -39,7 +39,7 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 | `RYVR_DOMAIN`              |           | The public hostname                                                                 |
 | `APP_LOCALE`               | `en`      | The language for people who chose none and whose browser asks for none that RYVR has: `en`, `fr`, `de` or `es` |
 | `APP_URL`                  | `https://` and the hostname | The public address. Other hostnames are refused. Passkeys belong to its hostname, so changing it means adding them again |
-| `RYVR_TRUSTED_PROXIES`     | the compose network | Addresses or networks of proxies that may say who the visitor is, separated by commas |
+| `RYVR_TRUSTED_PROXIES`     |           | Addresses or networks of proxies in front of RYVR that may say who the visitor is, separated by commas. `compose.yaml` adds its own Caddy |
 | `RYVR_TRUST_CDN_COUNTRY`   | `false`   | Use the CDN's country header when the location database has no answer               |
 | `RYVR_GEOIP_DATABASE`      | `/data/city.mmdb` | Path of a city database in MaxMind format. It is read again when it changes |
 | `RYVR_GEOIP_AUTO_UPDATE`   | `false`   | Download the free [DB-IP](https://db-ip.com) city database to that path every month (CC BY 4.0) |
@@ -61,7 +61,9 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 
 ## Behind another proxy or CDN
 
-Put your proxy in front of Caddy, or in place of it on port 8000 of the `ryvr` container, and add its address to `RYVR_TRUSTED_PROXIES`. RYVR ignores `X-Forwarded-For` from anyone else.
+Put your proxy in front of Caddy, or in place of it on port 8000 of the `ryvr` container. Then set `RYVR_TRUSTED_PROXIES` in `.env` to the addresses or networks it connects from, and run `docker compose up -d`. A CDN publishes its networks; list all of them.
+
+RYVR ignores `X-Forwarded-For` from anyone else. Without this setting every visitor seems to come from the proxy, so visitors with the same browser are counted as one, and they share one limit on hits and sign-ins.
 
 ## Commands
 
@@ -80,7 +82,7 @@ Run them with `docker compose run --rm ryvr <command>`.
 
 ## Health
 
-`GET /health` returns `{"status":"ok"}` with HTTP 200, or `{"status":"error"}` with HTTP 503 when a dependency fails. To see the database, ClickHouse and queue checks as well, set `RYVR_HEALTH_TOKEN` and send it as `Authorization: Bearer <token>`.
+`GET /health` returns `{"status":"ok"}` with HTTP 200, or `{"status":"error"}` with HTTP 503 when a dependency fails. The queue check fails when 50,000 hits are waiting, or when nothing could be written for five minutes. To see the database, ClickHouse and queue checks one by one, set `RYVR_HEALTH_TOKEN` and send it as `Authorization: Bearer <token>`.
 
 ## Capacity
 
@@ -107,11 +109,21 @@ COMPOSE_FILE=compose.yaml:compose.build.yaml docker compose up -d --build
 
 ## Backups
 
-Back up three things:
+For the bundled Compose stack, keep the two data volumes from the same point in time. A separate ClickHouse server needs its own backup.
 
-1. The `data` volume: the SQLite file. Stop RYVR while you copy it: `docker compose stop ryvr`.
-2. ClickHouse: `docker compose exec clickhouse clickhouse-client --query "BACKUP DATABASE ryvr TO File('backup.zip')"` (needs a `backups` disk), or snapshot the `events` volume while the stack is stopped.
-3. Your `.env` file. Without its `APP_KEY`, two-factor and embed secrets cannot be read.
+1. Keep a private copy of `.env` and the matching `compose.yaml`. Record the image versions with `docker compose images`. Without the original `APP_KEY`, two-factor and embed secrets cannot be read.
+2. Stop the stack with `docker compose stop`. Schedule downtime because collection also stops.
+3. Snapshot the complete `data` and `events` volumes, preserving file ownership and permissions. The first holds SQLite and queued hits, the second holds ClickHouse. Include `certificates` to retain Caddy's TLS state. Store these snapshots and the configuration together in protected storage.
+4. Start the stack with `docker compose start` and check `/health`.
+
+### Restore a stopped-stack snapshot
+
+Test the restore on an isolated host first. Keep the original volumes until you have checked the restored reports.
+
+1. Restore the saved `.env` and `compose.yaml` in an empty directory. Use the backed-up image versions before attempting an upgrade. Keep incoming traffic away from this stack.
+2. Run `docker compose create` on a host with no existing volumes for this project. This creates the volumes without starting services. The default project name is `ryvr-server`. Run `docker compose config --volumes` to check the volume keys.
+3. Restore each snapshot into its corresponding empty volume, including its ownership and permissions. Restore both databases before starting either service.
+4. Run `docker compose up -d` and check `docker compose ps` and `docker compose logs ryvr clickhouse`. Confirm that `/health` returns HTTP 200, sign in, and compare a known site's historical counts with the original. Only then route traffic to the restored stack.
 
 ## Privacy
 
@@ -123,4 +135,4 @@ Back up three things:
 
 ## When events cannot be stored
 
-While ClickHouse is down, hits wait in the data file and are written when it is back. If it refuses a single event, the others are still written and that one is kept for 30 days in the `rejected_events` table of the data file. If it refuses a whole batch, for example because of a view you added to `events`, nothing is dropped: the log says why, and the batch is tried again until it works.
+If ClickHouse stops while RYVR is running, hits wait in the data file and are written when it is back. A server starting up needs ClickHouse to check the schema before it accepts traffic. The initial check retries temporary connection and gateway errors after 1, 2 and 4 seconds. If the check still fails, the process exits and Compose can restart it. Already queued hits remain on disk. If it refuses a single event, the others are still written and that one is kept for 30 days in the `rejected_events` table of the data file. If it refuses a whole batch, for example because of a view you added to `events`, nothing is dropped: the log gives ClickHouse's error code, and the batch is tried again until it works.

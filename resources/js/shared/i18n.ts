@@ -16,9 +16,10 @@ export function locale(): string {
 
 /** Translates a text and fills in `:name` placeholders. */
 export function t(key: string, replace: Replace = {}): string {
-    const text = strings()[key] || key;
+    const messages = strings();
+    const text = Object.hasOwn(messages, key) ? messages[key] || key : key;
     return text.replace(/:([A-Za-z_]+)/g, (match, name: string) =>
-        name in replace ? String(replace[name]) : match,
+        Object.hasOwn(replace, name) ? String(replace[name]) : match,
     );
 }
 

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import DimensionIcon from '@/domains/reporting/components/DimensionIcon.vue';
 import {
     channelLabel,
     countryName,
     formatExact,
 } from '@/domains/reporting/format';
+import { usePolling } from '@/shared/composables/usePolling';
 import { formatDate, plural, t } from '@/shared/i18n';
 
 type Row = { value: string; visitors: number };
@@ -61,20 +62,14 @@ const lists = computed(() => [
     },
 ]);
 
-let timer: ReturnType<typeof setInterval> | undefined;
-onMounted(() => {
-    timer = setInterval(async () => {
-        if (document.hidden) return;
-        const response = await fetch(`/sites/${props.site.id}/now`, {
-            headers: { Accept: 'application/json' },
-        });
-        if (response.ok) {
-            data.value = await response.json();
-            updated.value = new Date();
-        }
-    }, 8000);
-});
-onBeforeUnmount(() => clearInterval(timer));
+usePolling<NowData>(
+    () => `/sites/${props.site.id}/now`,
+    8000,
+    (answer) => {
+        data.value = answer;
+        updated.value = new Date();
+    },
+);
 </script>
 
 <template>

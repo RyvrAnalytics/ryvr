@@ -104,7 +104,8 @@ async fn receive(raw: RawRequest) -> laravel::Result<Response> {
         let ip = match e.ip.as_deref().filter(|s| !s.is_empty()) {
             None => request.ip(),
             Some(s) => match s.parse::<IpAddr>() {
-                Ok(ip) => ip,
+                // Dual-stack servers pass IPv4 visitors on as ::ffff:203.0.113.9.
+                Ok(ip) => ip.to_canonical(),
                 Err(_) => continue,
             },
         };

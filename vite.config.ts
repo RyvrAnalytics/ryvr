@@ -16,5 +16,5 @@ export default defineConfig({
         alias: { '@': fileURLToPath(new URL('./resources/js', import.meta.url)) },
     },
     build: { sourcemap: false, chunkSizeWarningLimit: 900 },
-    test: { include: ['resources/js/**/*.test.ts'] },
+    test: { include: ['resources/js/**/*.test.ts', 'packages/**/*.test.ts'] },
 });

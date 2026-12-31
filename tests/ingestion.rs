@@ -127,6 +127,18 @@ async fn accepted_hit(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test(app = fresh)]
+async fn a_visitor_who_declined_leaves_nothing_behind(app: Application) -> laravel::Result<()> {
+    seed(&app).await?;
+    let mut body = page();
+    body["c"] = json!("denied");
+    hit(&app, body).await.assert_status(202);
+    assert!(entries().await?.is_empty());
+    let visits = db::query!("SELECT count(*) FROM visits").scalar::<i64>().await?;
+    assert_eq!(visits, Some(0));
+    Ok(())
+}
+
+#[laravel::test(app = fresh)]
 async fn raw_body_and_preflight(app: Application) -> laravel::Result<()> {
     seed(&app).await?;
     let mut body = page().to_string();
@@ -466,6 +478,18 @@ async fn batch_claims_and_key_rotation(app: Application) -> laravel::Result<()> 
     assert!(ingestion::delete_secret_key("other", &id).await.is_err());
     ingestion::delete_secret_key(SITE, &id).await?;
     batch(&app, &rotated, json!([])).await.assert_status(401);
+    Ok(())
+}
+
+#[laravel::test(app = fresh)]
+async fn a_mapped_ipv4_address_is_the_same_visitor(app: Application) -> laravel::Result<()> {
+    seed(&app).await?;
+    let key = ingestion::add_secret_key(SITE, "").await?;
+    let event = |ip: &str| json!({"name":"pageview","url":"https://example.com/","user_agent":UA,"ip":ip});
+    let events = json!([event("203.0.113.9"), event("::ffff:203.0.113.9")]);
+    assert_eq!(batch(&app, &key, events).await.json()["accepted"], 2);
+    let rows = entries().await?;
+    assert_eq!(rows[0]["visitor_id"], rows[1]["visitor_id"]);
     Ok(())
 }
 

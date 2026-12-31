@@ -30,9 +30,12 @@ function unit(value: number, unit: string): string {
 
 /** Seconds -> "3m 12s", in the units of the active locale. */
 export function formatDuration(seconds: number): string {
-    const h = Math.floor((seconds || 0) / 3600);
-    const m = Math.floor(((seconds || 0) % 3600) / 60);
-    const s = Math.round((seconds || 0) % 60);
+    const total = Number.isFinite(seconds)
+        ? Math.max(0, Math.round(seconds))
+        : 0;
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
     if (h) return `${unit(h, 'hour')} ${unit(m, 'minute')}`;
     if (m) return `${unit(m, 'minute')} ${unit(s, 'second')}`;
     return unit(s, 'second');
@@ -53,8 +56,9 @@ export function change(current: number, previous: number): number | null {
 
 export function formatChange(value: number | null): string {
     if (value === null) return t('new');
-    return formatNumberWith(Math.round(value) / 100, {
+    return formatNumberWith(value / 100, {
         style: 'percent',
+        maximumFractionDigits: 0,
         signDisplay: 'exceptZero',
     });
 }
@@ -82,12 +86,13 @@ const NAMES: Record<string, string> = {
     Referral: translatable('Referral'),
     Campaign: translatable('Campaign'),
     Direct: translatable('Direct'),
+    Other: translatable('Other'),
     'Other pages': translatable('Other pages'),
 };
 
 /** A channel name in the active language. Other values stay as they are. */
 export function channelLabel(value: string): string {
-    return NAMES[value] ? t(NAMES[value]) : value;
+    return Object.hasOwn(NAMES, value) ? t(NAMES[value]) : value;
 }
 
 export function flag(code: string): string {

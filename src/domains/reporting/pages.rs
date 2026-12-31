@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 use chrono_tz::Tz;
 use laravel::axum::Extension;
+use laravel::config::Section;
 use laravel::inertia::{self, props};
 use laravel::prelude::*;
 use serde::Serialize;
@@ -11,10 +12,11 @@ use serde_json::{Value, json};
 
 use super::input::{event_store_failed, first, now, query_pairs, read_limit};
 use super::{Analytics, Error, Filter, Limiter, PERIODS, Point, Query, SiteRef, SiteRow, dimension_column, export};
+use crate::config::Ryvr;
 use crate::domains::gate::{Capability::*, require};
 use crate::domains::identity::User;
 use crate::domains::installation;
-use crate::domains::sites::{Site, active_site, goals, store as sites};
+use crate::domains::sites::{Site, active_site, goals, snippet, store};
 use crate::platform::lang::t;
 
 /// The breakdowns on a site's dashboard. The first tab loads with the page.
@@ -69,9 +71,11 @@ fn read_query(request: &Request, ids: Vec<String>, zone: Tz) -> laravel::Result<
         let Ok(text) = std::str::from_utf8(value) else {
             return Err(laravel::abort_with(400, t("The filter contains invalid text.")));
         };
-        if text.chars().count() <= 500 {
-            filters.insert(dimension.to_owned(), text.to_owned());
+        // The longest recorded value is a path of 1024 characters, and "!" may come before it.
+        if text.chars().count() > 1025 {
+            return Err(laravel::abort_with(400, t("The filter contains invalid text.")));
         }
+        filters.insert(dimension.to_owned(), text.to_owned());
     }
     let filters = filters
         .into_iter()
@@ -112,7 +116,7 @@ pub async fn index(
         #[serde(flatten)]
         row: SiteRow,
     }
-    let list = sites::active().await?;
+    let list = store::active().await?;
     if list.is_empty() && user.role.can(ManageInstall) {
         return Ok(Redirect::to("/start").status(303).into_response());
     }
@@ -149,6 +153,7 @@ async fn show(
     Authenticated(user): Authenticated<User>,
     Extension(site): Extension<Site>,
     analytics: Inject<Analytics>,
+    config: Section<Ryvr>,
     request: Request,
 ) -> laravel::Result<Response> {
     let mut q = read_query(&request, vec![site.id.clone()], site.zone())?;
@@ -157,12 +162,14 @@ async fn show(
         q = q.with_sites(Vec::new());
     }
     let before = q.previous();
-    let summary = analytics.summary(&q).await.answer()?;
-    let previous = analytics.summary(&before).await.answer()?;
+    // Read independent reports in pairs. Small installations should not have
+    // to handle every panel's query at once.
+    let compared = q.compared();
+    let (summary, previous) = tokio::try_join!(analytics.summary(&q), analytics.summary(&compared)).answer()?;
     // An empty period needs no further event reads; its dates still fill the charts.
     let quiet = |q: &Query, traffic: bool| if traffic { q.clone() } else { q.with_sites(Vec::new()) };
     let data = quiet(&q, summary.has_traffic());
-    let past = quiet(&before, previous.has_traffic());
+    let past = quiet(&before, previous.has_traffic() || compared.to != before.to);
 
     let firsts: Vec<_> = PANELS.iter().filter_map(|(_, tabs)| tabs.first().copied()).collect();
     let mut tops = analytics.breakdowns(&data, &firsts, 10).await.answer()?;
@@ -171,13 +178,12 @@ async fn show(
         .zip(firsts)
         .map(|(&(name, _), tab)| (name, tops.remove(tab).unwrap_or_default()))
         .collect();
-    let current = analytics.timeseries(&data, q.interval()).await.answer()?;
-    let mut earlier = analytics
-        .timeseries(&past, q.interval())
-        .await
-        .answer()?
-        .into_iter()
-        .map(Some);
+    let (current, earlier) = tokio::try_join!(
+        analytics.timeseries(&data, q.interval()),
+        analytics.timeseries(&past, q.interval()),
+    )
+    .answer()?;
+    let mut earlier = earlier.into_iter().map(Some);
     let series: Vec<_> = current
         .into_iter()
         .map(|point| SeriesPoint {
@@ -185,23 +191,18 @@ async fn show(
             previous: earlier.next().flatten(),
         })
         .collect();
-    let channels = analytics.channels(&data, q.interval()).await.answer()?;
-    let events = analytics.breakdown(&data, "event", 20).await.answer()?;
-    let drops = analytics.drops(&q).await.answer()?;
-    let flows = analytics.flows(&data).await.answer()?;
-    let currents = analytics.changes(&q).await.answer()?;
-    let live = analytics.realtime(&q.sites).await.answer()?;
+    let (channels, events) = tokio::try_join!(
+        analytics.channels(&data, q.interval()),
+        analytics.breakdown(&data, "event", 20),
+    )
+    .answer()?;
+    let (drops, flows) = tokio::try_join!(analytics.drops(&q), analytics.flows(&data)).answer()?;
+    let currents = analytics.changes_from(&q, &summary, &previous).await.answer()?;
     let goals = goals::goals(&site.id).await?;
-    let goals = analytics.goals(&q, &goals).await.answer()?;
+    let (live, goals) = tokio::try_join!(analytics.realtime(&q.sites), analytics.goals(&q, &goals)).answer()?;
     // First run: until the site records a visit, show the snippet and wait for it.
     let setup = (!has_data).then(|| {
-        let snippet = user.role.can(ManageSites).then(|| {
-            format!(
-                r#"<script defer src="{}/r.js" data-key="{}"></script>"#,
-                request.origin(),
-                site.ingest_key
-            )
-        });
+        let snippet = user.role.can(ManageSites).then(|| snippet(&site, &config, &request));
         json!({"snippet": snippet})
     });
     Ok(inertia::render(

@@ -280,16 +280,18 @@ pub(super) fn code(s: &str, len: usize) -> bool {
     s.len() == len && s.bytes().all(|b| b.is_ascii_uppercase())
 }
 
+/// The language a browser asks for first, with its region when it names one: "de" or "en-ca".
 pub(super) fn language(header: &str) -> String {
-    let bytes = header.as_bytes();
-    let s = std::str::from_utf8(&bytes[..bytes.len().min(5)])
-        .unwrap_or_default()
-        .to_ascii_lowercase();
-    let letters = |s: &str| s.len() == 2 && s.bytes().all(|b| b.is_ascii_lowercase());
-    if letters(&s) || s.split_once('-').is_some_and(|(a, b)| letters(a) && letters(b)) {
-        s
-    } else {
-        String::new()
+    let first = header.split([',', ';']).next().unwrap_or_default().trim();
+    let two_letters = |s: &&str| s.len() == 2 && s.bytes().all(|b| b.is_ascii_alphabetic());
+    let mut parts = first.split('-');
+    let Some(language) = parts.next().filter(two_letters) else {
+        return String::new();
+    };
+    // A script may stand between them, as in zh-Hans-CN.
+    match parts.find(two_letters) {
+        Some(region) => format!("{language}-{region}").to_ascii_lowercase(),
+        None => language.to_ascii_lowercase(),
     }
 }
 
@@ -334,4 +336,25 @@ fn props(v: &Value) -> HashMap<String, String> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_first_language_a_browser_asks_for() {
+        for (header, want) in [
+            ("en-CA,en;q=0.9", "en-ca"),
+            ("de,en-US;q=0.7,en;q=0.3", "de"),
+            ("fr;q=0.8", "fr"),
+            ("zh-Hans-CN, zh;q=0.9", "zh-cn"),
+            ("fil-PH", ""),
+            ("*", ""),
+            ("\u{e9}\u{e9}", ""),
+            ("", ""),
+        ] {
+            assert_eq!(language(header), want, "{header}");
+        }
+    }
 }
