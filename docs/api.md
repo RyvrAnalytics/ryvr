@@ -28,7 +28,7 @@ All routes live under `/api/v1` and need the `analytics:read` permission. `{site
 | Parameter           | Meaning                                                                                                     |
 | ------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `period`            | `today`, `yesterday`, `24h`, `7d`, `30d` (default), `90d`, `month`, `last_month`, `12mo`, `year` or `custom` |
-| `from`, `to`        | Dates (`YYYY-MM-DD`) for `period=custom`, in the site's timezone                                            |
+| `from`, `to`        | Dates (`YYYY-MM-DD`) in the site's timezone. With `from`, `period` may be left out                           |
 | `filters[name]`     | Only count matching traffic, such as `filters[country]=CA` or `filters[page]=/blog/*`. `!` excludes         |
 | `interval`          | `hour`, `day` or `month`, for `trend`                                                                       |
 | `limit`             | Rows to return, for `top`                                                                                   |

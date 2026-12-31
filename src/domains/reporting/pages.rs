@@ -69,9 +69,11 @@ fn read_query(request: &Request, ids: Vec<String>, zone: Tz) -> laravel::Result<
         let Ok(text) = std::str::from_utf8(value) else {
             return Err(laravel::abort_with(400, t("The filter contains invalid text.")));
         };
-        if text.chars().count() <= 500 {
-            filters.insert(dimension.to_owned(), text.to_owned());
+        // The longest recorded value is a path of 1024 characters, and "!" may come before it.
+        if text.chars().count() > 1025 {
+            return Err(laravel::abort_with(400, t("The filter contains invalid text.")));
         }
+        filters.insert(dimension.to_owned(), text.to_owned());
     }
     let filters = filters
         .into_iter()
@@ -158,11 +160,12 @@ async fn show(
     }
     let before = q.previous();
     let summary = analytics.summary(&q).await.answer()?;
-    let previous = analytics.summary(&before).await.answer()?;
+    // Totals are compared up to this point; the chart shows the whole previous period.
+    let previous = analytics.summary(&q.compared()).await.answer()?;
     // An empty period needs no further event reads; its dates still fill the charts.
     let quiet = |q: &Query, traffic: bool| if traffic { q.clone() } else { q.with_sites(Vec::new()) };
     let data = quiet(&q, summary.has_traffic());
-    let past = quiet(&before, previous.has_traffic());
+    let past = quiet(&before, previous.has_traffic() || q.compared().to != before.to);
 
     let firsts: Vec<_> = PANELS.iter().filter_map(|(_, tabs)| tabs.first().copied()).collect();
     let mut tops = analytics.breakdowns(&data, &firsts, 10).await.answer()?;

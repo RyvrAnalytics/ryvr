@@ -94,6 +94,9 @@ fn read_params(pairs: &[(String, Vec<u8>)]) -> Params {
         limit: first(pairs, "limit").parse().unwrap_or_default(),
         ..Params::default()
     };
+    if p.period.is_empty() && !p.from.is_empty() {
+        p.period = "custom".into();
+    }
     for (name, value) in pairs {
         if let Some(dimension) = name.strip_prefix("filters[").and_then(|d| d.strip_suffix(']')) {
             p.filters.entry(dimension.to_owned()).or_insert_with(|| text(value));

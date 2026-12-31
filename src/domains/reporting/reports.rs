@@ -86,7 +86,7 @@ fn query(ids: Vec<String>, zone: Tz, p: &Params) -> Result<Query, Problem> {
         if !value.is_empty() {
             filters.push(Filter {
                 dimension: dimension.clone(),
-                value: value.chars().take(500).collect(),
+                value: value.chars().take(1025).collect(),
             });
         }
     }
@@ -141,7 +141,7 @@ impl Reports<'_> {
     pub async fn overview(&self, site: &str, p: &Params) -> Answer {
         let (site, q) = self.one(site, p).await?;
         let current = self.analytics.summary(&q).await?;
-        let previous = self.analytics.summary(&q.previous()).await?;
+        let previous = self.analytics.summary(&q.compared()).await?;
         let live = self.analytics.realtime(&q.sites).await?;
         Ok(
             json!({"site": site_ref(&site), "range": range(&q), "current": current, "previous": previous,
@@ -185,7 +185,11 @@ impl Reports<'_> {
     pub async fn compare(&self, p: &Params) -> Answer {
         let mut list = self.readable().await?;
         if !p.sites.is_empty() {
-            list.retain(|s| p.sites.contains(&s.id));
+            list.retain(|s| {
+                p.sites.iter().any(|asked| {
+                    asked.eq_ignore_ascii_case(&s.id) || normalize_host(asked) == normalize_host(&s.domain)
+                })
+            });
         }
         let (q, mut rows) = self.per_site(&list, p).await?;
         let (mut visitors, mut pageviews, mut previous) = (0, 0, 0);

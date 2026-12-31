@@ -482,6 +482,18 @@ async fn batch_claims_and_key_rotation(app: Application) -> laravel::Result<()> 
 }
 
 #[laravel::test(app = fresh)]
+async fn a_mapped_ipv4_address_is_the_same_visitor(app: Application) -> laravel::Result<()> {
+    seed(&app).await?;
+    let key = ingestion::add_secret_key(SITE, "").await?;
+    let event = |ip: &str| json!({"name":"pageview","url":"https://example.com/","user_agent":UA,"ip":ip});
+    let events = json!([event("203.0.113.9"), event("::ffff:203.0.113.9")]);
+    assert_eq!(batch(&app, &key, events).await.json()["accepted"], 2);
+    let rows = entries().await?;
+    assert_eq!(rows[0]["visitor_id"], rows[1]["visitor_id"]);
+    Ok(())
+}
+
+#[laravel::test(app = fresh)]
 async fn queue_length_plan_and_forgetting(app: Application) -> laravel::Result<()> {
     seed(&app).await?;
     let sql = db::sqlx::AssertSqlSafe(format!("EXPLAIN QUERY PLAN {}", ingestion::QUEUE_LENGTH));
