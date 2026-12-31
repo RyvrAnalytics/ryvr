@@ -30,7 +30,9 @@ function unit(value: number, unit: string): string {
 
 /** Seconds -> "3m 12s", in the units of the active locale. */
 export function formatDuration(seconds: number): string {
-    const total = Number.isFinite(seconds) ? Math.max(0, Math.round(seconds)) : 0;
+    const total = Number.isFinite(seconds)
+        ? Math.max(0, Math.round(seconds))
+        : 0;
     const h = Math.floor(total / 3600);
     const m = Math.floor((total % 3600) / 60);
     const s = total % 60;
@@ -54,8 +56,9 @@ export function change(current: number, previous: number): number | null {
 
 export function formatChange(value: number | null): string {
     if (value === null) return t('new');
-    return formatNumberWith(Math.round(value) / 100, {
+    return formatNumberWith(value / 100, {
         style: 'percent',
+        maximumFractionDigits: 0,
         signDisplay: 'exceptZero',
     });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { formatDuration } from './format';
+import { formatChange, formatDuration } from './format';
 
 vi.mock('@inertiajs/vue3', () => ({
     usePage: () => ({ props: { locale: 'en' } }),
@@ -18,4 +18,10 @@ describe('duration labels', () => {
             expect(formatDuration(seconds)).toBe(formatDuration(0));
         }
     });
+});
+
+it('rounds equal gains and losses symmetrically', () => {
+    expect(formatChange(1.5)).toBe('+2%');
+    expect(formatChange(-1.5)).toBe('-2%');
+    expect(formatChange(-0.1)).toBe('0%');
 });
