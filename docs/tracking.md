@@ -38,7 +38,7 @@ To count a click without writing code, add `data-ryvr-event` to a link:
 | `data-hash`               | Count `#/routes` as separate pages, for apps that use hash-based routing.        |
 | `data-local`              | Also track `localhost`, `127.*`, `*.local` and `*.test` (skipped by default).    |
 | `data-auto-links="false"` | Do not record outbound links and file downloads automatically.                   |
-| `data-consent="required"` | Hold hits until you call `ryvr.consent(true)`. `ryvr.consent(false)` drops them. |
+| `data-consent="required"` | Hold hits until you call `ryvr.consent(true)`. `ryvr.consent(false)` drops them and sends nothing more from the page. |
 
 ## Ignoring your own visits
 

@@ -39,7 +39,7 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 | `RYVR_DOMAIN`              |           | The public hostname                                                                 |
 | `APP_LOCALE`               | `en`      | The language for people who chose none and whose browser asks for none that RYVR has: `en`, `fr`, `de` or `es` |
 | `APP_URL`                  | `https://` and the hostname | The public address. Other hostnames are refused. Passkeys belong to its hostname, so changing it means adding them again |
-| `RYVR_TRUSTED_PROXIES`     | the compose network | Addresses or networks of proxies that may say who the visitor is, separated by commas |
+| `RYVR_TRUSTED_PROXIES`     |           | Addresses or networks of proxies in front of RYVR that may say who the visitor is, separated by commas. `compose.yaml` adds its own Caddy |
 | `RYVR_TRUST_CDN_COUNTRY`   | `false`   | Use the CDN's country header when the location database has no answer               |
 | `RYVR_GEOIP_DATABASE`      | `/data/city.mmdb` | Path of a city database in MaxMind format. It is read again when it changes |
 | `RYVR_GEOIP_AUTO_UPDATE`   | `false`   | Download the free [DB-IP](https://db-ip.com) city database to that path every month (CC BY 4.0) |
@@ -61,7 +61,9 @@ Open `https://your-hostname`. The first account becomes the owner. After that, s
 
 ## Behind another proxy or CDN
 
-Put your proxy in front of Caddy, or in place of it on port 8000 of the `ryvr` container, and add its address to `RYVR_TRUSTED_PROXIES`. RYVR ignores `X-Forwarded-For` from anyone else.
+Put your proxy in front of Caddy, or in place of it on port 8000 of the `ryvr` container. Then set `RYVR_TRUSTED_PROXIES` in `.env` to the addresses or networks it connects from, and run `docker compose up -d`. A CDN publishes its networks; list all of them.
+
+RYVR ignores `X-Forwarded-For` from anyone else. Without this setting every visitor seems to come from the proxy, so visitors with the same browser are counted as one, and they share one limit on hits and sign-ins.
 
 ## Commands
 
@@ -80,7 +82,7 @@ Run them with `docker compose run --rm ryvr <command>`.
 
 ## Health
 
-`GET /health` returns `{"status":"ok"}` with HTTP 200, or `{"status":"error"}` with HTTP 503 when a dependency fails. To see the database, ClickHouse and queue checks as well, set `RYVR_HEALTH_TOKEN` and send it as `Authorization: Bearer <token>`.
+`GET /health` returns `{"status":"ok"}` with HTTP 200, or `{"status":"error"}` with HTTP 503 when a dependency fails. The queue check fails when 50,000 hits are waiting, or when nothing could be written for five minutes. To see the database, ClickHouse and queue checks one by one, set `RYVR_HEALTH_TOKEN` and send it as `Authorization: Bearer <token>`.
 
 ## Capacity
 
@@ -123,4 +125,4 @@ Back up three things:
 
 ## When events cannot be stored
 
-While ClickHouse is down, hits wait in the data file and are written when it is back. If it refuses a single event, the others are still written and that one is kept for 30 days in the `rejected_events` table of the data file. If it refuses a whole batch, for example because of a view you added to `events`, nothing is dropped: the log says why, and the batch is tried again until it works.
+While ClickHouse is down, hits wait in the data file and are written when it is back. If it refuses a single event, the others are still written and that one is kept for 30 days in the `rejected_events` table of the data file. If it refuses a whole batch, for example because of a view you added to `events`, nothing is dropped: the log gives ClickHouse's error code, and the batch is tried again until it works.
