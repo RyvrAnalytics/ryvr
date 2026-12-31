@@ -831,6 +831,29 @@ fn nodes(tally: HashMap<String, i64>) -> Vec<Node> {
 }
 
 fn sessions_sql(q: &Query) -> Result<(String, Params)> {
+    // A page or event can match just one interaction in a longer visit. Count
+    // matching views and events, but measure bounces and time across the visit.
+    // Keep both site and time boundaries on the scan.
+    if q.filters()
+        .iter()
+        .any(|f| matches!(f.dimension.as_str(), "page" | "event"))
+    {
+        let (filters, params) = filter_sql(q)?;
+        return Ok((
+            format!(
+                "WITH ({filters}) AS matched SELECT project_id, session_id, any(visitor_id) AS visitor_id, \
+                countIf(name = 'pageview' AND matched) AS pv, \
+                countIf(name NOT IN ('pageview', 'engagement') AND matched) AS ev, \
+                countIf(name != 'engagement') AS interactions, \
+                greatest(dateDiff('second', min(ts), max(ts)), intDiv(sum(engagement_ms), 1000)) AS duration, \
+                argMinIf(pathname, ts, name = 'pageview' AND matched) AS entry_page, \
+                argMaxIf(pathname, ts, name = 'pageview' AND matched) AS exit_page, \
+                anyIf(channel, matched) AS visit_channel FROM events WHERE {RANGE} \
+                GROUP BY project_id, session_id HAVING pv > 0 OR ev > 0"
+            ),
+            params,
+        ));
+    }
     let (predicate, params) = where_sql(q)?;
     Ok((
         format!(
@@ -853,10 +876,21 @@ fn range_params(q: &Query) -> Params {
     ])
 }
 
+const RANGE: &str = "project_id IN {projects:Array(UUID)} AND ts >= {from:DateTime64(3)} AND ts < {to:DateTime64(3)}";
+
 fn where_sql(q: &Query) -> Result<(String, Params)> {
+    let (filters, params) = filter_sql(q)?;
+    let sql = if filters.is_empty() {
+        RANGE.to_owned()
+    } else {
+        format!("{RANGE} AND {filters}")
+    };
+    Ok((sql, params))
+}
+
+fn filter_sql(q: &Query) -> Result<(String, Params)> {
     let mut params = range_params(q);
-    let mut sql =
-        String::from("project_id IN {projects:Array(UUID)} AND ts >= {from:DateTime64(3)} AND ts < {to:DateTime64(3)}");
+    let mut sql = String::new();
     for (i, f) in q.filters().iter().enumerate() {
         let column = dimension_column(&f.dimension).ok_or(Error::Dimension)?;
         let negate = f.value.starts_with('!');
@@ -871,7 +905,10 @@ fn where_sql(q: &Query) -> Result<(String, Params)> {
         };
         let param = if pattern { like_pattern(value) } else { value.into() };
         params.insert(format!("f{i}"), param.into());
-        sql.push_str(&format!(" AND {column} {op} {{f{i}:String}}"));
+        if i > 0 {
+            sql.push_str(" AND ");
+        }
+        sql.push_str(&format!("{column} {op} {{f{i}:String}}"));
     }
     Ok((sql, params))
 }

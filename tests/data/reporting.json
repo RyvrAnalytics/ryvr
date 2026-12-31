@@ -4096,8 +4096,8 @@
             "visitors": 673,
             "visits": 682,
             "pageviews": 812,
-            "bounce_rate": 65.8,
-            "avg_duration": 39,
+            "bounce_rate": 0,
+            "avg_duration": 111,
             "views_per_visit": 1.19,
             "events": 135
         },
@@ -4105,8 +4105,8 @@
             "visitors": 682,
             "visits": 701,
             "pageviews": 836,
-            "bounce_rate": 65.9,
-            "avg_duration": 41,
+            "bounce_rate": 0,
+            "avg_duration": 111,
             "views_per_visit": 1.19,
             "events": 146
         },
@@ -4526,14 +4526,14 @@
                     "visitors": 320,
                     "visits": 321,
                     "pageviews": 428,
-                    "bounce_rate": 62
+                    "bounce_rate": 0
                 },
                 {
                     "value": "/blog/a_b",
                     "visitors": 296,
                     "visits": 297,
                     "pageviews": 384,
-                    "bounce_rate": 62.6
+                    "bounce_rate": 0
                 }
             ],
             "exit_page": [
@@ -4542,14 +4542,14 @@
                     "visitors": 310,
                     "visits": 311,
                     "pageviews": 408,
-                    "bounce_rate": 64
+                    "bounce_rate": 0
                 },
                 {
                     "value": "/blog/a_b",
                     "visitors": 305,
                     "visits": 307,
                     "pageviews": 404,
-                    "bounce_rate": 60.6
+                    "bounce_rate": 0
                 }
             ]
         },
@@ -4652,8 +4652,8 @@
                 "visitors": 673,
                 "visits": 682,
                 "pageviews": 812,
-                "bounce_rate": 65.8,
-                "avg_duration": 39,
+                "bounce_rate": 0,
+                "avg_duration": 111,
                 "previous_visitors": 682,
                 "sparkline": [
                     24,
@@ -4817,8 +4817,8 @@
             "visitors": 1888,
             "visits": 1938,
             "pageviews": 4097,
-            "bounce_rate": 5.9,
-            "avg_duration": 98,
+            "bounce_rate": 0,
+            "avg_duration": 111,
             "views_per_visit": 2.11,
             "events": 803
         },
@@ -4826,8 +4826,8 @@
             "visitors": 1957,
             "visits": 2028,
             "pageviews": 4286,
-            "bounce_rate": 7.1,
-            "avg_duration": 97,
+            "bounce_rate": 0,
+            "avg_duration": 111,
             "views_per_visit": 2.11,
             "events": 791
         },
@@ -5268,35 +5268,35 @@
                     "visitors": 399,
                     "visits": 400,
                     "pageviews": 869,
-                    "bounce_rate": 4.5
+                    "bounce_rate": 0
                 },
                 {
                     "value": "/x",
                     "visitors": 397,
                     "visits": 399,
                     "pageviews": 847,
-                    "bounce_rate": 4.3
+                    "bounce_rate": 0
                 },
                 {
                     "value": "/pricing",
                     "visitors": 380,
                     "visits": 382,
                     "pageviews": 809,
-                    "bounce_rate": 5
+                    "bounce_rate": 0
                 },
                 {
                     "value": "/blog/a_b",
                     "visitors": 373,
                     "visits": 375,
                     "pageviews": 809,
-                    "bounce_rate": 3.7
+                    "bounce_rate": 0
                 },
                 {
                     "value": "/docs/é",
                     "visitors": 364,
                     "visits": 364,
                     "pageviews": 763,
-                    "bounce_rate": 7.7
+                    "bounce_rate": 0
                 }
             ],
             "exit_page": [
@@ -5305,35 +5305,35 @@
                     "visitors": 407,
                     "visits": 407,
                     "pageviews": 885,
-                    "bounce_rate": 4.2
+                    "bounce_rate": 0
                 },
                 {
                     "value": "/pricing",
                     "visitors": 385,
                     "visits": 387,
                     "pageviews": 821,
-                    "bounce_rate": 4.9
+                    "bounce_rate": 0
                 },
                 {
                     "value": "/docs/é",
                     "visitors": 383,
                     "visits": 383,
                     "pageviews": 810,
-                    "bounce_rate": 7.3
+                    "bounce_rate": 0
                 },
                 {
                     "value": "/blog/a_b",
                     "visitors": 380,
                     "visits": 380,
                     "pageviews": 811,
-                    "bounce_rate": 3.7
+                    "bounce_rate": 0
                 },
                 {
                     "value": "/",
                     "visitors": 361,
                     "visits": 363,
                     "pageviews": 770,
-                    "bounce_rate": 5
+                    "bounce_rate": 0
                 }
             ]
         },
@@ -5457,8 +5457,8 @@
                 "visitors": 1888,
                 "visits": 1938,
                 "pageviews": 4097,
-                "bounce_rate": 5.9,
-                "avg_duration": 98,
+                "bounce_rate": 0,
+                "avg_duration": 111,
                 "previous_visitors": 1957,
                 "sparkline": [
                     66,

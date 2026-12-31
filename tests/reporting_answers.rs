@@ -286,6 +286,27 @@ async fn reporting_matches_recorded_answers() {
             .unwrap_or_else(|e| panic!("case {i}: {e}"));
     }
     println!("{} live fixture cases passed", cases.len());
+    // Every signup in this fixture ends a four-hit session, 111 seconds
+    // after the first pageview. The event filter should not turn it into a bounce.
+    let signups = Query::new(
+        vec![SITE.into()],
+        "custom",
+        chrono_tz::UTC,
+        vec![Filter {
+            dimension: "event".into(),
+            value: "Signup".into(),
+        }],
+        "2026-03-01",
+        "2026-05-01",
+        Utc::now(),
+    )
+    .unwrap();
+    let summary = a.summary(&signups).await.unwrap();
+    assert!(summary.events > 0);
+    assert_eq!(summary.events, summary.visits);
+    assert_eq!(summary.pageviews, 0);
+    assert_eq!(summary.bounce_rate, 0.0);
+    assert_eq!(summary.avg_duration, 111);
     let mut count = 0;
     for &dimension in DIMENSION_NAMES {
         for value in ["x", "!x", "/a*", "it's 100%"] {
