@@ -1,5 +1,5 @@
 use super::{Error, Result};
-use chrono::{DateTime, Datelike, Duration, Months, NaiveDate, NaiveTime, Offset, TimeZone, Timelike, Utc};
+use chrono::{DateTime, Datelike, Duration, Months, NaiveDate, NaiveTime, TimeZone, Timelike, Utc};
 use chrono_tz::Tz;
 use std::collections::BTreeMap;
 
@@ -59,6 +59,7 @@ pub struct Query {
     pub from: DateTime<Utc>,
     pub to: DateTime<Utc>,
     pub zone: Tz,
+    now: DateTime<Utc>,
     filters: Vec<Filter>,
     pub period: String,
 }
@@ -79,8 +80,8 @@ impl Query {
             }
         }
         filters.sort_by(|a, b| a.dimension.cmp(&b.dimension));
-        let today = midnight(now.with_timezone(&zone).date_naive(), zone);
-        let date = today.with_timezone(&zone).date_naive();
+        let date = now.with_timezone(&zone).date_naive();
+        let today = midnight(date, zone);
         let days_from_today = |n| midnight(date + Duration::days(n), zone);
         let tomorrow = days_from_today(1);
         let month_start = first_of_month(date);
@@ -109,6 +110,7 @@ impl Query {
             from,
             to,
             zone,
+            now,
             filters,
             period: period.into(),
         })
@@ -121,6 +123,17 @@ impl Query {
             period: "custom".into(),
             ..self.clone()
         }
+    }
+
+    /// The previous period up to the same point, for comparing totals. A day that is half over is
+    /// compared with half a day. Whole hours keep the answer cacheable.
+    pub fn compared(&self) -> Self {
+        let mut previous = self.previous();
+        let done = hour_start(self.now, self.zone) + Duration::hours(1);
+        if done > self.from && done < self.to {
+            previous.to = previous.from + (done - self.from);
+        }
+        previous
     }
 
     pub fn with_sites(&self, sites: Vec<String>) -> Self {
@@ -139,7 +152,7 @@ impl Query {
     }
 
     pub fn buckets(&self, interval: &str) -> Vec<String> {
-        let mut keys = Vec::new();
+        let mut keys = Vec::<String>::new();
         let mut cur = self.from;
         for _ in 0..2000 {
             let date = cur.with_timezone(&self.zone).date_naive();
@@ -152,7 +165,11 @@ impl Query {
                 break;
             }
             let local = start.with_timezone(&self.zone);
-            keys.push(local.format(format).to_string());
+            let key = local.format(format).to_string();
+            // When clocks go back, the event store counts both of the repeated hours under one name.
+            if keys.last() != Some(&key) {
+                keys.push(key);
+            }
             cur = match interval {
                 "hour" => start + Duration::hours(1),
                 "day" => midnight(local.date_naive() + Duration::days(1), self.zone),
@@ -213,11 +230,15 @@ fn first_of_month(date: NaiveDate) -> NaiveDate {
 }
 
 fn midnight(date: NaiveDate, zone: Tz) -> DateTime<Utc> {
-    // Resolve the offset on the target date, including transitions at midnight.
+    // Where clocks go forward at midnight, the day starts at the first time that exists. A zone that
+    // moved across the date line skipped a whole day.
     let civil = date.and_time(NaiveTime::MIN);
-    let offset_at = |utc| Duration::seconds(i64::from(zone.offset_from_utc_datetime(&utc).fix().local_minus_utc()));
-    let guess = civil - offset_at(civil);
-    (civil - offset_at(guess)).and_utc()
+    (0..=96)
+        .find_map(|quarters| {
+            zone.from_local_datetime(&(civil + Duration::minutes(15 * quarters)))
+                .earliest()
+        })
+        .map_or_else(|| civil.and_utc(), |start| start.to_utc())
 }
 
 fn hour_start(t: DateTime<Utc>, zone: Tz) -> DateTime<Utc> {
@@ -256,6 +277,49 @@ mod tests {
     }
 
     #[test]
+    fn days_that_do_not_start_at_midnight() {
+        for (zone, date, before, after) in [
+            (chrono_tz::America::Santiago, "2026-09-06", "2026-09-05", "2026-09-07"),
+            (chrono_tz::America::Havana, "2026-03-08", "2026-03-07", "2026-03-09"),
+            (chrono_tz::Atlantic::Azores, "2026-03-29", "2026-03-28", "2026-03-30"),
+        ] {
+            let noon = NaiveDate::parse_from_str(date, "%Y-%m-%d")
+                .unwrap()
+                .and_hms_opt(12, 0, 0)
+                .unwrap();
+            let now = zone.from_local_datetime(&noon).unwrap().to_utc();
+            let query = |period, from, to| Query::new(vec![], period, zone, vec![], from, to, now).unwrap();
+            let today = query("today", "", "");
+            assert_eq!((today.from_date(), today.to_date()), (date.into(), date.into()));
+            assert_eq!(today.to - today.from, Duration::hours(23), "{zone}");
+            assert_eq!(today.buckets("hour").len(), 23, "{zone}");
+            assert_eq!(query("custom", before, after).buckets("day"), [before, date, after]);
+            assert_eq!(query("30d", "", "").buckets("day").len(), 30, "{zone}");
+        }
+    }
+
+    #[test]
+    fn a_period_under_way_is_compared_up_to_the_same_point() {
+        let zone = chrono_tz::Asia::Kolkata;
+        let now = zone.with_ymd_and_hms(2026, 4, 11, 9, 20, 0).unwrap().to_utc();
+        let query = |period, from, to| Query::new(vec![], period, zone, vec![], from, to, now).unwrap();
+        let today = query("today", "", "").compared();
+        assert_eq!(today.from, zone.with_ymd_and_hms(2026, 4, 10, 0, 0, 0).unwrap());
+        assert_eq!(today.to, zone.with_ymd_and_hms(2026, 4, 10, 10, 0, 0).unwrap());
+        let week = query("7d", "", "").compared();
+        assert_eq!(week.from, zone.with_ymd_and_hms(2026, 3, 29, 0, 0, 0).unwrap());
+        assert_eq!(week.to, zone.with_ymd_and_hms(2026, 4, 4, 10, 0, 0).unwrap());
+        for whole in [
+            query("yesterday", "", ""),
+            query("24h", "", ""),
+            query("custom", "2026-04-01", "2026-04-05"),
+            query("custom", "2026-05-01", "2026-05-05"),
+        ] {
+            assert_eq!(whole.compared().to, whole.previous().to);
+        }
+    }
+
+    #[test]
     fn periods_and_daylight_saving() {
         let zone = chrono_tz::America::Edmonton;
         let now = zone.with_ymd_and_hms(2026, 3, 31, 15, 20, 0).unwrap().to_utc();
@@ -284,7 +348,9 @@ mod tests {
                 .buckets("hour")
         };
         assert_eq!(hours("2026-03-08").len(), 23);
-        assert_eq!(hours("2026-11-01").len(), 25);
+        let repeated = hours("2026-11-01");
+        assert_eq!(repeated.len(), 24);
+        assert_eq!(repeated[1..3], ["2026-11-01 01:00", "2026-11-01 02:00"]);
         assert!(
             Query::new(
                 vec![],

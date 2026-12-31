@@ -43,7 +43,8 @@ impl Limiter {
     }
 }
 
-type Sample = Arc<OnceCell<Result<AtomicI64>>>;
+// A sample that could not be taken is not kept, so the next hit tries again.
+type Sample = Arc<OnceCell<AtomicI64>>;
 
 #[derive(Default)]
 pub(super) struct Capacity {
@@ -67,7 +68,7 @@ impl Drop for Slot<'_> {
     fn drop(&mut self) {
         self.capacity.pending.fetch_sub(1, Ordering::SeqCst);
         if !self.committed
-            && let Some(Ok(left)) = self.sample.get()
+            && let Some(left) = self.sample.get()
         {
             left.fetch_add(1, Ordering::SeqCst);
         }
@@ -87,7 +88,7 @@ impl Capacity {
                 sample.clone()
             };
             let slots = sample
-                .get_or_init(|| async {
+                .get_or_try_init(async || -> Result<AtomicI64> {
                     // Include admissions that could still be uncommitted in the database snapshot.
                     let pending = self.pending.load(Ordering::SeqCst);
                     let row = db::query!(
@@ -107,9 +108,7 @@ impl Capacity {
                     };
                     Ok(AtomicI64::new(left))
                 })
-                .await
-                .as_ref()
-                .map_err(Clone::clone)?;
+                .await?;
             let cache = locked(&self.sample);
             if !cache.as_ref().is_some_and(|(_, active)| Arc::ptr_eq(active, &sample)) {
                 continue;

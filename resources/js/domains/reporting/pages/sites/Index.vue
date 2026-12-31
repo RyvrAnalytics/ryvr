@@ -9,7 +9,10 @@ import WhatChanged from '@/domains/reporting/components/WhatChanged.vue';
 import type { Finding } from '@/domains/reporting/components/WhatChanged.vue';
 import { PERIODS, queryParams } from '@/domains/reporting/useAnalyticsQuery';
 import type { QueryState } from '@/domains/reporting/useAnalyticsQuery';
-import { useDashboardRefresh } from '@/domains/reporting/useDashboardRefresh';
+import {
+    periodIncludesNow,
+    useDashboardRefresh,
+} from '@/domains/reporting/useDashboardRefresh';
 import { plural, t } from '@/shared/i18n';
 import { environmentLabel } from '@/domains/sites/environments';
 import {
@@ -154,7 +157,10 @@ const deltaClass = (d: number | null) =>
           ? 'text-up'
           : 'text-down';
 
-useDashboardRefresh(['sites', 'rail']);
+// The time labels and findings belong to the same moment as the numbers.
+useDashboardRefresh(['query', 'sites', 'days', 'currents', 'rail'], () =>
+    periodIncludesNow(props.query),
+);
 </script>
 
 <template>

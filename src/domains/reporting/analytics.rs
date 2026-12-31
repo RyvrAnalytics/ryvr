@@ -1,5 +1,6 @@
 use super::cache::Cache;
 use super::{Error, Filter, Query, Result, SESSION_DIMENSIONS, dimension_column};
+use crate::domains::text::{stored_path, trim_path};
 use crate::platform::clickhouse::{Client, FrameworkTransport, Params, Transport};
 use chrono::{Duration, Utc};
 use chrono_tz::Tz;
@@ -497,7 +498,7 @@ impl<T: Transport> Analytics<T> {
         let interval = q.interval();
         let fetch = async {
             let current = self.site_totals(q).await?;
-            let previous = self.site_totals(&q.previous()).await?;
+            let previous = self.site_totals(&q.compared()).await?;
             #[derive(Deserialize)]
             struct Spark {
                 project: String,
@@ -687,7 +688,7 @@ impl<T: Transport> Analytics<T> {
                 q,
                 "drops",
                 "SELECT reason, sum(hits) AS hits FROM ingest_drops WHERE project_id IN {projects:Array(UUID)} \
-            AND day >= toDate({from:DateTime64(3)}) AND day < toDate({to:DateTime64(3)}) + 1 GROUP BY reason",
+            AND day >= toDate({from:DateTime64(3)}) AND day <= toDate({to:DateTime64(3)} - INTERVAL 1 SECOND) GROUP BY reason",
                 &range_params(q),
             )
             .await?;
@@ -710,7 +711,7 @@ impl<T: Transport> Analytics<T> {
                         params.insert(format!("g{i}"), g.value.as_str().into());
                         format!("project_id = {{gp{i}:UUID}} AND name = {{g{i}:String}}")
                     } else {
-                        params.insert(format!("g{i}"), like_pattern(&g.value).into());
+                        params.insert(format!("g{i}"), like_pattern(&stored_path(&g.value)).into());
                         format!("project_id = {{gp{i}:UUID}} AND name = 'pageview' AND pathname LIKE {{g{i}:String}}")
                     };
                     selects.push(format!(
@@ -860,6 +861,7 @@ fn where_sql(q: &Query) -> Result<(String, Params)> {
         let column = dimension_column(&f.dimension).ok_or(Error::Dimension)?;
         let negate = f.value.starts_with('!');
         let value = f.value.strip_prefix('!').unwrap_or(&f.value);
+        let value = if f.dimension == "page" { trim_path(value) } else { value };
         let pattern = f.dimension == "page" && value.contains('*');
         let op = match (pattern, negate) {
             (true, true) => "NOT LIKE",

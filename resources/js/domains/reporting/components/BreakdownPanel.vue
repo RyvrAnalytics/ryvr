@@ -11,6 +11,7 @@ import {
     queryParams,
 } from '@/domains/reporting/useAnalyticsQuery';
 import { t } from '@/shared/i18n';
+import { useJson } from '@/shared/composables/useJson';
 import type { QueryState } from '@/domains/reporting/useAnalyticsQuery';
 import DimensionIcon from '@/domains/reporting/components/DimensionIcon.vue';
 import {
@@ -42,7 +43,12 @@ const emit = defineEmits<{ filter: [dimension: string, value: string] }>();
 
 const active = ref(props.tabs[0]);
 const rows = ref<BreakdownRow[]>(props.initial);
-const loading = ref(false);
+const { get, cancel, loading, failed } = useJson<{ rows: BreakdownRow[] }>();
+const {
+    get: getAll,
+    loading: loadingAll,
+    failed: failedAll,
+} = useJson<{ rows: BreakdownRow[] }>();
 const expanded = ref(false);
 const allRows = ref<BreakdownRow[]>([]);
 const search = ref('');
@@ -51,8 +57,10 @@ const search = ref('');
 watch(
     () => props.initial,
     (value) => {
-        if (active.value === props.tabs[0]) rows.value = value;
-        else void load(active.value);
+        if (active.value === props.tabs[0]) {
+            cancel();
+            rows.value = value;
+        } else void load(active.value);
         if (expanded.value) void refreshAll();
     },
 );
@@ -87,37 +95,32 @@ const allMax = computed(() =>
     Math.max(1, ...allRows.value.map((r) => r[metric.value])),
 );
 
-async function fetchRows(
-    dimension: string,
-    limit: number,
-): Promise<BreakdownRow[]> {
+function rowsUrl(dimension: string, limit: number): string {
     const params = new URLSearchParams({
         ...queryParams(props.query),
         dimension,
         limit: String(limit),
     });
-    const response = await fetch(`/sites/${props.siteId}/breakdown?${params}`, {
-        headers: { Accept: 'application/json' },
-    });
-    if (!response.ok) return [];
-    return (await response.json()).rows as BreakdownRow[];
+    return `/sites/${props.siteId}/breakdown?${params}`;
 }
 
 async function load(dimension: string) {
     active.value = dimension;
-    loading.value = true;
-    rows.value = await fetchRows(dimension, 10);
-    loading.value = false;
+    const answer = await get(rowsUrl(dimension, 10));
+    if (answer) rows.value = answer.rows;
+    else if (failed.value) rows.value = [];
 }
 
 async function showAll() {
     expanded.value = true;
     search.value = '';
+    allRows.value = [];
     await refreshAll();
 }
 
 async function refreshAll() {
-    allRows.value = await fetchRows(active.value, 200);
+    const answer = await getAll(rowsUrl(active.value, 200));
+    if (answer) allRows.value = answer.rows;
 }
 
 function label(value: string): string {
@@ -134,7 +137,8 @@ function share(row: BreakdownRow): string {
 }
 
 function pick(row: BreakdownRow) {
-    if (active.value === 'referrer' && !row.value) return;
+    // An unknown value cannot be filtered by.
+    if (!row.value) return;
     emit('filter', active.value, row.value);
     expanded.value = false;
 }
@@ -176,7 +180,12 @@ function pick(row: BreakdownRow) {
                 <button
                     type="button"
                     class="group flex w-full items-baseline gap-2 py-1.5 text-left text-sm"
-                    :title="t('Show only :value', { value: label(row.value) })"
+                    :disabled="!row.value"
+                    :title="
+                        row.value
+                            ? t('Show only :value', { value: label(row.value) })
+                            : undefined
+                    "
                     @click="pick(row)"
                 >
                     <DimensionIcon
@@ -185,7 +194,7 @@ function pick(row: BreakdownRow) {
                         class="self-center"
                     />
                     <span
-                        class="max-w-[70%] min-w-0 truncate group-hover:text-river"
+                        class="max-w-[70%] min-w-0 truncate group-enabled:group-hover:text-river"
                         :class="i === 0 ? 'font-medium' : ''"
                         >{{ label(row.value) }}</span
                     >
@@ -208,7 +217,11 @@ function pick(row: BreakdownRow) {
                 v-if="!rows.length && !loading"
                 class="px-2 py-8 text-sm text-muted-foreground"
             >
-                {{ t('No data for this period.') }}
+                {{
+                    failed
+                        ? t('This could not be loaded.')
+                        : t('No data for this period.')
+                }}
             </li>
         </ul>
 
@@ -268,7 +281,11 @@ function pick(row: BreakdownRow) {
                             <tr
                                 v-for="row in filteredAll"
                                 :key="row.value"
-                                class="cursor-pointer border-t border-border hover:bg-surface"
+                                class="border-t border-border"
+                                :class="{
+                                    'cursor-pointer hover:bg-surface':
+                                        row.value,
+                                }"
                                 @click="pick(row)"
                             >
                                 <td class="px-2 py-1.5">
@@ -309,7 +326,13 @@ function pick(row: BreakdownRow) {
                         v-if="!filteredAll.length"
                         class="px-2 py-6 text-sm text-muted-foreground"
                     >
-                        {{ t('Nothing matches.') }}
+                        {{
+                            loadingAll
+                                ? t('Loading')
+                                : failedAll
+                                  ? t('This could not be loaded.')
+                                  : t('Nothing matches.')
+                        }}
                     </p>
                 </div>
             </DialogContent>

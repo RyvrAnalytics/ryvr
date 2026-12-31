@@ -45,6 +45,11 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - name: The built tracker and embed library are current, and small
+        run: |
+          npm run build:tracker && npm run build:embed
+          git diff --exit-code src/domains/ingestion/r.js public/embed.js
+          node packages/tracker/scripts/size.mjs && node packages/embed/scripts/size.mjs
   browser:
     runs-on: ubuntu-latest
     env:
@@ -74,6 +79,7 @@ jobs:
           timeout 60 sh -c 'until curl -sf http://localhost:18090/health; do sleep 1; done'
       - run: npm ci && npx playwright install --with-deps chromium
       - run: npx playwright test -c e2e
+      - run: sh e2e/proxy.sh
       - if: failure()
         run: docker compose logs ryvr caddy | tail -60
       - if: failure()

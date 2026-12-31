@@ -15,6 +15,7 @@ import { Toaster } from '@/shared/components/ui/sonner';
 import UserMenuContent from '@/shared/components/UserMenuContent.vue';
 import { useInitials } from '@/shared/composables/useInitials';
 import { useSidebarRealtime } from '@/domains/reporting/useSidebarRealtime';
+import { channelLabel } from '@/domains/reporting/format';
 import { roleLabel } from '@/domains/identity/roles';
 
 const page = usePage();
@@ -398,7 +399,11 @@ const sideNow = useSidebarRealtime(
                                 >
                                     <span
                                         class="max-w-[75%] min-w-0 truncate"
-                                        >{{ row.value || t('Direct') }}</span
+                                        >{{
+                                            row.value
+                                                ? channelLabel(row.value)
+                                                : t('Direct')
+                                        }}</span
                                     >
                                     <span
                                         class="min-w-3 flex-1 translate-y-[-3px] border-b border-dotted border-muted-foreground/40"

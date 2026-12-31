@@ -14,7 +14,7 @@ use crate::domains::exclusions::{self, translated_fields};
 use crate::domains::gate::{Capability::*, require};
 use crate::domains::identity::User;
 use crate::platform::clickhouse::Client;
-use crate::platform::lang::t;
+use crate::platform::lang::{t, tr};
 use crate::shell::{once, toast};
 
 pub fn routes(route: &mut Router) {
@@ -62,6 +62,22 @@ async fn add(request: Request) -> laravel::Result<Redirect> {
     Ok(Redirect::to(format!("/sites/{}", site.id)).status(303))
 }
 
+/// The line that people paste into their site.
+pub fn snippet(site: &Site, config: &Ryvr, request: &Request) -> String {
+    let origin = request.origin();
+    let tracker = config
+        .tracker_url
+        .as_deref()
+        .filter(|s| !s.is_empty())
+        .unwrap_or(&origin)
+        .trim_end_matches('/');
+    let hash = if site.hash_routing { " data-hash" } else { "" };
+    format!(
+        r#"<script defer src="{tracker}/r.js" data-key="{}"{hash}></script>"#,
+        site.ingest_key
+    )
+}
+
 async fn edit(
     Authenticated(user): Authenticated<User>,
     Extension(site): Extension<Site>,
@@ -70,13 +86,7 @@ async fn edit(
     request: Request,
 ) -> laravel::Result<Page> {
     let manage = user.role.can(ManageSites);
-    let origin = request.origin();
-    let tracker = config
-        .tracker_url
-        .as_deref()
-        .filter(|s| !s.is_empty())
-        .unwrap_or(&origin)
-        .trim_end_matches('/');
+    let snippet = manage.then(|| snippet(&site, &config, &request));
     let rules = exclusions::store::own(&site.id).await?;
     let org_rules = exclusions::store::own("").await?;
     let goals = goals::goals(&site.id).await?;
@@ -91,7 +101,7 @@ async fn edit(
             site => json!({"id": site.id, "name": site.name, "domain": site.domain, "allowed_hostnames": site.allowed_hostnames,
                 "timezone": site.timezone, "environment": site.environment, "hash_routing": site.hash_routing,
                 "ingest_key": manage.then_some(&site.ingest_key)}),
-            scriptUrl => format!("{tracker}/r.js"), timezones => timezones(), rules => exclusions::store::show(&rules),
+            snippet, timezones => timezones(), rules => exclusions::store::show(&rules),
             orgRules => exclusions::store::show(&org_rules), goals, fields => translated_fields(),
             canManage => manage, canManageGoals => user.role.can(ManageGoals), canManageExclusions => user.role.can(ManageExclusions),
             clientIp => request.ip().to_string(), secretKeys => secret_keys,
@@ -123,7 +133,10 @@ async fn rotate(Extension(site): Extension<Site>) -> laravel::Result<Redirect> {
 
 async fn archive(Extension(site): Extension<Site>) -> laravel::Result<Redirect> {
     store::archive(&site.id).await?;
-    toast(&format!("{} archived. Its data is kept; tracking stopped.", site.name))?;
+    toast(&tr(
+        ":name archived. Its data is kept; tracking stopped.",
+        &[("name", &site.name)],
+    ))?;
     Ok(Redirect::to("/sites").status(303))
 }
 

@@ -1,14 +1,17 @@
 use laravel::{Result, prelude::Inject};
 use serde::Serialize;
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::{Duration, Instant};
 use tokio::sync::{Mutex, oneshot};
 use uuid::Uuid;
 
-use super::collector::{Collector, DropRow};
+use super::collector::{Collector, DropRow, now};
 use super::limits::locked;
 use super::queue;
-use crate::platform::clickhouse::{Client, FrameworkTransport, Transport, is_bad_data};
+use crate::platform::clickhouse::{self, Client, FrameworkTransport, Transport, is_bad_data};
+
+const STUCK_AFTER: i64 = 300;
 
 #[derive(Default)]
 struct State {
@@ -20,6 +23,8 @@ struct State {
 pub struct Writer<T = FrameworkTransport> {
     client: Client<T>,
     state: Mutex<State>,
+    /// When inserts began to fail, in seconds since 1970, or 0 while they work.
+    failing_since: AtomicI64,
 }
 
 fn drop_rows(drops: &BTreeMap<DropRow, u64>) -> Result<Vec<String>> {
@@ -40,7 +45,14 @@ impl<T: Transport> Writer<T> {
         Self {
             client,
             state: Mutex::default(),
+            failing_since: AtomicI64::default(),
         }
+    }
+
+    /// Whether nothing could be written for longer than a restart of the event store takes.
+    pub fn stuck(&self) -> bool {
+        let since = self.failing_since.load(Ordering::Relaxed);
+        since > 0 && now().timestamp() - since >= STUCK_AFTER
     }
 
     async fn flush_shed(&self, state: &mut State, c: &Collector) -> Result<()> {
@@ -56,7 +68,7 @@ impl<T: Transport> Writer<T> {
             self.client
                 .insert("ingest_drops", rows, token)
                 .await
-                .map_err(|_| laravel::Error::msg("Shed counts could not be written"))?;
+                .map_err(|e| failed("Shed counts", &e))?;
         }
         state.pending_shed = None;
         Ok(())
@@ -70,7 +82,7 @@ impl<T: Transport> Writer<T> {
                 continue;
             };
             if !is_bad_data(Some(&err)) {
-                return Err(laravel::Error::msg("Events could not be written"));
+                return Err(failed("Events", &err));
             }
             if end - start == 1 {
                 // Store the error code; the diagnostic after it may echo client data.
@@ -106,7 +118,7 @@ impl<T: Transport> Writer<T> {
         self.client
             .insert("ingest_drops", &drop_rows(&batch.drops)?, &batch.token)
             .await
-            .map_err(|_| laravel::Error::msg("Filtered hits could not be written"))?;
+            .map_err(|e| failed("Filtered hits", &e))?;
         queue::done(&batch, &rejected).await?;
         Ok(batch.count)
     }
@@ -121,6 +133,7 @@ impl<T: Transport> Writer<T> {
                 Ok(n) => {
                     state.failures = 0;
                     state.retry = None;
+                    self.failing_since.store(0, Ordering::Relaxed);
                     if n == 0 {
                         return Ok(());
                     }
@@ -128,11 +141,18 @@ impl<T: Transport> Writer<T> {
                 Err(e) => {
                     state.failures = state.failures.saturating_add(1);
                     state.retry = Some(Instant::now() + backoff(state.failures));
+                    if self.failing_since.load(Ordering::Relaxed) == 0 {
+                        self.failing_since.store(now().timestamp(), Ordering::Relaxed);
+                    }
                     return Err(e);
                 }
             }
         }
     }
+}
+
+fn failed(what: &str, error: &clickhouse::Error) -> laravel::Error {
+    laravel::Error::msg(format!("{what} could not be written. {}", error.summary()))
 }
 
 fn backoff(failures: u32) -> Duration {

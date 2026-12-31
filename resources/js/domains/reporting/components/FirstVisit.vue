@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { ref } from 'vue';
 import Trans from '@/shared/components/Trans.vue';
+import { usePolling } from '@/shared/composables/usePolling';
 
 const HEAD = '<head>';
 
@@ -13,7 +14,6 @@ const props = defineProps<{
 
 const copied = ref(false);
 const arrived = ref(false);
-let timer: ReturnType<typeof setInterval> | undefined;
 
 async function copy() {
     if (!props.snippet) return;
@@ -23,19 +23,16 @@ async function copy() {
 }
 
 // Check every few seconds; the moment a visit lands, load the real dashboard.
-onMounted(() => {
-    timer = setInterval(async () => {
-        const response = await fetch(`/sites/${props.siteId}/realtime`, {
-            headers: { Accept: 'application/json' },
-        });
-        if (response.ok && (await response.json()).hasData) {
-            arrived.value = true;
-            clearInterval(timer);
-            setTimeout(() => router.reload(), 900);
-        }
-    }, 4000);
-});
-onBeforeUnmount(() => clearInterval(timer));
+const { stop } = usePolling<{ hasData: boolean }>(
+    () => `/sites/${props.siteId}/realtime`,
+    4000,
+    (answer) => {
+        if (!answer.hasData) return;
+        arrived.value = true;
+        stop();
+        setTimeout(() => router.reload(), 900);
+    },
+);
 </script>
 
 <template>

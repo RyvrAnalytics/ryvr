@@ -82,6 +82,7 @@ const NAMES: Record<string, string> = {
     Referral: translatable('Referral'),
     Campaign: translatable('Campaign'),
     Direct: translatable('Direct'),
+    Other: translatable('Other'),
     'Other pages': translatable('Other pages'),
 };
 

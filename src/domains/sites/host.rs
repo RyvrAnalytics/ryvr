@@ -34,12 +34,13 @@ impl Site {
     }
 
     pub fn accepts(&self, host: &str) -> bool {
-        !host.is_empty()
-            && self
-                .hostnames()
-                .iter()
-                .any(|allowed| allowed == host || (allowed.starts_with("*.") && host.ends_with(&allowed[1..])))
+        !host.is_empty() && self.hostnames().iter().any(|allowed| host_matches(allowed, host))
     }
+}
+
+/// Whether a hostname is the allowed one, or belongs to an allowed `*.example.com`.
+pub fn host_matches(allowed: &str, host: &str) -> bool {
+    allowed == host || (allowed.starts_with("*.") && host.ends_with(&allowed[1..]))
 }
 
 pub fn normalize_host(value: &str) -> String {

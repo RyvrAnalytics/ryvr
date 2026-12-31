@@ -297,7 +297,7 @@ async fn site_settings_match_the_vue_contract_and_manager_visibility(app: Applic
         settings,
         BTreeSet::from([
             "site",
-            "scriptUrl",
+            "snippet",
             "timezones",
             "rules",
             "orgRules",
@@ -315,12 +315,19 @@ async fn site_settings_match_the_vue_contract_and_manager_visibility(app: Applic
         json!({"id":site.id,"name":"Store","domain":"shop.example.org","timezone":"Pacific/Chatham",
         "hash_routing":true,"environment":"staging","allowed_hostnames":["*.example.org","shop.org"],"ingest_key":site.ingest_key})
     );
-    assert_eq!(props["scriptUrl"], "https://in.example.net/r.js");
+    assert_eq!(
+        props["snippet"],
+        format!(
+            r#"<script defer src="https://in.example.net/r.js" data-key="{}" data-hash></script>"#,
+            site.ingest_key
+        )
+    );
     assert_eq!(props["clientIp"], "203.0.113.9");
     assert_eq!(props["secretKeys"], json!([]));
     assert_eq!(props["fields"], json!(exclusions::field_options()));
     let read = page_of(&visit(&app, &path).acting_as(&viewer).await);
     assert_eq!(read["props"]["site"]["ingest_key"], Value::Null);
+    assert_eq!(read["props"]["snippet"], Value::Null);
     for flag in ["canManage", "canManageGoals", "canManageExclusions"] {
         assert_eq!(props[flag], true);
         assert_eq!(read["props"][flag], false);

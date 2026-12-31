@@ -25,6 +25,26 @@ pub enum Error {
     },
 }
 
+impl Error {
+    /// What went wrong, without the rest of the event store's message: that may repeat stored data.
+    pub fn summary(&self) -> String {
+        match self {
+            Self::Migration { name, source, .. } => format!("{name}: {}", source.summary()),
+            Self::UnsupportedVersion(_) => self.to_string(),
+            Self::Transport(_) => "The event store did not answer.".into(),
+            Self::Unreadable(_) => "The event store gave an unreadable answer.".into(),
+            Self::Http { status, message, .. } => {
+                let code = message.split_once("Code: ").map(|(_, rest)| rest);
+                let code = code.and_then(|rest| rest.split(|c: char| !c.is_ascii_digit()).next());
+                match code {
+                    Some(code) => format!("The event store answered with code {code}."),
+                    None => format!("The event store answered with HTTP status {status}."),
+                }
+            }
+        }
+    }
+}
+
 pub type Result<T> = std::result::Result<T, Error>;
 
 pub trait Transport: Send + Sync {

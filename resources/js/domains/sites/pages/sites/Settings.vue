@@ -25,7 +25,7 @@ const props = defineProps<{
         hash_routing: boolean;
         ingest_key: string | null;
     };
-    scriptUrl: string;
+    snippet: string | null;
     timezones: string[];
     rules: Rule[];
     orgRules: Rule[];
@@ -65,18 +65,10 @@ function save() {
     })).put(`/sites/${props.site.id}/settings`, { preserveScroll: true });
 }
 
-const snippet = computed(() => {
-    const attrs = [
-        `defer`,
-        `src="${props.scriptUrl}"`,
-        `data-key="${props.site.ingest_key}"`,
-    ];
-    if (props.site.hash_routing) attrs.push('data-hash');
-    return `<script ${attrs.join(' ')}></` + `script>`;
-});
 const copied = ref(false);
 async function copySnippet() {
-    await navigator.clipboard.writeText(snippet.value);
+    if (!props.snippet) return;
+    await navigator.clipboard.writeText(props.snippet);
     copied.value = true;
     setTimeout(() => (copied.value = false), 2000);
 }

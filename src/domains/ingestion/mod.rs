@@ -153,6 +153,10 @@ async fn collect_hit(request: &Request, payload: Value) -> laravel::Result<Outco
     if !c.allow(Some(ip), &key, c.config.rate_limit) {
         return Ok(Outcome::Dropped);
     }
+    // Older copies of the tracker still send hits after a visitor declined. Nothing about them is kept.
+    if payload["c"] == "denied" {
+        return Ok(Outcome::Dropped);
+    }
     let country = request
         .header("cf-ipcountry")
         .filter(|s| !s.is_empty())

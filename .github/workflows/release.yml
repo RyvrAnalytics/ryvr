@@ -87,8 +87,8 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
           # 1.2.3 also moves 1.2 and latest; 1.2.3-beta.1 moves nothing else.
           case "$version" in
-            *-*) echo "TAGS=-t $IMAGE:$version" >> "$GITHUB_ENV"; echo "PRERELEASE=--prerelease" >> "$GITHUB_ENV" ;;
-            *) echo "TAGS=-t $IMAGE:$version -t $IMAGE:${version%.*} -t $IMAGE:latest" >> "$GITHUB_ENV"; echo "PRERELEASE=" >> "$GITHUB_ENV" ;;
+            *-*) echo "TAGS=" >> "$GITHUB_ENV"; echo "PRERELEASE=--prerelease" >> "$GITHUB_ENV" ;;
+            *) echo "TAGS=-t $IMAGE:${version%.*} -t $IMAGE:latest" >> "$GITHUB_ENV"; echo "PRERELEASE=" >> "$GITHUB_ENV" ;;
           esac
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -103,8 +103,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Name the image
         run: |
-          # shellcheck disable=SC2086
-          docker buildx imagetools create $TAGS $(cd digests && printf "$IMAGE@sha256:%s " *)
+          # shellcheck disable=SC2046
+          docker buildx imagetools create -t "$IMAGE:$VERSION" $(cd digests && printf "$IMAGE@sha256:%s " *)
           docker buildx imagetools inspect "$IMAGE:$VERSION"
       - name: The files an install needs
         run: |
@@ -131,6 +131,12 @@ jobs:
           curl -sf -o /dev/null http://localhost:18090/login
           docker compose down -v
           rm .env
+      # Installs that follow latest get the image only now that it has started.
+      - name: Move the other tags
+        if: env.TAGS != ''
+        run: |
+          # shellcheck disable=SC2086
+          docker buildx imagetools create $TAGS "$IMAGE:$VERSION"
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}

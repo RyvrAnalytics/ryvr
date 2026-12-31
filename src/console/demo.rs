@@ -11,7 +11,6 @@ use rand::{RngExt, SeedableRng};
 use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
-use super::failure;
 use crate::domains::exclusions::{self, Rule};
 use crate::domains::identity::keys::{self, ApiKey};
 use crate::domains::identity::{Role, User};
@@ -22,7 +21,7 @@ use crate::domains::ingestion::{geo::Place, source::resolve_source, useragent};
 use crate::domains::installation;
 use crate::domains::reporting::{Goal, now};
 use crate::domains::sites::{Site, goals, store as sites};
-use crate::platform::clickhouse::Client;
+use crate::platform::clickhouse::{self, Client};
 
 const EMAIL: &str = "alex@northwind.test";
 const PASSWORD: &str = "northwind-demo";
@@ -167,7 +166,7 @@ async fn demo(events: Inject<Client>, console: &mut Console) -> laravel::Result<
         console.error("This install already has accounts; the demo only fills an empty one.");
         return Ok(1);
     }
-    let store = |error| laravel::Error::msg(failure(&error));
+    let store = |error: clickhouse::Error| laravel::Error::msg(error.summary());
     events.migrate().await.map_err(store)?;
     let organization = organization().await?;
     let all = db::transaction(async |_| accounts_and_sites().await).await?;
